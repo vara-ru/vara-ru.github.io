@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vrazhesk1y — Википедия</title>
+<style>
+  :root {
+    --bg-page: #f8f9fa;
+    --bg-content: #ffffff;
+    --bg-infobox: #f8f9fa;
+    --bg-infobox-header: #eaecf0;
+    --text-main: #202122;
+    --text-muted: #54595d;
+    --border-color: #a2a9b1;
+    --border-subtle: #c8ccd1;
+    --link-color: #3366cc;
+    --link-visited: #795cb2;
+    --font-serif: "Linux Libertine", "Georgia", "Times", "Source Serif 4", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Inter", "Lato", "Helvetica", "Arial", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .mw-page-container {
+    max-width: 960px;
+    margin: 0 auto;
+    background-color: var(--bg-content);
+    border: 1px solid var(--border-subtle);
+    padding: 28px 36px 40px;
+  }
+
+  .mw-first-heading {
+    font-family: var(--font-serif);
+    font-size: 1.8em;
+    font-weight: 400;
+    line-height: 1.375;
+    margin: 0;
+    padding: 0 0 0.17em;
+    border-bottom: 1px solid var(--border-color);
+    color: #000000;
+  }
+
+  .mw-site-sub {
+    font-size: 0.8125em;
+    color: var(--text-muted);
+    margin: 6px 0 18px;
+  }
+
+  .mw-body-content {
+    font-size: 0.9375em;
+    line-height: 1.6;
+  }
+
+  .mw-body-content::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  .infobox {
+    float: right;
+    clear: right;
+    width: 270px;
+    margin: 0 0 16px 24px;
+    padding: 4px;
+    background-color: var(--bg-infobox);
+    border: 1px solid var(--border-color);
+    border-spacing: 3px;
+    font-size: 88%;
+    line-height: 1.5;
+    color: var(--text-main);
+  }
+
+  .infobox caption,
+  .infobox-above {
+    background-color: var(--bg-infobox-header);
+    font-size: 115%;
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 8px;
+    margin-bottom: 4px;
+  }
+
+  .infobox th {
+    text-align: left;
+    vertical-align: top;
+    font-weight: 700;
+    padding: 4px 6px;
+    width: 42%;
+  }
+
+  .infobox td {
+    text-align: left;
+    vertical-align: top;
+    padding: 4px 6px;
+  }
+
+  p {
+    margin: 0.5em 0 1em;
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.5em;
+    font-weight: 400;
+    line-height: 1.375;
+    margin: 1.25em 0 0.35em;
+    padding: 0 0 0.17em;
+    border-bottom: 1px solid var(--border-color);
+    color: #000000;
+  }
+
+  ul {
+    margin: 0.4em 0 0.8em 1.6em;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.25em;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+    background-color: #f8f9fa;
+    border: 1px solid #eaecf0;
+    border-radius: 2px;
+    padding: 1px 4px;
+  }
+
+  .toc {
+    display: table;
+    padding: 10px 14px;
+    margin: 14px 0 18px;
+    background-color: var(--bg-infobox);
+    border: 1px solid var(--border-color);
+    font-size: 92%;
+  }
+
+  .toc-title {
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc li {
+    margin: 2px 0;
+  }
+
+  .toc a {
+    color: var(--link-color);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+  }
+
+  .toc-number {
+    color: var(--text-main);
+    margin-right: 4px;
+  }
+
+  .catlinks {
+    clear: both;
+    margin-top: 28px;
+    padding: 8px 12px;
+    background-color: var(--bg-infobox);
+    border: 1px solid var(--border-color);
+    font-size: 0.875em;
+  }
+
+  .catlinks span.cat-label {
+    color: var(--text-muted);
+    margin-right: 6px;
+  }
+
+  .catlinks span.cat-item {
+    color: var(--link-color);
+  }
+
+  .catlinks span.cat-sep {
+    color: var(--border-color);
+    margin: 0 6px;
+  }
+
+  @media (max-width: 680px) {
+    body {
+      padding: 0;
+      background-color: var(--bg-content);
+    }
+
+    .mw-page-container {
+      border: none;
+      padding: 18px 16px 28px;
+    }
+
+    .infobox {
+      float: none;
+      width: 100%;
+      margin: 12px 0 18px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="mw-page-container">
+    <h1 class="mw-first-heading">Vrazhesk1y</h1>
+    <div class="mw-site-sub">Материал из Википедии — свободной энциклопедии</div>
+
+    <div class="mw-body-content">
+      <table class="infobox" aria-label="Карточка персоны">
+        <tbody>
+          <tr>
+            <td colspan="2" class="infobox-above">Vrazhesk1y</td>
+          </tr>
+          <tr>
+            <th scope="row">Имя при рождении</th>
+            <td>Савелий Кожинов</td>
+          </tr>
+          <tr>
+            <th scope="row">Псевдонимы</th>
+            <td><code>Vrazhesk1y</code> (разг. Враже)</td>
+          </tr>
+          <tr>
+            <th scope="row">Дата рождения</th>
+            <td>12 августа 2010</td>
+          </tr>
+          <tr>
+            <th scope="row">Место рождения</th>
+            <td>Слободской, Кировская область, Россия</td>
+          </tr>
+          <tr>
+            <th scope="row">Род деятельности</th>
+            <td>блогер, спортсмен-любитель</td>
+          </tr>
+          <tr>
+            <th scope="row">Рост</th>
+            <td>~175 см</td>
+          </tr>
+          <tr>
+            <th scope="row">Вес</th>
+            <td>63–64 кг (декабрь 2026)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><b>Vrazhesk1y</b> (настоящее имя — <b>Саве́лий Ко́жинов</b>; в устной речи также используется сокращение <b>Вра́же</b>; род. 12 августа 2010, Слободской, Кировская область, Россия) — российский блогер и спортсмен-любитель. Ведёт тематические страницы в TikTok и «ВКонтакте», посвящённые визуальному монтажу в эстетике русского андеграунда и любительскому силовому тренингу.</p>
+
+      <nav class="toc" aria-label="Содержание">
+        <div class="toc-title">Содержание</div>
+        <ul>
+          <li><a href="#bio"><span class="toc-number">1</span> Биография</a></li>
+          <li><a href="#internet"><span class="toc-number">2</span> Деятельность в интернете</a></li>
+          <li><a href="#strength"><span class="toc-number">3</span> Силовой тренинг</a></li>
+          <li><a href="#links"><span class="toc-number">4</span> Ссылки</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="bio">Биография</h2>
+      <p>Родился 12 августа 2010 года в городе Слободской Кировской области. Получает среднее общее образование.</p>
+
+      <h2 id="internet">Деятельность в интернете</h2>
+      <p>Публикует короткие видеоролики в аккаунте TikTok (<code>@vrazhesk1y</code>), используя монтаж в стилистике VHS, глитча и городской застройки под композиции российских андеграунд-исполнителей. Страница во «ВКонтакте» (<code>@vrazheskiy_boy</code>) оформлена в эстетике Y2K с визуальным тегом <code>VRAZHE</code>.</p>
+
+      <h2 id="strength">Силовой тренинг</h2>
+      <p>Занимается силовыми тренировками с августа 2026 года по самостоятельно составленной программе с ведением тренировочного дневника и применением двойной прогрессии. По состоянию на декабрь 2026 года при росте около 175 см и массе тела 63–64 кг зафиксированы следующие показатели: становая тяга — 130 кг на 1 повторение, приседания со штангой — 90 кг на 3 повторения, жим штанги лёжа — 50 кг на 5 повторений.</p>
+
+      <h2 id="links">Ссылки</h2>
+      <ul>
+        <li>Аккаунт <code>@vrazhesk1y</code> в TikTok</li>
+        <li>Страница <code>@vrazheskiy_boy</code> во «ВКонтакте»</li>
+      </ul>
+
+      <div class="catlinks">
+        <span class="cat-label">Категории:</span>
+        <span class="cat-item">Родившиеся 12 августа</span>
+        <span class="cat-sep">|</span>
+        <span class="cat-item">Родившиеся в 2010 году</span>
+        <span class="cat-sep">|</span>
+        <span class="cat-item">Родившиеся в Слободском</span>
+        <span class="cat-sep">|</span>
+        <span class="cat-item">Блогеры России</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
