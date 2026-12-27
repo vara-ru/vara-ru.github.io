@@ -1913,7 +1913,7 @@ await sync();
     }
     if (!h2 || h2.querySelector("#vAboutEditCorner")) return;
 
-    var stale = document.querySelectorAll("#vAboutInlineBox");
+    var stale = document.activeElement && document.activeElement.id==="vAboutInlineTa" ? [] : document.querySelectorAll("#vAboutInlineBox");
     for (var j = 0; j < stale.length; j++) stale[j].remove();
 
     h2.style.display = "flex";
@@ -1981,7 +1981,7 @@ await sync();
         t.style.whiteSpace = "pre-wrap";
         var u = document.getElementById("vUniBio");
         var saveAll = document.getElementById("vSaveAllBtn");
-        if (u) u.value = val;
+        if (u) u.value = val; var rBi=document.getElementById("bi"), rBs=document.getElementById("bs"); if (rBi && rBs) { rBi.value = val; rBs.click(); }
         if (saveAll) {
           status.textContent = "Сохраняю...";
           saveAll.click();
