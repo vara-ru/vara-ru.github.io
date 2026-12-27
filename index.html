@@ -658,16 +658,16 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
 (() => {
   const st = document.createElement("style");
   st.textContent = `
-    #varaRetroCard{margin:10px 0 14px;padding:10px 12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.9);border-radius:6px;font-size:11.5px;line-height:1.4}
-    #varaRetroCard .vr-cols{display:grid;grid-template-columns:1.25fr .95fr;gap:10px;align-items:start}
+    #varaRetroCard{-webkit-text-size-adjust:100%;margin:10px 0 14px;padding:12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.9);border-radius:6px;font-size:14px;line-height:1.45}
+    #varaRetroCard .vr-cols{display:grid;grid-template-columns:1.35fr .85fr;gap:10px;align-items:start}
     #varaRetroCard .vr-right{border-left:1px solid #3a1616;padding-left:10px}
-    #varaRetroCard h3{margin:8px 0 4px;font-size:11.5px;letter-spacing:.03em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:2px}
+    #varaRetroCard h3{margin:10px 0 5px;font-size:14.5px;letter-spacing:.02em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:3px}
     #varaRetroCard h3:first-child{margin-top:0}
-    #varaRetroCard .vr-kv{display:grid;grid-template-columns:52px 1fr;gap:3px 6px}
-    #varaRetroCard .vr-k{color:#b68a8a}
+    #varaRetroCard .vr-kv{display:grid;grid-template-columns:1fr;gap:4px}
+    #varaRetroCard .vr-k{color:#b68a8a;font-size:12px;line-height:1.2;margin-top:3px}
     #varaRetroCard .vr-v{color:#f3e5e5;word-break:break-word}
-    #varaRetroCard .vr-list{margin:3px 0 0;padding:0;list-style:none}
-    #varaRetroCard .vr-list li{padding:2px 0;border-bottom:1px dashed #2e1212;color:#e5d0d0}
+    #varaRetroCard .vr-list{margin:4px 0 0;padding:0;list-style:none}
+    #varaRetroCard .vr-list li{padding:4px 0;border-bottom:1px dashed #2e1212;color:#e5d0d0}
     #varaRetroCard .vr-list li:last-child{border-bottom:none}
   `;
   document.head.appendChild(st);
