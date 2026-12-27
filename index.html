@@ -371,6 +371,44 @@
     .deck-item.is-active .deck-idx {
       color: #d6686e;
     }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+      clear: both;
+    }
+    .video-card {
+      background: #160709;
+      border: 1px solid #4a1c20;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .video-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #d6686e;
+    }
+    .video-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f0e8e9;
+      line-height: 1.35;
+    }
+    .video-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid #2f1215;
+      background: #0b0304;
+      display: block;
+    }
+    .video-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #d6686e;
+    }
     .showcase-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -565,22 +603,25 @@
     </div>
 
     <h2>:: Витрина ::</h2>
-    <div class="showcase-grid">
-      <a class="showcase-card" href="https://www.tiktok.com/@vrazhesk1y" rel="me noopener noreferrer" target="_blank">
-        <div class="showcase-tag">[TIKTOK // @vrazhesk1y]</div>
-        <div class="showcase-title">Ленивые караоке и VHS-эдиты</div>
-        <div class="showcase-desc">Короткие нарезки под русский андеграунд, зерно и старая цифра.</div>
-      </a>
-      <a class="showcase-card" href="https://vk.com/vrazheskiy_boy" rel="me noopener noreferrer" target="_blank">
-        <div class="showcase-tag">[VK // @vrazheskiy_boy]</div>
-        <div class="showcase-title">Коллажи Y2K и тег VRAZHE</div>
-        <div class="showcase-desc">Оформление в духе system_failure_404 и архивные посты.</div>
-      </a>
-      <a class="showcase-card" href="https://t.me/VRAZHESK1" rel="me noopener noreferrer" target="_blank">
-        <div class="showcase-tag">[TG // @VRAZHESK1]</div>
-        <div class="showcase-title">Редкий канал связи</div>
-        <div class="showcase-desc">Захожу не часто, но ссылка рабочая.</div>
-      </a>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-tag">[CLIP // 01]</div>
+        <div class="video-title">Приходи домой, там тебя ждёт чай в пакетиках</div>
+        <iframe class="video-frame" src="https://tiktok.com" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="Приходи домой, там тебя ждёт чай в пакетиках"></iframe>
+        <a class="video-link" href="https://www.tiktok.com/t/ZPFgoca9H/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
+      </div>
+      <div class="video-card">
+        <div class="video-tag">[CLIP // 02]</div>
+        <div class="video-title">ангелок-хранитель</div>
+        <iframe class="video-frame" src="https://tiktok.com" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="ангелок-хранитель"></iframe>
+        <a class="video-link" href="https://www.tiktok.com/t/ZPFp1FjQ8/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
+      </div>
+      <div class="video-card">
+        <div class="video-tag">[CLIP // 03]</div>
+        <div class="video-title">Я так хочу с тобой остаться, на этом свете</div>
+        <iframe class="video-frame" src="https://tiktok.com" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="Я так хочу с тобой остаться, на этом свете"></iframe>
+        <a class="video-link" href="https://www.tiktok.com/t/ZPFp1JmCh/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
+      </div>
     </div>
 
     <h2>:: Лог обновлений ::</h2>
