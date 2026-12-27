@@ -1,279 +1,36 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VARA</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: #140709;
-      color: #f3e6e8;
-      font-family: monospace;
-    }
-    .card {
-      border: 1px solid #4a1921;
-      background: #1b0a0d;
-      padding: 16px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    h1 {
-      margin: 0 0 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #3a141a;
-      font-size: 22px;
-      font-weight: normal;
-      letter-spacing: 0.08em;
-    }
-    #status {
-      margin: 0 0 14px;
-      color: #cbb0b5;
-      font-size: 14px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    button {
-      background: #230c10;
-      color: #f3e6e8;
-      border: 1px solid #6b2430;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:hover { background: #311117; }
-    button:disabled { opacity: 0.6; cursor: wait; }
-    #auth-box, #profile-box {
-      display: none;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #3a141a;
-    }
-    input {
-      display: block;
-      width: 100%;
-      margin-bottom: 8px;
-      padding: 8px 10px;
-      background: #120608;
-      color: #f3e6e8;
-      border: 1px solid #591e27;
-      font-family: inherit;
-      font-size: 14px;
-    }
-    #auth-msg {
-      margin: 8px 0 0;
-      color: #e29ca8;
-      font-size: 13px;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>VARA</h1>
-    <p id="status">Загрузка...</p>
-
-    <div class="actions">
-      <button id="btn-profile" type="button" style="display:none;">Мой профиль</button>
-      <button id="btn-auth" type="button" style="display:none;">Вход / регистрация</button>
-      <button id="btn-logout" type="button" style="display:none;">Выйти</button>
-    </div>
-
-    <div id="auth-box">
-      <input id="login-input" type="text" placeholder="Логин (латиница, цифры, _)">
-      <input id="password-input" type="password" placeholder="Пароль (от 6 символов)">
-      <div class="actions">
-        <button id="login-btn" type="button">Войти</button>
-        <button id="register-btn" type="button">Зарегистрироваться</button>
-      </div>
-      <p id="auth-msg"></p>
-    </div>
-
-    <div id="profile-box">
-      <p id="profile-name" style="margin:0;"></p>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://' + 'hysonxcuylcjbwlmnjyt' + '.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
-
-    const statusEl = document.getElementById('status');
-    const btnProfile = document.getElementById('btn-profile');
-    const btnAuth = document.getElementById('btn-auth');
-    const btnLogout = document.getElementById('btn-logout');
-    const authBox = document.getElementById('auth-box');
-    const profileBox = document.getElementById('profile-box');
-    const profileName = document.getElementById('profile-name');
-    const loginInput = document.getElementById('login-input');
-    const passwordInput = document.getElementById('password-input');
-    const authMsg = document.getElementById('auth-msg');
-    const loginBtn = document.getElementById('login-btn');
-    const registerBtn = document.getElementById('register-btn');
-
-    function loadSdk() {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    function normalizeLogin(raw) {
-      return raw.trim().replace(/^@/, '');
-    }
-
-    function validLogin(login) {
-      return /^[a-zA-Z0-9_]{3,24}$/.test(login);
-    }
-
-    function toInternalEmail(login) {
-      return `${login.toLowerCase()}@vara.local`;
-    }
-
-    async function start() {
-      try {
-        await loadSdk();
-      } catch {
-        statusEl.textContent = 'Не удалось загрузить модуль авторизации';
-        return;
-      }
-
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-      async function renderSession() {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          statusEl.textContent = 'Вы не вошли';
-          btnProfile.style.display = 'none';
-          btnLogout.style.display = 'none';
-          btnAuth.style.display = 'inline-block';
-          profileBox.style.display = 'none';
-          return;
-        }
-
-        const { data: profile } = await sb
-          .from('profiles')
-          .select('username')
-          .eq('id', session.user.id)
-          .maybeSingle();
-
-        const username = profile?.username || session.user.user_metadata?.username || 'user';
-        statusEl.textContent = `Вы вошли как @${username}`;
-        btnProfile.textContent = `Профиль @${username}`;
-        btnProfile.style.display = 'inline-block';
-        btnLogout.style.display = 'inline-block';
-        btnAuth.style.display = 'none';
-        authBox.style.display = 'none';
-        authMsg.textContent = '';
-        profileName.textContent = `Личный профиль: @${username}`;
-      }
-
-      btnAuth.onclick = () => {
-        authBox.style.display = authBox.style.display === 'none' ? 'block' : 'none';
-        authMsg.textContent = '';
-      };
-
-      btnProfile.onclick = () => {
-        profileBox.style.display = profileBox.style.display === 'none' ? 'block' : 'none';
-      };
-
-      registerBtn.onclick = async () => {
-        const login = normalizeLogin(loginInput.value);
-        const password = passwordInput.value;
-
-        if (!validLogin(login)) {
-          authMsg.textContent = 'Логин: 3–24 символа (латиница, цифры, _)';
-          return;
-        }
-        if (password.length < 6) {
-          authMsg.textContent = 'Пароль должен быть не короче 6 символов';
-          return;
-        }
-
-        registerBtn.disabled = true;
-        authMsg.textContent = 'Проверка логина...';
-
-        const { data: existing } = await sb
-          .from('profiles')
-          .select('username')
-          .ilike('username', login)
-          .maybeSingle();
-
-        if (existing) {
-          authMsg.textContent = 'Этот логин уже занят';
-          registerBtn.disabled = false;
-          return;
-        }
-
-        const { data, error } = await sb.auth.signUp({
-          email: toInternalEmail(login),
-          password,
-          options: { data: { username: login } }
-        });
-
-        if (error || !data.user) {
-          authMsg.textContent = error?.message || 'Не удалось зарегистрироваться';
-          registerBtn.disabled = false;
-          return;
-        }
-
-        const { error: profileError } = await sb
-          .from('profiles')
-          .insert({ id: data.user.id, username: login });
-
-        registerBtn.disabled = false;
-
-        if (profileError) {
-          authMsg.textContent = 'Этот логин уже занят';
-          return;
-        }
-
-        passwordInput.value = '';
-        await renderSession();
-      };
-
-      loginBtn.onclick = async () => {
-        const login = normalizeLogin(loginInput.value);
-        const password = passwordInput.value;
-
-        if (!login || !password) {
-          authMsg.textContent = 'Введи логин и пароль';
-          return;
-        }
-
-        loginBtn.disabled = true;
-        const { error } = await sb.auth.signInWithPassword({
-          email: toInternalEmail(login),
-          password
-        });
-        loginBtn.disabled = false;
-
-        if (error) {
-          authMsg.textContent = 'Неверный логин или пароль';
-          return;
-        }
-
-        passwordInput.value = '';
-        await renderSession();
-      };
-
-      btnLogout.onclick = async () => {
-        await sb.auth.signOut();
-        await renderSession();
-      };
-
-      await renderSession();
-    }
-
-    start();
-  </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>VARA</title><style>*{box-sizing:border-box}body{margin:0;padding:16px;background:#140709;color:#f3e6e8;font-family:monospace}.card{border:1px solid #4a1921;background:#1b0a0d;padding:16px;max-width:520px;margin:0 auto}h1{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #3a141a;font-size:22px;font-weight:400;letter-spacing:.08em}h2{margin:14px 0 8px;font-size:14px;font-weight:400;color:#cbb0b5}#status{margin:0 0 14px;color:#cbb0b5;font-size:14px}.actions{display:flex;flex-wrap:wrap;gap:8px}button{background:#230c10;color:#f3e6e8;border:1px solid #6b2430;padding:8px 12px;font-family:inherit;font-size:14px;cursor:pointer}button:disabled{opacity:.6}.sec{display:none;margin-top:14px;padding-top:12px;border-top:1px solid #3a141a}input{display:block;width:100%;margin-bottom:8px;padding:8px 10px;background:#120608;color:#f3e6e8;border:1px solid #591e27;font-family:inherit;font-size:14px}.msg{margin:8px 0 0;color:#e29ca8;font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;margin-top:8px;border:1px solid #3a141a;background:#16080b;font-size:14px}</style></head><body><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0"></p></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки</h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
+const U='https://'+'hysonxcuylcjbwlmnjyt'+'.supabase.co',K='sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
+const g=i=>document.getElementById(i),st=g('status'),bp=g('bp'),bf=g('bf'),bo=g('bo'),ba=g('ba'),ab=g('ab'),pb=g('pb'),fb=g('fb'),pn=g('pn'),li=g('li'),pi=g('pi'),am=g('am'),lb=g('lb'),rb=g('rb'),si=g('si'),sb2=g('sb2'),sm=g('sm'),fp=g('fp'),il=g('il'),fl=g('fl');
+const nl=v=>v.trim().replace(/^@/,''),vl=v=>/^[a-zA-Z0-9_]{3,24}$/.test(v),em=v=>v.toLowerCase()+'@vara.local';
+function sdk(){return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://'+'cdn.jsdelivr.net'+'/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+function row(t,bs){const d=document.createElement('div');d.className='row';const sp=document.createElement('span');sp.textContent=t;d.appendChild(sp);const w=document.createElement('div');w.className='actions';bs.forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=f;w.appendChild(b);});d.appendChild(w);return d;}
+(async()=>{
+try{await sdk();}catch{st.textContent='Ошибка загрузки модуля';return;}
+const sb=window.supabase.createClient(U,K);let me=null;
+async function conn(){
+const{data:rs}=await sb.from('friendships').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+me.id+',addressee_id.eq.'+me.id);
+const list=rs||[],ids=[...new Set(list.map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id))],nm={};
+if(ids.length){const{data:ps}=await sb.from('profiles').select('id,username').in('id',ids);(ps||[]).forEach(x=>nm[x.id]=x.username);}
+const inc=list.filter(r=>r.status==='pending'&&r.addressee_id===me.id),acc=list.filter(r=>r.status==='accepted');
+}
+async function show(t){
+fp.textContent='';if(t.id===me.id){fp.appendChild(row('@'+t.username+' (это ты)',[]));return;}
+const{data:rs}=await sb.from('friendships').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+me.id+',addressee_id.eq.'+me.id);
+const r=(rs||[]).find(x=>(x.requester_id===me.id&&x.addressee_id===t.id)||(x.requester_id===t.id&&x.addressee_id===me.id));
+else if(r.status==='accepted')fp.appendChild(row('@'+t.username+' — в друзьях',[]));
+else if(r.requester_id===me.id)fp.appendChild(row('@'+t.username+' — заявка отправлена',[['Отменить',async()=>{await sb.from('friendships').delete().eq('id',r.id);await show(t);}]]));
+else fp.appendChild(row('@'+t.username+' — ждёт ответа',[['Принять',async()=>{await sb.from('friendships').update({status:'accepted'}).eq('id',r.id);await show(t);await conn();}]]));
+}
+async function sync(){
+const{data:{session}}=await sb.auth.getSession();
+const{data:pr}=await sb.from('profiles').select('id,username').eq('id',session.user.id).maybeSingle();
+const u=pr?.username||session.user.user_metadata?.username||'user';me={id:session.user.id,username:u};
+st.textContent='Вы вошли как @'+u;bp.textContent='Профиль @'+u;bp.style.display=bf.style.display=bo.style.display='inline-block';ba.style.display='none';ab.style.display='none';am.textContent='';pn.textContent='Личный профиль: @'+u;
+}
+ba.onclick=()=>{ab.style.display=ab.style.display==='block'?'none':'block';am.textContent='';};
+bp.onclick=()=>{const o=pb.style.display!=='block';pb.style.display=o?'block':'none';if(o)fb.style.display='none';};
+bf.onclick=async()=>{const o=fb.style.display!=='block';fb.style.display=o?'block':'none';if(o){pb.style.display='none';await conn();}};
+bo.onclick=async()=>{await sb.auth.signOut();await sync();};
+await sync();
+})();
+</script></body></html>
