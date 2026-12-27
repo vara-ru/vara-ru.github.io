@@ -26,7 +26,7 @@ async function sync(){
 const{data:{session}}=await sb.auth.getSession();
 if(!session){me=null;st.textContent='Вы не вошли';bp.style.display=bf.style.display=bo.style.display='none';ba.style.display='inline-block';pb.style.display=fb.style.display='none';return;}
 const{data:pr}=await sb.from('profiles').select('id,username').eq('id',session.user.id).maybeSingle();
-const u=pr?.username||session.user.user_metadata?.username||'user';me={id:session.user.id,username:u};
+if(!pr&&session.user.user_metadata?.username){await sb.from("profiles").insert({id:session.user.id,username:session.user.user_metadata.username});}const u=pr?.username||session.user.user_metadata?.username||'user';me={id:session.user.id,username:u};
 st.textContent='Вы вошли как @'+u;bp.textContent='Профиль @'+u;bp.style.display=bf.style.display=bo.style.display='inline-block';ba.style.display='none';ab.style.display='none';am.textContent='';pn.textContent='Личный профиль: @'+u;
 }
 ba.onclick=()=>{ab.style.display=ab.style.display==='block'?'none':'block';am.textContent='';};
