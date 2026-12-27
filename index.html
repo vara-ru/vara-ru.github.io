@@ -658,14 +658,16 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
 (() => {
   const st = document.createElement("style");
   st.textContent = `
-    #varaRetroCard{margin:10px 0 14px;padding:12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.88);border-radius:6px;font-size:13px;line-height:1.45}
-    #varaRetroCard h3{margin:10px 0 6px;font-size:13px;letter-spacing:.04em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:3px}
+    #varaRetroCard{margin:10px 0 14px;padding:10px 12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.9);border-radius:6px;font-size:11.5px;line-height:1.4}
+    #varaRetroCard .vr-cols{display:grid;grid-template-columns:1.25fr .95fr;gap:10px;align-items:start}
+    #varaRetroCard .vr-right{border-left:1px solid #3a1616;padding-left:10px}
+    #varaRetroCard h3{margin:8px 0 4px;font-size:11.5px;letter-spacing:.03em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:2px}
     #varaRetroCard h3:first-child{margin-top:0}
-    #varaRetroCard .vr-grid{display:grid;grid-template-columns:110px 1fr;gap:4px 10px}
+    #varaRetroCard .vr-kv{display:grid;grid-template-columns:52px 1fr;gap:3px 6px}
     #varaRetroCard .vr-k{color:#b68a8a}
     #varaRetroCard .vr-v{color:#f3e5e5;word-break:break-word}
-    #varaRetroCard .vr-list{margin:4px 0 0;padding:0;list-style:none}
-    #varaRetroCard .vr-list li{padding:3px 0;border-bottom:1px dashed #2e1212;color:#e5d0d0}
+    #varaRetroCard .vr-list{margin:3px 0 0;padding:0;list-style:none}
+    #varaRetroCard .vr-list li{padding:2px 0;border-bottom:1px dashed #2e1212;color:#e5d0d0}
     #varaRetroCard .vr-list li:last-child{border-bottom:none}
   `;
   document.head.appendChild(st);
@@ -716,17 +718,23 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
     const own = typeof isMe === "boolean" ? isMe : (typeof me !== "undefined" && me && me.id === targetUid);
 
     card.innerHTML =
-      `<h3>:: ${esc(uname)} ::</h3>` +
-      `<div class="vr-grid">` +
-      `<div class="vr-k">Логин</div><div class="vr-v">@${esc(uname)}</div>` +
-      `<div class="vr-k">Клан</div><div class="vr-v">${esc(clanName)}</div>` +
-      `<div class="vr-k">Режим</div><div class="vr-v">${own ? "мой профиль" : "профиль участника"}</div>` +
-      `</div>` +
-      `<h3>:: О себе ::</h3>` +
-      `<div class="vr-v">${esc(bioText)}</div>` +
-      (tracks.length
-        ? `<h3>:: В наушниках ::</h3><ul class="vr-list">${tracks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
-        : "");
+      `<div class="vr-cols">` +
+        `<div class="vr-left">` +
+          `<h3>:: О себе ::</h3>` +
+          `<div class="vr-v">${esc(bioText)}</div>` +
+          (tracks.length
+            ? `<h3>:: В наушниках ::</h3><ul class="vr-list">${tracks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
+            : "") +
+        `</div>` +
+        `<div class="vr-right">` +
+          `<h3>${esc(uname)}</h3>` +
+          `<div class="vr-kv">` +
+            `<div class="vr-k">Логин</div><div class="vr-v">@${esc(uname)}</div>` +
+            `<div class="vr-k">Клан</div><div class="vr-v">${esc(clanName)}</div>` +
+            `<div class="vr-k">Режим</div><div class="vr-v">${own ? "свой" : "гость"}</div>` +
+          `</div>` +
+        `</div>` +
+      `</div>`;
   };
 
   const prevLoadWall = loadWall;
