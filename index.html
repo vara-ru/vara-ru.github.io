@@ -371,6 +371,55 @@
     .deck-item.is-active .deck-idx {
       color: #d6686e;
     }
+    .clip-box {
+      max-width: 440px;
+      margin: 12px 0 16px;
+      background: #160709;
+      border: 1px solid #4a1c20;
+      padding: 8px;
+    }
+    .clip-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .clip-tab {
+      flex: 1;
+      padding: 6px 4px;
+      background: #120507;
+      border: 1px solid #4a1c20;
+      color: #cfb8ba;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .clip-tab.is-active {
+      background: #24090c;
+      border-color: #8b1e24;
+      color: #f4e8e9;
+    }
+    .clip-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f0e8e9;
+      margin-bottom: 8px;
+    }
+    .clip-player {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      object-fit: contain;
+      background: #0b0304;
+      border: 1px solid #2f1215;
+      display: block;
+    }
+    .clip-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #d6686e;
+    }
     .video-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -620,26 +669,42 @@
     </div>
 
     <h2>:: Витрина ::</h2>
-    <div class="video-grid">
-      <div class="video-card">
-        <div class="video-tag">[CLIP // 01]</div>
-        <div class="video-title">Приходи домой, там тебя ждёт чай в пакетиках</div>
-        <video class="video-frame" src="video/clip1.mp4" controls playsinline preload="none"></video>
-        <a class="video-link" href="https://www.tiktok.com/t/ZPFgoca9H/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
+    <div class="clip-box" id="clipBox">
+      <div class="clip-tabs">
+        <button type="button" class="clip-tab is-active" data-clip="0">[01]</button>
+        <button type="button" class="clip-tab" data-clip="1">[02]</button>
+        <button type="button" class="clip-tab" data-clip="2">[03]</button>
       </div>
-      <div class="video-card">
-        <div class="video-tag">[CLIP // 02]</div>
-        <div class="video-title">ангелок-хранитель</div>
-        <video class="video-frame" src="video/clip2.mp4" controls playsinline preload="none"></video>
-        <a class="video-link" href="https://www.tiktok.com/t/ZPFp1FjQ8/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
-      </div>
-      <div class="video-card">
-        <div class="video-tag">[CLIP // 03]</div>
-        <div class="video-title">Я так хочу с тобой остаться, на этом свете</div>
-        <video class="video-frame" src="video/clip3.mp4" controls playsinline preload="none"></video>
-        <a class="video-link" href="https://www.tiktok.com/t/ZPFp1JmCh/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
-      </div>
+      <div class="clip-title" id="clipTitle">Приходи домой, там тебя ждёт чай в пакетиках</div>
+      <video class="clip-player" id="clipPlayer" src="video/clip1.mp4" controls playsinline preload="none"></video>
+      <a class="clip-link" id="clipLink" href="https://tiktok.com" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
     </div>
+    <script>
+      (function () {
+        var clips = [
+          { title: "Приходи домой, там тебя ждёт чай в пакетиках", src: "video/clip1.mp4", link: "https://tiktok.com" },
+          { title: "ангелок-хранитель", src: "video/clip2.mp4", link: "https://tiktok.com" },
+          { title: "Я так хочу с тобой остаться, на этом свете", src: "video/clip3.mp4", link: "https://tiktok.com" }
+        ];
+        var tabs = document.querySelectorAll("#clipBox .clip-tab");
+        var titleEl = document.getElementById("clipTitle");
+        var playerEl = document.getElementById("clipPlayer");
+        var linkEl = document.getElementById("clipLink");
+        tabs.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var i = Number(btn.getAttribute("data-clip"));
+            var c = clips[i];
+            if (!c) return;
+            tabs.forEach(function (t) { t.classList.remove("is-active"); });
+            btn.classList.add("is-active");
+            playerEl.pause();
+            playerEl.src = c.src;
+            titleEl.textContent = c.title;
+            linkEl.href = c.link;
+          });
+        });
+      })();
+    </script>
 
     <h2>:: Лог обновлений ::</h2>
     <ul class="log-list">
