@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>vrazhesk1y</title>
+  <title>VARA</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 16px;
@@ -28,6 +26,7 @@
       border-bottom: 1px solid #3a141a;
       font-size: 22px;
       font-weight: normal;
+      letter-spacing: 0.08em;
     }
     #status {
       margin: 0 0 14px;
@@ -48,9 +47,8 @@
       font-size: 14px;
       cursor: pointer;
     }
-    button:hover {
-      background: #311117;
-    }
+    button:hover { background: #311117; }
+    button:disabled { opacity: 0.6; cursor: wait; }
     #auth-box, #profile-box {
       display: none;
       margin-top: 14px;
@@ -77,18 +75,18 @@
 </head>
 <body>
   <div class="card">
-    <h1>vrazhesk1y</h1>
-    <p id="status">Вы не вошли</p>
+    <h1>VARA</h1>
+    <p id="status">Загрузка...</p>
 
     <div class="actions">
-      <button id="btn-profile" type="button">Профиль</button>
-      <button id="btn-auth" type="button">Вход / регистрация</button>
-      <button id="btn-logout" type="button">Выйти</button>
+      <button id="btn-profile" type="button" style="display:none;">Мой профиль</button>
+      <button id="btn-auth" type="button" style="display:none;">Вход / регистрация</button>
+      <button id="btn-logout" type="button" style="display:none;">Выйти</button>
     </div>
 
     <div id="auth-box">
-      <input id="login-input" type="text" placeholder="Логин (например, vrazhesk1y)">
-      <input id="password-input" type="password" placeholder="Пароль">
+      <input id="login-input" type="text" placeholder="Логин (латиница, цифры, _)">
+      <input id="password-input" type="password" placeholder="Пароль (от 6 символов)">
       <div class="actions">
         <button id="login-btn" type="button">Войти</button>
         <button id="register-btn" type="button">Зарегистрироваться</button>
@@ -102,8 +100,8 @@
   </div>
 
   <script>
-    const USERS_KEY = 'site_users';
-    const CURRENT_KEY = 'current_user';
+    const SUPABASE_URL = 'https://' + 'hysonxcuylcjbwlmnjyt' + '.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
 
     const statusEl = document.getElementById('status');
     const btnProfile = document.getElementById('btn-profile');
@@ -115,81 +113,167 @@
     const loginInput = document.getElementById('login-input');
     const passwordInput = document.getElementById('password-input');
     const authMsg = document.getElementById('auth-msg');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
 
-    function getUsers() {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
+    function loadSdk() {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
     }
 
-    function render() {
-      const current = localStorage.getItem(CURRENT_KEY) || '';
-      const loggedIn = Boolean(current);
+    function normalizeLogin(raw) {
+      return raw.trim().replace(/^@/, '');
+    }
 
-      statusEl.textContent = loggedIn ? `Вы вошли как @${current}` : 'Вы не вошли';
-      btnProfile.textContent = loggedIn ? `Профиль @${current}` : 'Профиль';
-      btnProfile.style.display = loggedIn ? 'inline-block' : 'none';
-      btnLogout.style.display = loggedIn ? 'inline-block' : 'none';
-      btnAuth.style.display = loggedIn ? 'none' : 'inline-block';
+    function validLogin(login) {
+      return /^[a-zA-Z0-9_]{3,24}$/.test(login);
+    }
 
-      if (loggedIn) {
+    function toInternalEmail(login) {
+      return `${login.toLowerCase()}@vara.local`;
+    }
+
+    async function start() {
+      try {
+        await loadSdk();
+      } catch {
+        statusEl.textContent = 'Не удалось загрузить модуль авторизации';
+        return;
+      }
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      async function renderSession() {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) {
+          statusEl.textContent = 'Вы не вошли';
+          btnProfile.style.display = 'none';
+          btnLogout.style.display = 'none';
+          btnAuth.style.display = 'inline-block';
+          profileBox.style.display = 'none';
+          return;
+        }
+
+        const { data: profile } = await sb
+          .from('profiles')
+          .select('username')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        const username = profile?.username || session.user.user_metadata?.username || 'user';
+        statusEl.textContent = `Вы вошли как @${username}`;
+        btnProfile.textContent = `Профиль @${username}`;
+        btnProfile.style.display = 'inline-block';
+        btnLogout.style.display = 'inline-block';
+        btnAuth.style.display = 'none';
         authBox.style.display = 'none';
         authMsg.textContent = '';
-        profileName.textContent = `Аккаунт: @${current}`;
-      } else {
-        profileBox.style.display = 'none';
+        profileName.textContent = `Личный профиль: @${username}`;
       }
+
+      btnAuth.onclick = () => {
+        authBox.style.display = authBox.style.display === 'none' ? 'block' : 'none';
+        authMsg.textContent = '';
+      };
+
+      btnProfile.onclick = () => {
+        profileBox.style.display = profileBox.style.display === 'none' ? 'block' : 'none';
+      };
+
+      registerBtn.onclick = async () => {
+        const login = normalizeLogin(loginInput.value);
+        const password = passwordInput.value;
+
+        if (!validLogin(login)) {
+          authMsg.textContent = 'Логин: 3–24 символа (латиница, цифры, _)';
+          return;
+        }
+        if (password.length < 6) {
+          authMsg.textContent = 'Пароль должен быть не короче 6 символов';
+          return;
+        }
+
+        registerBtn.disabled = true;
+        authMsg.textContent = 'Проверка логина...';
+
+        const { data: existing } = await sb
+          .from('profiles')
+          .select('username')
+          .ilike('username', login)
+          .maybeSingle();
+
+        if (existing) {
+          authMsg.textContent = 'Этот логин уже занят';
+          registerBtn.disabled = false;
+          return;
+        }
+
+        const { data, error } = await sb.auth.signUp({
+          email: toInternalEmail(login),
+          password,
+          options: { data: { username: login } }
+        });
+
+        if (error || !data.user) {
+          authMsg.textContent = error?.message || 'Не удалось зарегистрироваться';
+          registerBtn.disabled = false;
+          return;
+        }
+
+        const { error: profileError } = await sb
+          .from('profiles')
+          .insert({ id: data.user.id, username: login });
+
+        registerBtn.disabled = false;
+
+        if (profileError) {
+          authMsg.textContent = 'Этот логин уже занят';
+          return;
+        }
+
+        passwordInput.value = '';
+        await renderSession();
+      };
+
+      loginBtn.onclick = async () => {
+        const login = normalizeLogin(loginInput.value);
+        const password = passwordInput.value;
+
+        if (!login || !password) {
+          authMsg.textContent = 'Введи логин и пароль';
+          return;
+        }
+
+        loginBtn.disabled = true;
+        const { error } = await sb.auth.signInWithPassword({
+          email: toInternalEmail(login),
+          password
+        });
+        loginBtn.disabled = false;
+
+        if (error) {
+          authMsg.textContent = 'Неверный логин или пароль';
+          return;
+        }
+
+        passwordInput.value = '';
+        await renderSession();
+      };
+
+      btnLogout.onclick = async () => {
+        await sb.auth.signOut();
+        await renderSession();
+      };
+
+      await renderSession();
     }
 
-    btnAuth.onclick = () => {
-      authBox.style.display = authBox.style.display === 'none' ? 'block' : 'none';
-      authMsg.textContent = '';
-    };
-
-    btnProfile.onclick = () => {
-      profileBox.style.display = profileBox.style.display === 'none' ? 'block' : 'none';
-    };
-
-    document.getElementById('register-btn').onclick = () => {
-      const login = loginInput.value.trim().replace(/^@/, '');
-      const password = passwordInput.value;
-      if (!login || !password) {
-        authMsg.textContent = 'Введи логин и пароль';
-        return;
-      }
-
-      const users = getUsers();
-      if (users[login]) {
-        authMsg.textContent = 'Такой логин уже занят';
-        return;
-      }
-
-      users[login] = password;
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      localStorage.setItem(CURRENT_KEY, login);
-      passwordInput.value = '';
-      render();
-    };
-
-    document.getElementById('login-btn').onclick = () => {
-      const login = loginInput.value.trim().replace(/^@/, '');
-      const password = passwordInput.value;
-      const users = getUsers();
-
-      if (!users[login] || users[login] !== password) {
-        authMsg.textContent = 'Неверный логин или пароль';
-        return;
-      }
-
-      localStorage.setItem(CURRENT_KEY, login);
-      passwordInput.value = '';
-      render();
-    };
-
-    btnLogout.onclick = () => {
-      localStorage.removeItem(CURRENT_KEY);
-      render();
-    };
-
-    render();
+    start();
   </script>
 </body>
 </html>
