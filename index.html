@@ -640,7 +640,40 @@ bs.onclick=async()=>{if(!me)return;bm.textContent="Сохранение...";cons
 bfb.onclick=async()=>{try{if(!me)return;const f=bfi.files&&bfi.files[0];if(!f){bm.textContent="Выбери картинку";return;}if(f.size>3*1024*1024){bm.textContent="Файл больше 3 МБ";return;}bm.textContent="Проверка...";const h=await hFile(f);const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const p=me.id+"/"+h.slice(0,16)+"."+ext;const{error:ue}=await sb.storage.from("banners").upload(p,f,{upsert:true,contentType:f.type||"image/jpeg"});if(ue){bm.textContent="Ошибка: "+ue.message;return;}const u=sb.storage.from("banners").getPublicUrl(p).data.publicUrl+"?h="+h.slice(0,8);const{error}=await sb.from("profiles").update({banner_url:u,banner_hash:h}).eq("id",me.id);if(error){bm.textContent=error.message.includes("banner_taken")?"Такой баннер уже занят":"Ошибка: "+error.message;return;}bm.textContent="Баннер обновлён";setB(u);}catch(e){bm.textContent="Сбой: "+(e&&e.message||e);}};
 wb.onclick=async()=>{if(!me)return;const t=wi.value.trim();if(!t){wm.textContent="Введи текст";return;}const{error}=await sb.from("posts").insert({author_id:me.id,body:t});wm.textContent=error?"Ошибка: "+error.message:"";if(!error){wi.value="";await loadWall(me.id,true);}};
 sb2.onclick=async()=>{const q=nl(si.value);sm.textContent="";fp.textContent="";if(!q){sm.textContent="Введи логин";return;}const{data:t,error}=await sb.from("profiles").select("id,username").ilike("username",q).maybeSingle();if(error){sm.textContent="Ошибка: "+error.message;return;}if(!t){sm.textContent="Не найден";return;}await show(t);};
-rb.onclick=async()=>{const u=nl(li.value),pw=pi.value;if(!vl(u)){am.textContent="Логин: 3-24 (латиница, цифры, _)";return;}if(pw.length<6){am.textContent="Пароль от 6 символов";return;}rb.disabled=true;const{data:ex}=await sb.from("profiles").select("username").ilike("username",u).maybeSingle();if(ex){am.textContent="Логин занят";rb.disabled=false;return;}const{data,error}=await sb.auth.signUp({email:em(u),password:pw,options:{data:{username:u}}});if(error||!data.user){am.textContent=error?.message||"Ошибка";rb.disabled=false;return;}const{error:pe}=await sb.from("profiles").insert({id:data.user.id,username:u});rb.disabled=false;if(pe){am.textContent="Логин занят";return;}pi.value="";await sync();};
+rb.onclick=async()=>{const u=nl(li.value),pw=pi.value;if(!vl(u)){am.textContent="Логин: 3-24 (латиница, цифры, _)";return;}if(pw.length<6){am.textContent="Пароль от 6 символов";return;}rb.disabled=true;const{data:ex}=await sb.from("profiles").select("username").ilike("username",u).maybeSingle();if(ex){am.textContent="Логин занят";rb.disabled=false;return;}const{data,error}=await sb.auth.signUp({email:em(u),password:pw,options:{data:{username:u}}});if(error||!data.user){am.textContent=error?.message||"Ошибка";rb.disabled=false;return;}const{error:pe}=await sb.from("profiles").insert({id:data.user.id,username:u});rb.disabled=false;if(pe){am.textContent="Логин занят";return;}pi.value="";const clBtn=document.createElement("button");clBtn.type="button";clBtn.id="bcl";clBtn.textContent="Кланы";clBtn.style.display="none";
+bf.insertAdjacentElement("afterend",clBtn);
+const cb=document.createElement("div");cb.id="cb";cb.className="sec";
+cb.innerHTML='<p id="cstat" style="margin:0 0 8px">Клан: не выбран</p><input id="cname" maxlength="32" placeholder="Название клана"><div class="actions"><button id="ccreate" type="button">Создать клан</button><button id="cjoin" type="button">Вступить</button><button id="cleave" type="button">Выйти из клана</button></div><p id="cmsg" class="msg"></p><h2>Кланы</h2><div id="clist"></div>';
+fb.insertAdjacentElement("afterend",cb);
+const backBtn=document.createElement("button");backBtn.type="button";backBtn.textContent="В мой профиль";backBtn.style.display="none";backBtn.style.marginBottom="10px";
+pn.insertAdjacentElement("beforebegin",backBtn);
+const cstat=g("cstat"),cname=g("cname"),cmsg=g("cmsg"),clist=g("clist");
+backBtn.onclick=async()=>{if(me)await loadWall(me.id,true);};
+const origLoad=loadWall;
+loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";await origLoad(uid,isMe);};
+async function openPeer(uid){pb.style.display="block";fb.style.display=cb.style.display="none";await loadWall(uid,false);}
+async function loadClans(){
+  if(!me)return;cmsg.textContent="";clist.textContent="";
+  const{data:pr}=await sb.from("profiles").select("clan_id").eq("id",me.id).maybeSingle();
+  const{data:all}=await sb.from("clans").select("id,name").order("created_at",{ascending:false}).limit(30);
+  const items=all||[],cur=items.find(x=>x.id===pr?.clan_id);
+  cstat.textContent=cur?"Твой клан: "+cur.name:"Клан: не выбран";
+  if(!items.length){clist.textContent="Кланов пока нет";return;}
+  items.forEach(c=>clist.appendChild(row(c.name,c.id===pr?.clan_id?[]:[["Вступить",async()=>{const{error}=await sb.from("profiles").update({clan_id:c.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+c.name;await loadClans();}]])));
+}
+clBtn.onclick=async()=>{const o=cb.style.display!=="block";cb.style.display=o?"block":"none";if(o){pb.style.display=fb.style.display="none";setB("");await loadClans();}};
+g("ccreate").onclick=async()=>{if(!me)return;const n=cname.value.trim();if(n.length<2){cmsg.textContent="Название от 2 символов";return;}const{data,error}=await sb.from("clans").insert({name:n,owner_id:me.id}).select("id,name").single();if(error){cmsg.textContent="Ошибка: "+error.message;return;}await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cname.value="";cmsg.textContent="Клан создан";await loadClans();};
+g("cjoin").onclick=async()=>{if(!me)return;const n=cname.value.trim();if(!n){cmsg.textContent="Введи название";return;}const{data}=await sb.from("clans").select("id,name").ilike("name",n).maybeSingle();if(!data){cmsg.textContent="Клан не найден";return;}const{error}=await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+data.name;await loadClans();};
+g("cleave").onclick=async()=>{if(!me)return;const{error}=await sb.from("profiles").update({clan_id:null}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты вышел из клана";await loadClans();};
+const origSync=sync;
+sync=async()=>{await origSync();clBtn.style.display=me?"inline-block":"none";if(!me)cb.style.display="none";};
+const origShow=show;
+show=async t=>{await origShow(t);if(t.id!==me.id)fp.appendChild(row("@"+t.username,[["Открыть профиль",()=>openPeer(t.id)]]));};
+const origConn=conn;
+conn=async()=>{await origConn();if(!me)return;const{data:rs}=await sb.from("friendships").select("requester_id,addressee_id,status").eq("status","accepted").or("requester_id.eq."+me.id+",addressee_id.eq."+me.id);const ids=[...new Set((rs||[]).map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id))];if(!ids.length)return;const{data:ps}=await sb.from("profiles").select("id,username").in("id",ids);(ps||[]).forEach(p=>fl.appendChild(row("@"+p.username,[["Открыть профиль",()=>openPeer(p.id)]])));};
+clBtn.style.display=me?"inline-block":"none";
+
+await sync();};
 lb.onclick=async()=>{const u=nl(li.value),pw=pi.value;if(!u||!pw){am.textContent="Введи логин и пароль";return;}lb.disabled=true;const{error}=await sb.auth.signInWithPassword({email:em(u),password:pw});lb.disabled=false;if(error){am.textContent="Неверный логин или пароль";return;}pi.value="";await sync();};
 bo.onclick=async()=>{await sb.auth.signOut();await sync();};
 await sync();
