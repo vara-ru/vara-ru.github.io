@@ -606,7 +606,7 @@ button:disabled{opacity:.6}
 input{display:block;width:100%;margin-bottom:8px;padding:9px 11px;background:#120607;color:#dfd6d7;border:1px solid #591e27;font-family:inherit;font-size:14px}
 .msg{margin:8px 0 0;color:#e29ca8;font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 11px;margin-top:8px;border:1px solid #3a1216;background:#140708;font-size:14px}
-</style></head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
+</style><script>window.addEventListener("error",e=>{var x=document.getElementById("status");if(x)x.textContent="ERR: "+e.message;});window.addEventListener("unhandledrejection",e=>{var x=document.getElementById("status");if(x)x.textContent="PROM: "+(e.reason&&e.reason.message||e.reason);});</script></head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
 const U='https://'+'hysonxcuylcjbwlmnjyt'+'.supabase.co',K='sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
 const g=i=>document.getElementById(i),st=g('status'),bp=g('bp'),bf=g('bf'),bo=g('bo'),ba=g('ba'),ab=g('ab'),pb=g('pb'),fb=g('fb'),pn=g('pn'),li=g('li'),pi=g('pi'),am=g('am'),lb=g('lb'),rb=g('rb'),si=g('si'),sb2=g('sb2'),sm=g('sm'),fp=g('fp'),il=g('il'),fl=g('fl');
 const nl=v=>v.trim().replace(/^@/,''),vl=v=>/^[a-zA-Z0-9_]{3,24}$/.test(v),em=v=>v.toLowerCase()+'@vara.local';
@@ -650,7 +650,7 @@ async function sha256(file){
   const h=await crypto.subtle.digest("SHA-256",buf);
   return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
-bfb.onclick=async()=>{
+document.addEventListener("click",async(ev)=>{if(!ev.target||ev.target.id!=="bfb")return;
   try{
     if(!me){bm.textContent="Сначала войди в аккаунт";return;}
     const f=bfi.files&&bfi.files[0];
@@ -678,9 +678,9 @@ bfb.onclick=async()=>{
     bm.textContent="Баннер обновлён";
     setBanner(url);
   }catch(e){
-    bm.textContent="Сбой: "+(e&&e.message||e);
+    statusEl.textContent="Сбой: "+(e&&e.message||e);
   }
-};
+});
 
 async function loadWall(uid,isMe){
   pl.textContent="";
