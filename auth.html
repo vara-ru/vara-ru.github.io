@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход и регистрация</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #1b0507 0%, #120607 45%, #0b0405 100%);
+      color: #dfd6d7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+    }
+    .box {
+      max-width: 420px;
+      margin: 48px auto;
+      padding: 18px;
+      background: #160709;
+      border: 1px solid #8b1e24;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: #f0e8e9;
+      border-bottom: 1px solid #4a1c20;
+      padding-bottom: 6px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      flex: 1;
+      padding: 7px 8px;
+      background: #120507;
+      border: 1px solid #4a1c20;
+      color: #cfb8ba;
+      font: inherit;
+      cursor: pointer;
+    }
+    .tab.is-active {
+      background: #24090c;
+      border-color: #8b1e24;
+      color: #f4e8e9;
+      font-weight: 700;
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px;
+      font-size: 12px;
+      color: #c9a7aa;
+    }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      background: #0b0304;
+      border: 1px solid #4a1c20;
+      color: #f4e8e9;
+      font: inherit;
+    }
+    .submit-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 9px 12px;
+      background: #8b1e24;
+      border: 1px solid #d6686e;
+      color: #fff5f6;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #e4c7ca;
+      min-height: 18px;
+    }
+    .top-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #d6686e;
+      text-decoration: none;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <a class="top-link" href="index.html">&larr; к профилю Vrazhesk1y</a>
+    <h1>:: Вход / Регистрация ::</h1>
+
+    <div class="tabs">
+      <button id="tabLogin" class="tab is-active" type="button">Вход</button>
+      <button id="tabReg" class="tab" type="button">Регистрация</button>
+    </div>
+
+    <label for="loginInput">Логин (латиница, цифры, _, от 3 символов)</label>
+    <input id="loginInput" type="text" maxlength="20" placeholder="guest_01" autocomplete="username">
+
+    <label for="passInput">Пароль (от 4 символов)</label>
+    <input id="passInput" type="password" placeholder="••••" autocomplete="current-password">
+
+    <button id="submitBtn" class="submit-btn" type="button">Войти</button>
+    <div class="msg" id="msg"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    let mode = "login";
+    const tabLogin = document.getElementById("tabLogin");
+    const tabReg = document.getElementById("tabReg");
+    const loginInput = document.getElementById("loginInput");
+    const passInput = document.getElementById("passInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const msg = document.getElementById("msg");
+
+    function setMode(next) {
+      mode = next;
+      tabLogin.classList.toggle("is-active", mode === "login");
+      tabReg.classList.toggle("is-active", mode === "reg");
+      submitBtn.textContent = mode === "login" ? "Войти" : "Создать аккаунт";
+      passInput.autocomplete = mode === "login" ? "current-password" : "new-password";
+      msg.textContent = "";
+    }
+
+    tabLogin.addEventListener("click", () => setMode("login"));
+    tabReg.addEventListener("click", () => setMode("reg"));
+
+    submitBtn.addEventListener("click", async () => {
+      const login = normalizeLogin(loginInput.value);
+      const pass = passInput.value;
+
+      if (!validLogin(login)) {
+        msg.textContent = "Логин: 3–20 символов (a-z, 0-9, _).";
+        return;
+      }
+      if (pass.length < 4) {
+        msg.textContent = "Пароль минимум 4 символа.";
+        return;
+      }
+
+      const users = loadUsers();
+      if (mode === "reg") {
+        if (users[login]) {
+          msg.textContent = "Такой логин уже занят.";
+          return;
+        }
+        const salt = makeSalt();
+        const passHash = await hashPassword(pass, salt);
+        users[login] = { login, salt, passHash, friends: [], createdAt: "2026-12-27" };
+        saveUsers(users);
+        setSessionLogin(login);
+        location.href = "profile.html?u=" + encodeURIComponent(login);
+        return;
+      }
+
+      const acc = users[login];
+      if (!acc) {
+        msg.textContent = "Аккаунт не найден.";
+        return;
+      }
+      const checkHash = await hashPassword(pass, acc.salt);
+      if (checkHash !== acc.passHash) {
+        msg.textContent = "Неверный пароль.";
+        return;
+      }
+      setSessionLogin(login);
+      location.href = "profile.html?u=" + encodeURIComponent(login);
+    });
+  </script>
+</body>
+</html>

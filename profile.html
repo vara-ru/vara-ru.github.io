@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #1b0507 0%, #120607 45%, #0b0405 100%);
+      color: #dfd6d7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+    }
+    .box {
+      max-width: 560px;
+      margin: 40px auto;
+      padding: 18px;
+      background: #160709;
+      border: 1px solid #4a1c20;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: #f0e8e9;
+      border-bottom: 1px solid #8b1e24;
+      padding-bottom: 6px;
+    }
+    .meta { color: #c9a7aa; font-size: 12.5px; margin-bottom: 14px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    a, button {
+      padding: 7px 12px;
+      background: #24090c;
+      border: 1px solid #6e1c21;
+      color: #f4e8e9;
+      text-decoration: none;
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h1 id="profileNick">Профиль</h1>
+    <div class="meta" id="profileMeta"></div>
+    <div class="actions">
+      <a href="index.html">Профиль Vrazhesk1y</a>
+      <a href="auth.html">Вход / регистрация</a>
+      <button id="logoutBtn" type="button">Выйти</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const requested = normalizeLogin(params.get("u") || "");
+    const meLogin = getSessionLogin();
+    const users = loadUsers();
+    const shown = requested || meLogin || "гость";
+
+    document.getElementById("profileNick").textContent = shown;
+    document.getElementById("profileMeta").textContent = meLogin && shown === meLogin
+      ? "Вы вошли как @" + meLogin
+      : "Страница профиля @" + shown;
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      setSessionLogin("");
+      location.href = "auth.html";
+    });
+  </script>
+</body>
+</html>
