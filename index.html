@@ -677,5 +677,31 @@ conn=async()=>{await origConn();if(!me)return;const{data:rs}=await sb.from("frie
 await sync();
 })();
 
-;(()=>{const _c=conn;conn=async()=>{await _c();const rows=[...fl.querySelectorAll(".row")];const seen=new Map();for(const r of rows){const k=r.querySelector("span")?.textContent.trim();if(!k)continue;if(!seen.has(k)){seen.set(k,r);}else{const first=seen.get(k);r.querySelectorAll(".actions button").forEach(b=>first.querySelector(".actions").prepend(b));r.remove();}}};[bp,bf].forEach(el=>el&&el.addEventListener("click",()=>{cb.style.display="none";}));})();
-</script></div></div></body></html>
+</script></div></div><script>
+(() => {
+  const dedupe = () => {
+    const seen = new Map();
+    for (const r of document.querySelectorAll(".row")) {
+      const label = (r.querySelector("span")?.textContent || "").trim();
+      const m = label.match(/^@[A-Za-z0-9_.-]+/);
+      if (!m) continue;
+      const key = m[0].toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, r);
+        continue;
+      }
+      const first = seen.get(key);
+      const target = first.querySelector(".actions") || first;
+      for (const b of r.querySelectorAll("button")) {
+        if (!target.textContent.includes(b.textContent.trim())) {
+          target.prepend(b);
+        }
+      }
+      r.remove();
+    }
+  };
+  dedupe();
+  new MutationObserver(dedupe).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body></html>
