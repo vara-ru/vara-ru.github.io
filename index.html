@@ -373,35 +373,41 @@
     }
     .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
       margin: 12px 0 16px;
       clear: both;
     }
     .video-card {
       background: #160709;
       border: 1px solid #4a1c20;
-      padding: 8px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
     }
     .video-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      font-size: 10px;
       color: #d6686e;
     }
     .video-title {
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #f0e8e9;
-      line-height: 1.35;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .video-frame {
       width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 500px;
-      object-fit: cover;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
       border: 1px solid #2f1215;
       background: #0b0304;
       display: block;
@@ -414,8 +420,11 @@
     }
     .video-link {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: #d6686e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .showcase-grid {
       display: grid;
@@ -615,19 +624,19 @@
       <div class="video-card">
         <div class="video-tag">[CLIP // 01]</div>
         <div class="video-title">Приходи домой, там тебя ждёт чай в пакетиках</div>
-        <video class="video-frame" src="video/clip1.mp4" controls playsinline preload="metadata"></video>
+        <video class="video-frame" src="video/clip1.mp4" controls playsinline preload="none"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFgoca9H/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
       <div class="video-card">
         <div class="video-tag">[CLIP // 02]</div>
         <div class="video-title">ангелок-хранитель</div>
-        <video class="video-frame" src="video/clip2.mp4" controls playsinline preload="metadata"></video>
+        <video class="video-frame" src="video/clip2.mp4" controls playsinline preload="none"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFp1FjQ8/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
       <div class="video-card">
         <div class="video-tag">[CLIP // 03]</div>
         <div class="video-title">Я так хочу с тобой остаться, на этом свете</div>
-        <video class="video-frame" src="video/clip3.mp4" controls playsinline preload="metadata"></video>
+        <video class="video-frame" src="video/clip3.mp4" controls playsinline preload="none"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFp1JmCh/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
     </div>
