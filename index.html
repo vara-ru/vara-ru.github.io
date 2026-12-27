@@ -103,42 +103,38 @@
       filter: contrast(1.08);
     }
     .mini-player {
-      position: relative;
       flex: 1;
       min-width: 0;
-      background:
-        linear-gradient(180deg, #9c252c 0px, #6e151b 16px, #420c10 17px, #120507 18px, #0b0304 100%);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      background: #140507;
       border: 2px solid #8b1e24;
       border-top-color: #d6686e;
       border-left-color: #b3323a;
       border-right-color: #3a0d11;
       border-bottom-color: #29080b;
       border-radius: 5px 5px 2px 2px;
-      box-shadow: inset 0 1px 0 rgba(255, 225, 228, 0.22), 0 4px 12px rgba(0, 0, 0, 0.55);
-      padding: 23px 58px 7px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
       font-family: Tahoma, "Segoe UI", ui-monospace, sans-serif;
+      overflow: hidden;
     }
-    .mini-player::before,
-    .mini-player::after {
-      content: "";
-      position: absolute;
-      top: 17px;
-      bottom: 0;
-      width: 50px;
+    .mp-speaker {
       background:
-        radial-gradient(circle at 50% 50%, #8b1e24 0 5px, #160608 6px 8px, transparent 9px),
-        radial-gradient(circle at 50% 50%, #260a0e 0 15px, #4a171c 16px 17px, transparent 18px),
+        radial-gradient(circle at 50% 50%, #8b1e24 0 4px, #120406 5px 7px, transparent 8px),
+        radial-gradient(circle at 50% 50%, #24090c 0 13px, #4e171e 14px 15px, transparent 16px),
         radial-gradient(#090203 1px, transparent 1.2px) 0 0 / 4px 4px,
         #180609;
-      pointer-events: none;
     }
-    .mini-player::before {
-      left: 0;
+    .mp-speaker:first-child {
       border-right: 2px solid #6e1c21;
     }
-    .mini-player::after {
-      right: 0;
+    .mp-speaker:last-of-type {
       border-left: 2px solid #6e1c21;
+    }
+    .mp-screen {
+      min-width: 0;
+      background: linear-gradient(180deg, #9c252c 0px, #6e151b 13px, #420c10 14px, #120507 15px, #0b0304 100%);
+      padding: 19px 8px 7px;
     }
     .mp-top {
       display: flex;
@@ -181,7 +177,7 @@
       font-family: Tahoma, ui-monospace, sans-serif;
       font-size: 10.5px;
       line-height: 1;
-      padding: 4px 7px;
+      padding: 4px 6px;
       cursor: pointer;
     }
     .mp-btn:hover {
@@ -195,7 +191,7 @@
       border-color: #e07b81;
       color: #fff5f6;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 8px;
     }
     .mp-bar-row {
       display: flex;
@@ -485,8 +481,8 @@
       h2 { margin-top: 26px; }
       .top-profile-row { gap: 10px; margin-top: -54px; }
       .avatar-img { flex: 0 0 78px; width: 78px; height: 78px; }
-      .mini-player { padding: 22px 42px 6px; }
-      .mini-player::before, .mini-player::after { width: 35px; }
+      .mini-player { grid-template-columns: 30px minmax(0, 1fr) 30px; padding: 0; }
+      .mp-screen { padding: 18px 6px 6px; }
       .mp-title { font-size: 11.5px; }
       .mp-btn { padding: 5px 6px; font-size: 11px; }
       .infobox { float: none; width: 100%; margin: 0 0 16px 0; }
@@ -500,21 +496,25 @@
     <div class="top-profile-row">
       <img class="avatar-img" src="avatar.jpg" alt="Vrazhesk1y">
       <section class="mini-player" aria-label="Плеер треков">
-        <div class="mp-top">
-          <div class="mp-info">
-            <div class="mp-title" id="mpTitle">1) В лесу - убийцы</div>
-            <div class="mp-sub" id="mpSub">трек 1 / 5 · пауза</div>
+        <div class="mp-speaker" aria-hidden="true"></div>
+        <div class="mp-screen">
+          <div class="mp-top">
+            <div class="mp-info">
+              <div class="mp-title" id="mpTitle">1) В лесу - убийцы</div>
+              <div class="mp-sub" id="mpSub">трек 1 / 5 · пауза</div>
+            </div>
+            <div class="mp-controls">
+              <button type="button" class="mp-btn" id="mpPrev" aria-label="Назад">&laquo;</button>
+              <button type="button" class="mp-btn mp-btn-play" id="mpPlay" aria-label="Включить">Вкл</button>
+              <button type="button" class="mp-btn" id="mpNext" aria-label="Вперёд">&raquo;</button>
+            </div>
           </div>
-          <div class="mp-controls">
-            <button type="button" class="mp-btn" id="mpPrev" aria-label="Назад">&laquo;</button>
-            <button type="button" class="mp-btn mp-btn-play" id="mpPlay" aria-label="Включить">Вкл</button>
-            <button type="button" class="mp-btn" id="mpNext" aria-label="Вперёд">&raquo;</button>
+          <div class="mp-bar-row">
+            <input type="range" class="mp-seek" id="mpSeek" min="0" max="100" value="0" aria-label="Позиция трека">
+            <span class="mp-time" id="mpTime">-02:42</span>
           </div>
         </div>
-        <div class="mp-bar-row">
-          <input type="range" class="mp-seek" id="mpSeek" min="0" max="100" value="0" aria-label="Позиция трека">
-          <span class="mp-time" id="mpTime">-02:42</span>
-        </div>
+        <div class="mp-speaker" aria-hidden="true"></div>
         <audio id="mpAudio" preload="none"></audio>
       </section>
     </div>
