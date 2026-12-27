@@ -651,21 +651,35 @@ async function sha256(file){
   return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 bfb.onclick=async()=>{
-  if(!me)return;
-  const f=bfi.files&&bfi.files[0];
-  if(!f){bm.textContent="Выбери картинку";return;}
-  if(f.size>3*1024*1024){bm.textContent="Файл больше 3 МБ";return;}
-  bm.textContent="Проверка уникальности...";
-  const hash=await sha256(f);
-  const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  const path=me.id+"/"+hash.slice(0,16)+"."+ext;
-  const{error:upErr}=await sb.storage.from("banners").upload(path,f,{upsert:true,contentType:f.type||"image/jpeg"});
-  if(upErr){bm.textContent="Ошибка загрузки: "+upErr.message;return;}
-  const url=sb.storage.from("banners").getPublicUrl(path).data.publicUrl+"?h="+hash.slice(0,8);
-  const{error}=await sb.from("profiles").update({banner_url:url,banner_hash:hash}).eq("id",me.id);
-  if(error){bm.textContent=error.message.includes("banner_taken")?"Такой баннер уже занят (доступен только внутри одного клана)":"Ошибка: "+error.message;return;}
-  bm.textContent="Баннер обновлён";
-  setBanner(url);
+  try{
+    if(!me){bm.textContent="Сначала войди в аккаунт";return;}
+    const f=bfi.files&&bfi.files[0];
+    if(!f){bm.textContent="Выбери картинку";return;}
+    if(f.size>3*1024*1024){bm.textContent="Файл больше 3 МБ";return;}
+    bm.textContent="Проверка уникальности...";
+    const buf=await f.arrayBuffer();
+    let hash="";
+    if(window.crypto&&crypto.subtle){
+      const h=await crypto.subtle.digest("SHA-256",buf);
+      hash=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    }else{
+      const b=new Uint8Array(buf);let h1=2166136261,h2=b.length;
+      for(let i=0;i<b.length;i++){h1^=b[i];h1=Math.imul(h1,16777619);}
+      hash=(h1>>>0).toString(16).padStart(8,"0")+"_"+(h2>>>0).toString(16);
+    }
+    const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const path=me.id+"/"+hash.slice(0,16)+"."+ext;
+    bm.textContent="Загрузка файла...";
+    const{error:upErr}=await sb.storage.from("banners").upload(path,f,{upsert:true,contentType:f.type||"image/jpeg"});
+    if(upErr){bm.textContent="Ошибка загрузки: "+upErr.message;return;}
+    const url=sb.storage.from("banners").getPublicUrl(path).data.publicUrl+"?h="+hash.slice(0,8);
+    const{error}=await sb.from("profiles").update({banner_url:url,banner_hash:hash}).eq("id",me.id);
+    if(error){bm.textContent=error.message.includes("banner_taken")?"Такой баннер уже занят (доступен только внутри одного клана)":"Ошибка базы: "+error.message;return;}
+    bm.textContent="Баннер обновлён";
+    setBanner(url);
+  }catch(e){
+    bm.textContent="Сбой: "+(e&&e.message||e);
+  }
 };
 
 async function loadWall(uid,isMe){
