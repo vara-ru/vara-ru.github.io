@@ -1,0 +1,1999 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=980"><title>VARA</title><style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #1b0507 0%, #120607 45%, #0b0405 100%);
+      color: #dfd6d7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .banner {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      background: #1b0507 center/cover no-repeat;
+      border-bottom: 2px solid #8b1e24;
+    }
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 6, 7, 0.15) 0%, #1b0507 100%);
+    }
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+    .top-profile-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      margin-top: -58px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 3;
+    }
+    .avatar-img {
+      display: block;
+      flex: 0 0 92px;
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      background: #120607;
+      border: 2px solid #8b1e24;
+      filter: contrast(1.08);
+    }
+    .mini-player {
+      flex: 0 1 460px;
+      max-width: 460px;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      background: #140507;
+      border: 2px solid #8b1e24;
+      border-top-color: #d6686e;
+      border-left-color: #b3323a;
+      border-right-color: #3a0d11;
+      border-bottom-color: #29080b;
+      border-radius: 5px 5px 2px 2px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      font-family: Tahoma, "Segoe UI", ui-monospace, sans-serif;
+      overflow: hidden;
+    }
+    .mp-speaker {
+      background:
+        radial-gradient(circle at 50% 50%, #8b1e24 0 4px, #120406 5px 7px, transparent 8px),
+        radial-gradient(circle at 50% 50%, #24090c 0 13px, #4e171e 14px 15px, transparent 16px),
+        radial-gradient(#090203 1px, transparent 1.2px) 0 0 / 4px 4px,
+        #180609;
+    }
+    .mp-speaker:first-child {
+      border-right: 2px solid #6e1c21;
+    }
+    .mp-speaker:last-of-type {
+      border-left: 2px solid #6e1c21;
+    }
+    .mp-screen {
+      min-width: 0;
+      background: linear-gradient(180deg, #9c252c 0px, #6e151b 13px, #420c10 14px, #120507 15px, #0b0304 100%);
+      padding: 19px 8px 7px;
+    }
+    .mp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .mp-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .mp-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f5ebec;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mp-sub {
+      font-size: 10px;
+      color: #cfa4a9;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .mp-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mp-btn {
+      background: linear-gradient(180deg, #421218 0%, #24090c 55%, #1a0609 100%);
+      color: #f4e6e8;
+      border: 1px solid #8b1e24;
+      border-top-color: #c7464e;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 225, 228, 0.2);
+      font-family: Tahoma, ui-monospace, sans-serif;
+      font-size: 13px;
+      line-height: 1;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+    .mp-btn:hover {
+      background: linear-gradient(180deg, #571820 0%, #320d12 100%);
+    }
+    .mp-btn:active {
+      transform: translateY(1px);
+    }
+    .mp-btn-play {
+      background: linear-gradient(180deg, #b82c35 0%, #7d171e 100%);
+      border-color: #e07b81;
+      color: #fff5f6;
+      font-weight: 700;
+      padding: 9px 15px;
+    }
+    .mp-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mp-seek {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 10px;
+      background: #170608;
+      border: 1px solid #5a1a20;
+      border-radius: 2px;
+      cursor: pointer;
+      margin: 0;
+    }
+    .mp-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 9px;
+      height: 12px;
+      background: linear-gradient(180deg, #f2cdd0 0%, #b82c35 100%);
+      border: 1px solid #4a0e13;
+      border-radius: 2px;
+    }
+    .mp-seek::-moz-range-thumb {
+      width: 9px;
+      height: 12px;
+      background: linear-gradient(180deg, #f2cdd0 0%, #b82c35 100%);
+      border: 1px solid #4a0e13;
+      border-radius: 2px;
+    }
+    .mp-time {
+      font-size: 10px;
+      color: #e4c7ca;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    h1 {
+      font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+      font-weight: normal;
+      font-size: 28px;
+      margin: 6px 0 12px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #4a1c20;
+      color: #f0e8e9;
+      display: inline-block;
+      min-width: 100%;
+    }
+    .glitch-title {
+      display: inline-block;
+      transition: transform 0.08s steps(2), text-shadow 0.08s steps(2);
+    }
+    .glitch-title:hover,
+    .glitch-title.is-glitch {
+      transform: translate(1px, -1px) skewX(-3deg);
+      text-shadow: -2px 0 #8b1e24, 2px 0 #4d7ea8;
+    }
+    h2 {
+      font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+      font-weight: normal;
+      font-size: 20px;
+      margin: 24px 0 10px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #3a171a;
+      color: #ebdadb;
+    }
+    a { color: #d6686e; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+      background: rgba(139, 30, 36, 0.18);
+      padding: 1px 4px;
+      border: 1px solid rgba(139, 30, 36, 0.35);
+      color: #f0dfe0;
+    }
+    .tnums {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .infobox {
+      float: right;
+      width: 290px;
+      margin: 0 0 16px 20px;
+      border-collapse: collapse;
+      background: #160709;
+      border: 1px solid #4a1c20;
+      font-size: 13.5px;
+    }
+    .infobox th, .infobox td {
+      padding: 6px 8px;
+      border-top: 1px solid #2f1215;
+      vertical-align: top;
+      text-align: left;
+    }
+    .infobox-title {
+      background: #24090c;
+      text-align: center !important;
+      font-size: 15px;
+      color: #f2e8e9;
+      border-bottom: 2px solid #8b1e24 !important;
+      letter-spacing: 0.04em;
+    }
+    .label {
+      width: 108px;
+      color: #c9a7aa;
+      font-weight: 600;
+    }
+    .status-line {
+      margin: 4px 0 14px;
+      padding: 6px 10px;
+      background: #1a0709;
+      border-left: 3px solid #8b1e24;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #d7b8bb;
+    }
+    .cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: #d6686e;
+      animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .deck {
+      max-width: 540px;
+      margin: 12px 0 18px;
+      background: #140608;
+      border: 1px solid #4a1c20;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .deck-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #24090c;
+      border-bottom: 1px solid #8b1e24;
+      color: #f0dfe0;
+    }
+    .deck-now {
+      padding: 8px 10px;
+      border-bottom: 1px solid #2f1215;
+      color: #e4c7ca;
+    }
+    .deck-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .deck-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 7px 10px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid #260d10;
+      color: #cfb8ba;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .deck-item:hover,
+    .deck-item.is-active {
+      background: #23090c;
+      color: #f4e8e9;
+    }
+    .deck-item.is-active .deck-idx {
+      color: #d6686e;
+    }
+    .clip-box {
+      max-width: 440px;
+      margin: 12px 0 16px;
+      background: #160709;
+      border: 1px solid #4a1c20;
+      padding: 8px;
+    }
+    .clip-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .clip-tab {
+      flex: 1;
+      padding: 6px 4px;
+      background: #120507;
+      border: 1px solid #4a1c20;
+      color: #cfb8ba;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .clip-tab.is-active {
+      background: #24090c;
+      border-color: #8b1e24;
+      color: #f4e8e9;
+    }
+    .clip-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f0e8e9;
+      margin-bottom: 8px;
+    }
+    .clip-player {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      object-fit: contain;
+      background: #0b0304;
+      border: 1px solid #2f1215;
+      display: block;
+    }
+    .clip-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #d6686e;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px;
+      clear: both;
+    }
+    .video-card {
+      background: #160709;
+      border: 1px solid #4a1c20;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .video-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #d6686e;
+    }
+    .video-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f0e8e9;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .video-frame {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      border: 1px solid #2f1215;
+      background: #0b0304;
+      display: block;
+      filter: saturate(0.55) contrast(1.06) brightness(0.88);
+      transition: filter 0.2s ease;
+    }
+    .video-frame:hover,
+    .video-frame:focus {
+      filter: none;
+    }
+    .video-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: #d6686e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+      clear: both;
+    }
+    .showcase-card {
+      display: block;
+      padding: 10px 12px;
+      background: #160709;
+      border: 1px solid #4a1c20;
+      color: #dfd6d7;
+    }
+    .showcase-card:hover {
+      border-color: #8b1e24;
+      background: #1e080b;
+      text-decoration: none;
+    }
+    .showcase-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #d6686e;
+      margin-bottom: 4px;
+    }
+    .showcase-title {
+      font-weight: 600;
+      color: #f0e8e9;
+      margin-bottom: 3px;
+    }
+    .showcase-desc {
+      font-size: 13px;
+      color: #bda4a7;
+    }
+    .prog-table {
+      width: 100%;
+      max-width: 480px;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      background: #160709;
+      border: 1px solid #4a1c20;
+    }
+    .prog-table th, .prog-table td {
+      padding: 6px 8px;
+      border: 1px solid #2f1215;
+      text-align: left;
+    }
+    .prog-table th { background: #24090c; color: #f0e4e5; }
+    .log-list {
+      list-style: none;
+      margin: 10px 0 16px;
+      padding: 0;
+      border-left: 2px solid #4a1c20;
+    }
+    .log-list li {
+      padding: 4px 0 4px 12px;
+      font-size: 13.5px;
+    }
+    .log-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #d6686e;
+      margin-right: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wall-box {
+      padding: 12px;
+      background: #160709;
+      border: 1px solid #4a1c20;
+      margin: 10px 0 16px;
+      font-size: 13.5px;
+      color: #cab2b5;
+    }
+    .wall-box p { margin: 0 0 8px; }
+    .wall-box p:last-child { margin-bottom: 0; }
+    .links-list a {
+      padding: 6px 0;
+      display: inline-block;
+    }
+    .links-list .copy-btn {
+      display: block;
+      margin: 2px 0 8px 0;
+    }
+    .copy-btn {
+      margin-left: 6px;
+      padding: 3px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #e4d4d6;
+      background: #24090c;
+      border: 1px solid #6e1c21;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #3b0f14; }
+    .footer {
+      clear: both;
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #3a171a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #9e7f82;
+    }
+    html, body {
+      min-width: 760px;
+    }
+    .banner {
+      min-width: 760px;
+      height: 210px;
+    }
+    .wrap {
+      max-width: 1180px;
+      min-width: 760px;
+      padding: 16px 18px 36px;
+    }
+    .pc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(270px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .pc-main,
+    .pc-side {
+      min-width: 0;
+    }
+    .pc-side .infobox {
+      float: none;
+      width: 100%;
+      margin: 0 0 18px;
+    }
+    .pc-side .clip-box {
+      max-width: 100%;
+    }
+    .pc-side .clip-player {
+      max-height: 440px;
+    }
+    @media (max-width: 680px) {
+      body { font-size: 15.5px; }
+      h2 { margin-top: 26px; }
+      .top-profile-row { gap: 10px; margin-top: -54px; }
+      .avatar-img { flex: 0 0 78px; width: 78px; height: 78px; }
+      .mini-player { grid-template-columns: 30px minmax(0, 1fr) 30px; padding: 0; }
+      .mp-screen { padding: 18px 6px 6px; }
+      .mp-title { font-size: 11.5px; }
+      .mp-btn { padding: 5px 6px; font-size: 11px; }
+      .infobox { float: none; width: 100%; margin: 0 0 16px 0; }
+      .links-list li { margin-bottom: 6px; }
+    }
+  
+.card{border:1px solid #3a1216;background:rgba(24,8,10,.88);padding:18px;margin-top:14px}
+h1{margin:0 0 10px;font-size:24px;font-weight:600;letter-spacing:.08em;color:#e4dcdd}
+h2{margin:14px 0 8px;font-size:14px;font-weight:500;color:#b89fa2}
+#status{margin:0 0 14px;color:#b89fa2;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{background:#231206;color:#e4dcdd;border:1px solid #8b1e24;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer}
+button:hover{background:#341712}
+button:disabled{opacity:.6}
+.sec{display:none;margin-top:16px;padding-top:14px;border-top:1px solid #3a1216}
+input{display:block;width:100%;margin-bottom:8px;padding:9px 11px;background:#120607;color:#dfd6d7;border:1px solid #591e27;font-family:inherit;font-size:14px}
+.msg{margin:8px 0 0;color:#e29ca8;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 11px;margin-top:8px;border:1px solid #3a1216;background:#140708;font-size:14px}
+
+html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}input,button{font-size:16px;max-width:100%}.wrap{width:100%;max-width:880px;overflow-x:hidden}
+
+*,*::before,*::after{box-sizing:border-box}html,body{width:100%!important;min-width:0!important;max-width:100vw!important;overflow-x:hidden!important;margin:0!important;padding:0!important}.banner{width:100%!important}.wrap{width:880px!important;max-width:880px!important;margin:0 auto!important;padding:18px 20px 36px!important}.card,.sec{width:100%!important}.card{padding:14px!important}.actions{flex-wrap:wrap!important}
+
+#top-banner{height:220px!important;background-size:cover!important;background-position:center 20%!important;background-repeat:no-repeat!important}
+
+body,#status,.row,.msg,h2{font-size:24px!important;line-height:1.4!important}h1{font-size:38px!important}button,input{font-size:23px!important;padding:12px 18px!important}
+</style><script>window.addEventListener("error",e=>{var x=document.getElementById("status");if(x)x.textContent="ERR: "+e.message;});window.addEventListener("unhandledrejection",e=>{var x=document.getElementById("status");if(x)x.textContent="PROM: "+(e.reason&&e.reason.message||e.reason);});</script><style id="varaWide">html,body{margin:0!important;padding:0!important;min-width:980px!important;-webkit-text-size-adjust:100%!important}#varaRetroCard{padding:0 12px!important;font-size:14px!important;line-height:1.45!important;overflow:visible!important}#varaRetroCard div,#varaRetroCard p,#varaRetroCard li,#varaRetroCard span{font-size:14px!important;line-height:1.42!important;overflow-wrap:break-word!important;word-break:normal!important}#varaRetroCard h2,#varaRetroCard h3{font-size:15px!important;margin:10px 0 6px!important;padding-bottom:3px!important}#varaRetroCard .vr-hero{position:relative!important;z-index:5!important;display:flex!important;align-items:flex-end!important;gap:14px!important;margin:-38px 0 10px!important;padding:0 0 8px!important;overflow:visible!important}#varaRetroCard .vr-ava{width:96px!important;height:96px!important;flex:0 0 96px!important;object-fit:cover!important;border:2px solid #7d2929!important;border-radius:6px!important;background:#160609!important;position:relative!important;z-index:6!important}#varaRetroCard .vr-player{flex:1 1 auto!important;max-width:560px!important;min-width:0!important;padding:9px 12px!important}#varaRetroCard .vr-p-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:6px!important}#varaRetroCard .vr-p-title{font-size:15px!important;font-weight:600!important;color:#fff0f0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}#varaRetroCard .vr-p-btns{display:flex!important;gap:6px!important;flex:0 0 auto!important}#varaRetroCard .vr-p-btns button{width:auto!important;min-width:44px!important;min-height:38px!important;padding:6px 12px!important;font-size:16px!important;line-height:1!important;cursor:pointer!important}#varaRetroCard .vr-cols{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;gap:16px!important;align-items:start!important}#varaRetroCard .vr-left,#varaRetroCard .vr-right{min-width:0!important;max-width:100%!important;overflow:visible!important}#varaRetroCard .vr-right{border-left:1px solid #3a1616!important;padding-left:14px!important}#varaRetroCard .vr-left table,#varaRetroCard .vr-left tbody{display:block!important;width:100%!important}#varaRetroCard .vr-left tr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin-bottom:4px!important}#varaRetroCard .vr-left th,#varaRetroCard .vr-left td{display:block!important;width:100%!important;padding:4px 5px!important;font-size:12.5px!important;box-sizing:border-box!important}#varaRetroCard .vr-list li{display:block!important;padding:5px 7px!important}#varaRetroCard .vr-list li span:last-child{display:none!important}#varaClanBadge{position:static!important;display:block!important;width:100%!important;box-sizing:border-box!important;margin:0 0 10px!important;padding:7px 9px!important;font-size:13.5px!important;line-height:1.35!important;clear:both!important}#varaRetroCard .vr-info-orig{position:static!important;display:block!important;margin-top:4px!important;clear:both!important}#varaRetroCard .vr-info-orig table,#varaRetroCard .vr-info-orig tbody{display:block!important;width:100%!important}#varaRetroCard .vr-info-orig tr{display:block!important;border-bottom:1px solid #3a1616!important;padding:5px 0!important}#varaRetroCard .vr-info-orig tr:has(> th[colspan]),#varaRetroCard .vr-info-orig tr:has(> td[colspan]){display:none!important}#varaRetroCard .vr-info-orig th{display:block!important;width:100%!important;border:none!important;padding:0 0 2px!important;font-size:12px!important;color:#b68a8a!important;text-align:left!important}#varaRetroCard .vr-info-orig td{display:block!important;width:100%!important;border:none!important;padding:0!important;font-size:13.5px!important;color:#f3e5e5!important}#varaRetroCard .vr-right div:has(> button + button){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-bottom:6px!important}#varaRetroCard .vr-right div:has(> button + button) button{width:100%!important;min-width:0!important;min-height:36px!important;padding:6px 4px!important;font-size:13.5px!important}#varaRetroCard .vr-right p,#varaRetroCard .vr-right .caption,#varaRetroCard .vr-right figcaption{font-size:15px!important;line-height:1.45!important;color:#f7e8e8!important;margin:6px 0!important}#varaRetroCard video{width:100%!important;max-width:100%!important;height:auto!important}#varaEditToggle{width:auto!important;max-width:fit-content!important;min-height:36px!important;padding:7px 14px!important;font-size:13.5px!important;margin:8px 0!important;display:inline-block!important}</style><style id="varaHeroStack">html,body{min-width:980px!important;-webkit-text-size-adjust:100%!important}#varaRetroCard .vr-hero{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important;margin:-52px 0 14px!important;position:relative!important;z-index:8!important;overflow:visible!important}#varaRetroCard .vr-head-row{display:flex!important;align-items:flex-end!important;gap:16px!important;width:100%!important;overflow:visible!important}#varaRetroCard .vr-ava{width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0!important;border:2px solid #8a2c2c!important;border-radius:6px!important;object-fit:cover!important;display:block!important;position:relative!important;z-index:10!important;background:#160609!important}#varaRetroCard .vr-id-meta{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;gap:4px!important;padding-bottom:6px!important;min-width:0!important}#varaRetroCard .vr-id-nick{font-size:26px!important;font-weight:700!important;line-height:1.15!important;color:#fff0f0!important;letter-spacing:.02em!important}#varaRetroCard .vr-id-clan{font-size:17px!important;font-weight:500!important;line-height:1.25!important;color:#e2b2b2!important}#varaRetroCard .vr-player{width:100%!important;max-width:680px!important;box-sizing:border-box!important;margin:0!important;padding:12px 14px!important;border:1px solid #6b2424!important;background:#1b080b!important;border-radius:6px!important}#varaRetroCard .vr-p-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin-bottom:9px!important}#varaRetroCard .vr-p-title{font-size:16.5px!important;font-weight:600!important;line-height:1.3!important;color:#fff0f0!important}#varaRetroCard .vr-p-btns{display:flex!important;gap:8px!important;flex:0 0 auto!important}#varaRetroCard .vr-p-btns button{width:auto!important;min-width:54px!important;min-height:46px!important;padding:8px 14px!important;font-size:20px!important;line-height:1!important;border-radius:5px!important;cursor:pointer!important}#varaRetroCard .vr-p-bar{height:8px!important;border-radius:4px!important;background:#351217!important}#varaRetroCard .vr-p-time{font-size:13px!important;margin-top:6px!important}#varaRetroCard .vr-list{max-height:185px!important;overflow-y:auto!important;padding-right:4px!important;scrollbar-width:thin!important;scrollbar-color:#6b2424 #160609!important}#varaRetroCard .vr-list li{min-height:36px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:6px 8px!important}#varaRetroCard .vr-list::-webkit-scrollbar{width:6px}#varaRetroCard .vr-list::-webkit-scrollbar-track{background:#160609}#varaRetroCard .vr-list::-webkit-scrollbar-thumb{background:#6b2424;border-radius:3px}#varaClanBadge,#varaRetroCard .vr-right > .vr-kv{display:none!important}</style><style id="vunhide">
+html, body { min-width: 0 !important; overflow-x: hidden !important; }
+.wrap { display: block !important; width: 100% !important; max-width: 880px !important; margin: 0 auto !important; overflow: visible !important; }
+#varaRetroCard {
+  display: flow-root !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 200px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+#varaRetroCard * {
+  max-height: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+</style>
+<style id="vguestCss">
+#varaEditToggle,#varaEditWrap{display:none !important}
+#varaRetroCard .vr-ava{display:none !important}
+.v-ava-box{width:112px;height:112px;flex:0 0 112px;border:2px solid #8a2c2c;border-radius:6px;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;z-index:10}
+.v-ava-box img{width:100%;height:100%;object-fit:cover;display:block}
+.v-ava-letter{color:#d4af37;font-size:58px;font-weight:700;line-height:1;font-family:Georgia,serif;user-select:none}
+#vAvaModal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);align-items:center;justify-content:center;padding:18px}
+#vAvaModal.open{display:flex}
+#vAvaModal .v-modal-inner{max-width:92vw;max-height:86vh;display:flex;align-items:center;justify-content:center;border:2px solid #8a2c2c;border-radius:8px;background:#000;overflow:hidden}
+#vAvaModal img{max-width:92vw;max-height:84vh;object-fit:contain;display:block}
+#vAvaModal .v-modal-v{width:260px;height:260px;display:flex;align-items:center;justify-content:center;color:#d4af37;font-size:150px;font-weight:700;font-family:Georgia,serif;background:#000}
+#vBottomEditWrap{margin-top:16px;padding-top:12px;border-top:1px solid #3a1616;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#vAvaEditRow{margin:10px 0;padding:8px 0;border-top:1px dashed #3a1616;border-bottom:1px dashed #3a1616;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#vGuardMsg{width:100%;color:#ff9090;font-size:13px;margin:4px 0 0}
+</style>
+<style id="vnoSubBtnCss">#ba,#rb{display:none !important}</style>
+<style id="vauthCss">#rb,#ba{display:none !important}</style>
+<style id="vsingleEditCss">
+#vAvaEditRow,#pb,#bs,#bfb,#varaEditToggle,#varaEditWrap{display:none !important}
+#vEditBox{display:none;margin:12px 0;padding:12px;border:1px solid #6b2424;background:#140608;flex-direction:column;gap:10px}
+#vEditBox.open{display:flex}
+#vEditBox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#e4dcdd}
+#vEditBox textarea{display:block;flex-shrink:0;width:100%;min-height:90px;height:90px;padding:8px;border:1px solid #592020;background:#0c0305;color:#f3e5e5;font-size:13px;box-sizing:border-box}
+#vSaveAllBtn{padding:9px 14px;border:1px solid #8b1e24;background:#2a0d12;color:#f3e5e5;font-size:14px;cursor:pointer;align-self:flex-start}
+#vSaveAllMsg{font-size:13px;color:#ffb3b3}
+</style>
+<style id="vprofileV2Css">
+.v-file-btn{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #592020;background:#0c0305;color:#f3e5e5;font-size:13px;cursor:pointer;width:fit-content}
+.v-file-name{font-size:12px;color:#c9b4b4;word-break:break-all}
+#vCardShowcase{margin-top:10px;padding:8px;border:1px solid #3a1616;background:#120608}
+.v-sc-tabs{display:flex;gap:6px;margin-bottom:8px}
+.v-sc-tabs button{padding:5px 10px;border:1px solid #6b2424;background:#240a0e;color:#f3e5e5;font-size:12px;cursor:pointer}
+.v-sc-tabs button.active{border-color:#d4af37;color:#d4af37}
+.v-sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.v-sc-grid img,.v-sc-grid video{width:100%;max-height:160px;object-fit:cover;border:1px solid #3a1616;background:#000;display:block}
+</style>
+</head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
+const U="https://"+"hysonxcuylcjbwlmnjyt"+".supabase.co";
+const K="sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
+const g=id=>document.getElementById(id);
+const st=g("status"),bp=g("bp"),bf=g("bf"),bo=g("bo"),ba=g("ba"),ab=g("ab"),pb=g("pb"),fb=g("fb"),pn=g("pn");
+const li=g("li"),pi=g("pi"),am=g("am"),lb=g("lb"),rb=g("rb");
+const si=g("si"),sb2=g("sb2"),sm=g("sm"),fp=g("fp"),il=g("il"),fl=g("fl");
+const bi=g("bi"),bs=g("bs"),bm=g("bm"),bfi=g("bfi"),bfb=g("bfb"),wi=g("wi"),wb=g("wb"),wm=g("wm"),pl=g("pl"),tb=g("top-banner");
+const nl=v=>(v||"").trim().replace(/^@/,""),vl=v=>/^[a-zA-Z0-9_]{3,24}$/.test(v),em=v=>v.toLowerCase()+"@vara.local";
+const setB=u=>{if(tb)tb.style.backgroundImage=u?"url("+JSON.stringify(u)+")":"none";};
+const sdk=()=>new Promise((ok,no)=>{const c=document.createElement("script");c.src="https://"+"cdn.jsdelivr.net"+"/npm/@supabase/supabase-js@2";c.onload=ok;c.onerror=no;document.head.appendChild(c);});
+function row(t,a){const d=document.createElement("div");d.className="row";const sp=document.createElement("span");sp.textContent=t;d.appendChild(sp);const w=document.createElement("div");w.className="actions";(a||[]).forEach(([l,f])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=f;w.appendChild(b);});d.appendChild(w);return d;}
+async function hFile(f){const b=await f.arrayBuffer();if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");}const a=new Uint8Array(b);let h=2166136261;for(let i=0;i<a.length;i++){h^=a[i];h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,"0")+"_"+a.length;}
+(async()=>{
+try{await sdk();}catch{st.textContent="Ошибка загрузки модуля входа";return;}
+const sb=window.supabase.createClient(U,K);let me=null;
+async function loadWall(uid,isMe){pl.textContent="";const{data:pr,error:pe}=await sb.from("profiles").select("username,bio,banner_url").eq("id",uid).maybeSingle();if(pe){bm.textContent="Ошибка: "+pe.message;return;}pn.textContent="@"+(pr?.username||"user")+(pr?.bio?" — "+pr.bio:"");setB(pr?.banner_url||"");if(isMe)bi.value=pr?.bio||"";[bi,bs,bfi,bfb,wi,wb].forEach(e=>{if(e)e.style.display=isMe?"block":"none";});const{data:ps,error:we}=await sb.from("posts").select("id,body").eq("author_id",uid).order("created_at",{ascending:false}).limit(30);if(we){pl.textContent="Ошибка: "+we.message;return;}if(!ps||!ps.length){pl.textContent="Записей пока нет";return;}ps.forEach(x=>pl.appendChild(row(x.body,isMe?[["Удалить",async()=>{await sb.from("posts").delete().eq("id",x.id);await loadWall(uid,true);}]]:[])));}
+async function conn(){il.textContent="";fl.textContent="";if(!me)return;const{data:rs}=await sb.from("friendships").select("id,requester_id,addressee_id,status").or("requester_id.eq."+me.id+",addressee_id.eq."+me.id);const list=rs||[],ids=[...new Set(list.map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id))],nm={};if(ids.length){const{data:ps}=await sb.from("profiles").select("id,username").in("id",ids);(ps||[]).forEach(x=>nm[x.id]=x.username);}const inc=list.filter(r=>r.status==="pending"&&r.addressee_id===me.id),acc=list.filter(r=>r.status==="accepted");if(!inc.length)il.textContent="Нет новых заявок";else inc.forEach(r=>il.appendChild(row("@"+(nm[r.requester_id]||"user"),[["Принять",async()=>{await sb.from("friendships").update({status:"accepted"}).eq("id",r.id);await conn();}],["Отклонить",async()=>{await sb.from("friendships").delete().eq("id",r.id);await conn();}]])));if(!acc.length)fl.textContent="Пока никого нет";else acc.forEach(r=>{const o=r.requester_id===me.id?r.addressee_id:r.requester_id;fl.appendChild(row("@"+(nm[o]||"user"),[["Удалить",async()=>{await sb.from("friendships").delete().eq("id",r.id);await conn();}]]));});}
+async function show(t){fp.textContent="";if(t.id===me.id){fp.appendChild(row("@"+t.username+" (это ты)",[]));return;}const{data:rs}=await sb.from("friendships").select("id,requester_id,addressee_id,status").or("requester_id.eq."+me.id+",addressee_id.eq."+me.id);const r=(rs||[]).find(x=>(x.requester_id===me.id&&x.addressee_id===t.id)||(x.requester_id===t.id&&x.addressee_id===me.id));if(!r)fp.appendChild(row("@"+t.username,[["Добавить в друзья",async()=>{const{error}=await sb.from("friendships").insert({requester_id:me.id,addressee_id:t.id});sm.textContent=error?"Ошибка":"Заявка отправлена";await show(t);}]]));else if(r.status==="accepted")fp.appendChild(row("@"+t.username+" — в друзьях",[]));else if(r.requester_id===me.id)fp.appendChild(row("@"+t.username+" — заявка отправлена",[["Отменить",async()=>{await sb.from("friendships").delete().eq("id",r.id);await show(t);}]]));else fp.appendChild(row("@"+t.username+" — ждёт ответа",[["Принять",async()=>{await sb.from("friendships").update({status:"accepted"}).eq("id",r.id);await show(t);await conn();}]]));}
+async function sync(){const{data:{session}}=await sb.auth.getSession();if(!session){me=null;setB("");st.textContent="Вы не вошли";bp.style.display=bf.style.display=bo.style.display="none";ba.style.display="inline-block";pb.style.display=fb.style.display="none";return;}const{data:pr}=await sb.from("profiles").select("id,username,banner_url").eq("id",session.user.id).maybeSingle();if(!pr&&session.user.user_metadata?.username)await sb.from("profiles").insert({id:session.user.id,username:session.user.user_metadata.username});const u=pr?.username||session.user.user_metadata?.username||"user";me={id:session.user.id,username:u,banner:pr?.banner_url||""};setB(me.banner);st.textContent="Вы вошли как @"+u;bp.textContent="Профиль @"+u;bp.style.display=bf.style.display=bo.style.display="inline-block";ba.style.display=ab.style.display="none";am.textContent="";}
+ba.onclick=()=>{ab.style.display=ab.style.display==="block"?"none":"block";am.textContent="";};
+bp.onclick=async()=>{const o=pb.style.display!=="block";pb.style.display=o?"block":"none";if(o){fb.style.display="none";if(me)await loadWall(me.id,true);}};
+bf.onclick=async()=>{const o=fb.style.display!=="block";fb.style.display=o?"block":"none";if(o){pb.style.display="none";await conn();}};
+const rf=g("rf");if(rf)rf.onclick=()=>conn();
+bs.onclick=async()=>{if(!me)return;bm.textContent="Сохранение...";const{error}=await sb.from("profiles").update({bio:bi.value.trim().slice(0,200)}).eq("id",me.id);bm.textContent=error?"Ошибка: "+error.message:"Сохранено";if(!error)await loadWall(me.id,true);};
+bfb.onclick=async()=>{try{if(!me)return;const f=bfi.files&&bfi.files[0];if(!f){bm.textContent="Выбери картинку";return;}if(f.size>3*1024*1024){bm.textContent="Файл больше 3 МБ";return;}bm.textContent="Проверка...";const h=await hFile(f);const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const p=me.id+"/"+h.slice(0,16)+"."+ext;const{error:ue}=await sb.storage.from("banners").upload(p,f,{upsert:true,contentType:f.type||"image/jpeg"});if(ue){bm.textContent="Ошибка: "+ue.message;return;}const u=sb.storage.from("banners").getPublicUrl(p).data.publicUrl+"?h="+h.slice(0,8);const{error}=await sb.from("profiles").update({banner_url:u,banner_hash:h}).eq("id",me.id);if(error){bm.textContent=error.message.includes("banner_taken")?"Такой баннер уже занят":"Ошибка: "+error.message;return;}bm.textContent="Баннер обновлён";setB(u);if(me)me.banner=u;}catch(e){bm.textContent="Сбой: "+(e&&e.message||e);}};
+wb.onclick=async()=>{if(!me)return;const t=wi.value.trim();if(!t){wm.textContent="Введи текст";return;}const{error}=await sb.from("posts").insert({author_id:me.id,body:t});wm.textContent=error?"Ошибка: "+error.message:"";if(!error){wi.value="";await loadWall(me.id,true);}};
+sb2.onclick=async()=>{const q=nl(si.value);sm.textContent="";fp.textContent="";if(!q){sm.textContent="Введи логин";return;}const{data:t,error}=await sb.from("profiles").select("id,username").ilike("username",q).maybeSingle();if(error){sm.textContent="Ошибка: "+error.message;return;}if(!t){sm.textContent="Не найден";return;}await show(t);};
+const clBtn=document.createElement("button");clBtn.type="button";clBtn.id="bcl";clBtn.textContent="Кланы";clBtn.style.display="none";
+bf.insertAdjacentElement("afterend",clBtn);
+const cb=document.createElement("div");cb.id="cb";cb.className="sec";
+cb.innerHTML='<p id="cstat" style="margin:0 0 8px">Клан: не выбран</p><input id="cname" maxlength="32" placeholder="Название клана"><div class="actions"><button id="ccreate" type="button">Создать клан</button><button id="cjoin" type="button">Вступить</button><button id="cleave" type="button">Выйти из клана</button></div><p id="cmsg" class="msg"></p><h2>Кланы</h2><div id="clist"></div>';
+fb.insertAdjacentElement("afterend",cb);
+const backBtn=document.createElement("button");backBtn.type="button";backBtn.textContent="В мой профиль";backBtn.style.display="none";backBtn.style.marginBottom="10px";
+pn.insertAdjacentElement("beforebegin",backBtn);
+const cstat=g("cstat"),cname=g("cname"),cmsg=g("cmsg"),clist=g("clist");
+backBtn.onclick=async()=>{if(me)await loadWall(me.id,true);};
+const origLoad=loadWall;
+loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";await origLoad(uid,isMe);};
+
+/* VARA_PROFILE_RETRO */
+(() => {
+  const ORIG_ABOUT = "<h2>:: О себе ::</h2><p><b>Роль:</b> создатель и админ этой сети</p><p><b>Деятельность:</b> пилю видосы в TikTok (<a href=\"https://tiktok.com\" rel=\"noopener noreferrer\" target=\"_blank\">@vrazhesk1y</a>), докручиваю этот сайт с телефона и тягаю железо.</p><p><b>Интересы:</b> андеграунд, старый рунет, VHS, ночные треки, зал.</p><p><b>Связь:</b> TikTok — <a href=\"https://tiktok.com\" rel=\"noopener noreferrer\" target=\"_blank\">@vrazhesk1y</a> | ВК — <a href=\"https://vk.com\" rel=\"noopener noreferrer\" target=\"_blank\">@vrazheskiy_boy</a> | TG — <a href=\"https://t.me\" rel=\"noopener noreferrer\" target=\"_blank\">@VRAZHESK1</a></p><table class=\"prog-table\"><tr><th>Дата</th><th>Становая</th><th>Присед</th><th>Жим лёжа</th></tr><tr><td>2026-12</td><td>130 кг × 1</td><td>90 кг × 3</td><td>50 кг × 5</td></tr></table>";
+  const ORIG_LOG = "<h2>:: Лог обновлений ::<\/h2>\n    <ul class=\"log-list\">\n      <li><span class=\"log-date\">2026-12-27<\/span> подключена живая гостевая на giscus<\/li>\n      <li><span class=\"log-date\">2026-12-27<\/span> добавлен верхний плеер справа от авы на 5 треков<\/li>\n      <li><span class=\"log-date\">2026-12-27<\/span> добавлены полка ротации, витрина, лог и блок стены<\/li>\n      <li><span class=\"log-date\">2026-12-27<\/span> поставлены верхний баннер, аватарка и бордово-чёрная тема<\/li>\n      <li><span class=\"log-date\">2026-12<\/span> зафиксированы веса: становая 130 × 1, присед 90 × 3, жим 50 × 5<\/li>\n    <\/ul>";
+  const ORIG_LINKS = "<h2>:: Где найти ::<\/h2>\n    <ul class=\"links-list\">\n      <li>TikTok — <a href=\"https://www.tiktok.com/@vrazhesk1y\" rel=\"me noopener noreferrer\" target=\"_blank\"><code>@vrazhesk1y<\/code><\/a> (основная движуха) <button type=\"button\" class=\"copy-btn\" data-copy=\"@vrazhesk1y\">копировать<\/button><\/li>\n      <li>ВКонтакте — <a href=\"https://vk.com/vrazheskiy_boy\" rel=\"me noopener noreferrer\" target=\"_blank\"><code>@vrazheskiy_boy<\/code><\/a> <button type=\"button\" class=\"copy-btn\" data-copy=\"@vrazheskiy_boy\">копировать<\/button><\/li>\n      <li>Telegram — <a href=\"https://t.me/VRAZHESK1\" rel=\"me noopener noreferrer\" target=\"_blank\"><code>@VRAZHESK1<\/code><\/a> (захожу не часто) <button type=\"button\" class=\"copy-btn\" data-copy=\"@VRAZHESK1\">копировать<\/button><\/li>\n    <\/ul>\n      <\/div>";
+  const ORIG_INFO = "<table class=\"infobox\"><tr><th colspan=\"2\" class=\"infobox-title\">Анкета :: Vrazhesk1y</th></tr><tr><td class=\"label\">Имя</td><td class=\"tnums\">Кожинов Савелий Александрович</td></tr><tr><td class=\"label\">Ник</td><td><code>vrazhe | vrazhesk1y</code></td></tr><tr><td class=\"label\">Статус</td><td>разработчик / админ</td></tr><tr><td class=\"label\">Дата рожд.</td><td class=\"tnums\">12 августа 2010</td></tr><tr><td class=\"label\">Город</td><td>Слободской, Кировская область</td></tr><tr><td class=\"label\">Деятельность</td><td>видосы в TikTok, код с телефона, зал</td></tr><tr><td class=\"label\">Контакты</td><td>TT: <a href=\"https://tiktok.com\" rel=\"noopener noreferrer\" target=\"_blank\">@vrazhesk1y</a><br>ВК: <a href=\"https://vk.com\" rel=\"noopener noreferrer\" target=\"_blank\">@vrazheskiy_boy</a><br>TG: <a href=\"https://t.me\" rel=\"noopener noreferrer\" target=\"_blank\">@VRAZHESK1</a></td></tr></table>";
+  const ORIG_SHOWCASE = "<h2>:: Витрина ::<\/h2>\n    <div class=\"clip-box\" id=\"clipBox\">\n      <div class=\"clip-tabs\">\n        <button type=\"button\" class=\"clip-tab is-active\" data-clip=\"0\">[01]<\/button>\n        <button type=\"button\" class=\"clip-tab\" data-clip=\"1\">[02]<\/button>\n        <button type=\"button\" class=\"clip-tab\" data-clip=\"2\">[03]<\/button>\n      <\/div>\n      <div class=\"clip-title\" id=\"clipTitle\">Приходи домой, там тебя ждёт чай в пакетиках<\/div>\n      <video class=\"clip-player\" id=\"clipPlayer\" src=\"video/clip1.mp4\" controls playsinline preload=\"none\"><\/video>\n      <a class=\"clip-link\" id=\"clipLink\" href=\"https://tiktok.com\" rel=\"noopener noreferrer\" target=\"_blank\">открыть в TikTok &rarr;<\/a>\n    <\/div>";
+  const st = document.createElement('style');
+  st.textContent = "#varaRetroCard{margin:6px 0 12px;padding:0;border:none;background:transparent;font-size:11.5px;line-height:1.45;color:#f3e5e5}#varaRetroCard .vr-hero{display:grid;grid-template-columns:68px 1fr;gap:10px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #3a1616}#varaRetroCard .vr-ava{width:68px;height:68px;object-fit:cover;border:1px solid #6b2424;border-radius:4px;background:#1a090c;display:block}#varaRetroCard .vr-player{border:1px solid #591d1d;background:#1b080b;border-radius:4px;padding:7px 9px}#varaRetroCard .vr-p-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}#varaRetroCard .vr-p-title{color:#f6dada;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#varaRetroCard .vr-p-btns{display:flex;gap:4px;flex-shrink:0}#varaRetroCard .vr-p-btns button{padding:2px 7px;font-size:11px;border:1px solid #6b2424;background:#2a0d12;color:#f3e5e5;border-radius:3px;cursor:pointer}#varaRetroCard .vr-p-bar{height:4px;background:#351217;border-radius:2px;overflow:hidden}#varaRetroCard .vr-p-fill{height:100%;width:0%;background:#a83232}#varaRetroCard .vr-cols{display:grid;grid-template-columns:1.25fr .95fr;gap:12px;align-items:start}#varaRetroCard .vr-right{border-left:1px solid #3a1616;padding-left:12px}#varaRetroCard h2,#varaRetroCard h3{margin:10px 0 5px;font-size:11.5px;letter-spacing:.03em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:2px}#varaRetroCard .vr-tape-head{display:flex;justify-content:space-between;padding:4px 6px;border:1px solid #4a1c1c;background:#1d090c;color:#d69e9e;font-size:10.5px;margin-bottom:4px}#varaRetroCard .vr-list{margin:0;padding:0;list-style:none}#varaRetroCard .vr-list li{display:flex;justify-content:space-between;gap:6px;padding:3px 5px;border-bottom:1px dashed #2e1212;color:#e5d0d0;cursor:pointer}#varaRetroCard .vr-list li.active{background:#2b0e13;color:#fff}#varaRetroCard .vr-kv{display:grid;grid-template-columns:66px 1fr;gap:4px 6px}#varaRetroCard .vr-k{color:#b68a8a}#varaRetroCard .vr-v{color:#f3e5e5;word-break:break-word}#varaRetroCard video{width:100%;max-height:220px;border:1px solid #4a1c1c;background:#0d0406;border-radius:4px;display:block;margin-top:6px}#varaRetroCard table{width:100%;border-collapse:collapse;margin:6px 0;font-size:11px}#varaRetroCard th,#varaRetroCard td{border:1px solid #3a1616;padding:3px 5px;text-align:left}#varaRetroCard a{color:#e79b9b}#varaEditToggle{margin:4px 0 8px;padding:5px 10px;font-size:11.5px;border:1px solid #5c2222;background:#220b0f;color:#f3e5e5;border-radius:4px;cursor:pointer}#varaEditWrap{display:none;margin:6px 0 10px;padding:8px;border:1px dashed #4a1c1c;border-radius:4px}#varaEditWrap.open{display:block}";
+  st.textContent += "#varaRetroCard .vr-status{margin:6px 0 10px;padding:4px 8px;border:1px solid #3a1616;background:#160609;color:#d6b2b2;font-size:10.5px;border-radius:4px}#varaRetroCard .vr-p-time{color:#b68a8a;font-size:10px;margin-top:4px;text-align:right}#varaRetroCard .vr-tape-sel{padding:3px 6px;color:#d6b2b2;font-size:10.5px;border-bottom:1px dashed #2e1212;margin-bottom:2px}#varaRetroCard a button,#varaRetroCard li button,#varaRetroCard .vr-left button{width:auto!important;display:inline-block!important;padding:2px 7px!important;font-size:10px!important;line-height:1.25!important;margin:3px 0 0!important;border-radius:3px!important}#varaRetroCard .vr-info-orig table{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:10.5px}#varaRetroCard .vr-info-orig th,#varaRetroCard .vr-info-orig td{border:1px solid #3a1616;padding:3px 5px;vertical-align:top;word-break:break-word}#varaRetroCard .vr-info-orig th{color:#b68a8a;width:78px;font-weight:400}#varaWallSlot{margin-top:12px;padding-top:8px;border-top:1px solid #3a1616}#varaWallSlot input,#varaWallSlot textarea{width:100%!important;font-size:11px!important;padding:5px 7px!important}#varaWallSlot button{padding:4px 10px!important;font-size:11px!important;width:auto!important}";
+  st.textContent += "#varaRetroCard{font-size:13.5px!important;line-height:1.55!important}#varaRetroCard h2,#varaRetroCard h3{font-size:14px!important;margin:12px 0 6px!important}#varaRetroCard .vr-cols{grid-template-columns:1.2fr 1fr!important;gap:14px!important}#varaRetroCard .vr-info-orig table,#varaRetroCard table{font-size:12px!important;line-height:1.4!important}#varaRetroCard .vr-info-orig th{width:94px!important}#varaRetroCard .vr-status,#varaRetroCard .vr-tape-head,#varaRetroCard .vr-tape-sel{font-size:12px!important}#varaRetroCard a button,#varaRetroCard li button,#varaRetroCard .vr-left button{font-size:11.5px!important;padding:3px 9px!important}";
+  document.head.appendChild(st);
+  const tracks = [
+    { t: "[01] В лесу — убийцы", f: "audio/01.mp3" },
+    { t: "[02] Ножики — убийцы", f: "audio/02.mp3" },
+    { t: "[03] Оттепель — слава левитан", f: "audio/03.mp3" },
+    { t: "[04] Курьер с топором — Валентин Дядька", f: "audio/04.mp3" },
+    { t: "[05] Топ девочки — паша техник", f: "audio/05.mp3" }
+  ];
+  let trackIdx = 0;
+  const cleanHtml = (h) => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.innerHTML; };
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+  const collapseEditor = (host) => {
+    if (!host || document.getElementById("varaEditWrap")) return;
+    const bioInp = [...host.querySelectorAll("input,textarea")].find((el) => /О себе/i.test(el.placeholder || ""));
+    if (!bioInp) return;
+    const list = [bioInp];
+    host.querySelectorAll("button").forEach((b) => {
+      if (/^(Сохранить био|Загрузить баннер)$/.test(b.textContent.trim())) list.push(b);
+    });
+    const fi = host.querySelector('input[type="file"]');
+    if (fi) list.push(fi);
+    const wrap = document.createElement("div");
+    wrap.id = "varaEditWrap";
+    const btn = document.createElement("button");
+    btn.id = "varaEditToggle";
+    btn.type = "button";
+    btn.textContent = "Редактировать профиль";
+    btn.onclick = () => wrap.classList.toggle("open");
+    bioInp.parentNode.insertBefore(btn, bioInp);
+    bioInp.parentNode.insertBefore(wrap, bioInp);
+    list.forEach((el) => wrap.appendChild(el));
+  };
+  if (typeof cb !== "undefined" && cb) cb.style.display = "none";
+  const renderRetroCard = async (uid, isMe) => {
+    const targetUid = uid || (typeof me !== "undefined" && me ? me.id : null);
+    const host = (typeof pb !== "undefined" && pb) ? pb : null;
+    if (!targetUid || !host) return;
+    collapseEditor(host);
+    let card = document.getElementById("varaRetroCard");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "varaRetroCard";
+      host.prepend(card);
+    }
+    const { data: prof } = await sb.from("profiles").select("*").eq("id", targetUid).maybeSingle();
+    if (!prof) return;
+    let clanName = "не выбран";
+    if (prof.clan_id) {
+      const { data: cl } = await sb.from("clans").select("name").eq("id", prof.clan_id).maybeSingle();
+      if (cl && cl.name) clanName = cl.name;
+    }
+    const uname = prof.username || "user";
+    const isOwner = uname.toLowerCase() === "vrazhesk1y";
+    const own = typeof isMe === "boolean" ? isMe : (typeof me !== "undefined" && me && me.id === targetUid);
+    const tBtn = document.getElementById("varaEditToggle");
+    if (tBtn) tBtn.style.display = (own || isOwner) ? "inline-block" : "none";
+    const rawBio = (prof.bio || "").trim();
+    const leftAbout = isOwner && !rawBio
+      ? cleanHtml(ORIG_ABOUT)
+      : '<h2>:: О себе ::</h2><div class="vr-v">' + esc(rawBio || "Пока не заполнено") + "</div>";
+    const hero = isOwner
+      ? '<div class="vr-hero"><img class="vr-ava" src="avatar.jpg" alt="ava"><div class="vr-player"><div class="vr-p-top"><div class="vr-p-title" id="vrNow">'
+        + esc(tracks[trackIdx].t)
+        + '</div><div class="vr-p-btns"><button type="button" id="vrPrev">‹</button><button type="button" id="vrPlay">▶</button><button type="button" id="vrNext">›</button></div></div><div class="vr-p-bar"><div class="vr-p-fill" id="vrFill"></div></div><div class="vr-p-time" id="vrTime">00:00</div></div></div><div class="vr-status">статус: онлайн редко, железо по расписанию</div>'
+      : "";
+    const tape = isOwner
+      ? '<h2>:: В наушниках ::</h2><div class="vr-tape-head"><span>VRAZHE_TAPE // ROTATION</span><span>05 ITEM</span></div><div class="vr-tape-sel" id="vrSel">выбрано: ' + esc(tracks[trackIdx].t) + '</div><ul class="vr-list">'
+        + tracks.map((x, i) => '<li data-i="' + i + '" class="' + (i === trackIdx ? "active" : "") + '"><span>' + esc(x.t) + "</span><span>tape</span></li>").join("")
+        + "</ul>"
+      : "";
+    card.innerHTML = hero
+      + '<div class="vr-cols"><div class="vr-left">' + leftAbout + tape + (isOwner ? cleanHtml(ORIG_LOG) + cleanHtml(ORIG_LINKS) : "") + "</div>"
+      + '<div class="vr-right"><h3>' + esc(uname) + '</h3>'
+      + (isOwner && ORIG_INFO
+          ? '<div class="vr-info-orig">' + cleanHtml(ORIG_INFO) + '</div><div class="vr-kv"><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div></div>'
+          : '<div class="vr-kv"><div class="vr-k">Логин</div><div class="vr-v">@' + esc(uname) + '</div><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div><div class="vr-k">Режим</div><div class="vr-v">' + (own ? "свой" : "гость") + '</div></div>')
+      + (isOwner ? cleanHtml(ORIG_SHOWCASE) : "")
+      + '<div id="varaWallSlot"></div></div></div>';
+    const wallSlot = document.getElementById("varaWallSlot");
+    if (wallSlot && host) {
+      const kids = [...host.children].filter((el) => el.id !== "varaRetroCard" && el.id !== "varaEditToggle" && el.id !== "varaEditWrap");
+      kids.forEach((el) => wallSlot.appendChild(el));
+    }
+    if (isOwner) {
+      const audio = window.__varaAudio || (window.__varaAudio = new Audio());
+      const sync = () => { const b = document.getElementById("vrPlay"); if (b) b.textContent = audio.paused ? "▶" : "❚❚"; };
+      const pick = (n, play) => {
+        trackIdx = (n + tracks.length) % tracks.length;
+        audio.src = tracks[trackIdx].f;
+        const nw = document.getElementById("vrNow");
+        if (nw) nw.textContent = tracks[trackIdx].t;
+        card.querySelectorAll(".vr-list li").forEach((li, i) => li.classList.toggle("active", i === trackIdx));
+        if (play) audio.play().catch(() => {});
+        sync();
+      };
+      if (!audio.getAttribute("src")) audio.src = tracks[trackIdx].f;
+      audio.ontimeupdate = () => {
+        const fl = document.getElementById("vrFill");
+        if (fl && audio.duration) { fl.style.width = Math.round((audio.currentTime / audio.duration) * 100) + "%"; const tmEl = document.getElementById("vrTime"); if (tmEl) { const fmt = (sec) => String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(Math.floor(sec % 60)).padStart(2, "0"); tmEl.textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration); } }
+      };
+      audio.onended = () => pick(trackIdx + 1, true);
+      audio.onplay = sync;
+      audio.onpause = sync;
+      sync();
+      document.getElementById("vrPlay").onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+      document.getElementById("vrPrev").onclick = () => pick(trackIdx - 1, !audio.paused);
+      document.getElementById("vrNext").onclick = () => pick(trackIdx + 1, !audio.paused);
+      card.querySelectorAll(".vr-list li").forEach((li) => { li.onclick = () => pick(Number(li.dataset.i), true); });
+      const clipEl = card.querySelector("#clipPlayer");
+      if (clipEl) {
+        card.querySelectorAll(".vr-right button").forEach((b) => {
+          const m = (b.textContent || "").match(/0?([1-3])/);
+          if (m) b.onclick = () => { clipEl.src = "video/clip" + m[1] + ".mp4"; clipEl.play().catch(() => {}); };
+        });
+      }
+    }
+  };
+  const prev = loadWall;
+  loadWall = async (u, m) => { await prev(u, m); try { await renderRetroCard(u, m); } catch (_) {} };
+  let n = 0;
+  const tm = setInterval(() => {
+    n++;
+    if (typeof me !== "undefined" && me && me.id) { renderRetroCard(me.id, true).catch(() => {}); clearInterval(tm); }
+    else if (n > 25) clearInterval(tm);
+  }, 300);
+
+})();
+/* /VARA_PROFILE_RETRO */
+async function openPeer(uid){pb.style.display="block";fb.style.display=cb.style.display="none";await loadWall(uid,false);}
+async function loadClans(){
+  if(!me)return;cmsg.textContent="";clist.textContent="";
+  const{data:pr}=await sb.from("profiles").select("clan_id").eq("id",me.id).maybeSingle();
+const normClan=v=>(v||"").trim().replace(/\s+/g," ");const {data:all}=await sb.from("clans").select("id,name,owner_id").order("created_at",{ascending:false}).limit(30);const {data:profs}=await sb.from("profiles").select("id,username,clan_id");const pList=profs||[];const ownerMap=new Map(pList.map(p=>[p.id,p.username]));const cntMap=new Map();for(const p of pList){if(p.clan_id)cntMap.set(p.clan_id,(cntMap.get(p.clan_id)||0)+1);}const items=all||[];const cur=items.find(x=>x.id===pr?.clan_id);cstat.textContent=cur?"Твой клан: "+cur.name:"Клан: не выбран";if(!items.length){clist.textContent="Кланов пока нет";return;}items.forEach(c=>{const ow=c.owner_id&&ownerMap.get(c.owner_id)?"@"+ownerMap.get(c.owner_id):"не указан";const cnt=cntMap.get(c.id)||0;const label=`${c.name} — владелец ${ow} · ${cnt} чел.`;clist.appendChild(row(label,c.id===pr?.clan_id?[]:[["Вступить",async()=>{const {error}=await sb.from("profiles").update({clan_id:c.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+c.name;await loadClans();}]]));});}
+clBtn.onclick=async()=>{const o=cb.style.display!=="block";cb.style.display=o?"block":"none";if(o){pb.style.display=fb.style.display="none";if(me)setB(me.banner||"");await loadClans();}};
+g("ccreate").onclick=async()=>{if(!me)return;const n=normClan(cname.value);cname.value=n;if(n.length<2){cmsg.textContent="Название от 2 символов";return;}const {data:ex}=await sb.from("clans").select("id,name");if((ex||[]).some(x=>normClan(x.name).toLowerCase()===n.toLowerCase())){cmsg.textContent="Клан с таким именем уже занят";return;}const {data,error}=await sb.from("clans").insert({name:n,owner_id:me.id}).select("id,name").single();if(error){cmsg.textContent=error.code==="23505"?"Клан с таким именем уже занят":"Ошибка: "+error.message;return;}await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cname.value="";cmsg.textContent="Клан создан";await loadClans();};
+g("cjoin").onclick=async()=>{if(!me)return;const n=normClan(cname.value);cname.value=n;if(!n){cmsg.textContent="Введи название";return;}const {data:ex}=await sb.from("clans").select("id,name");const data=(ex||[]).find(x=>normClan(x.name).toLowerCase()===n.toLowerCase());if(!data){cmsg.textContent="Клан не найден";return;}const {error}=await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+data.name;await loadClans();};
+g("cleave").onclick=async()=>{if(!me)return;const {error}=await sb.from("profiles").update({clan_id:null}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты вышел из клана";await loadClans();};
+const origSync=sync;
+sync=async()=>{await origSync();clBtn.style.display=me?"inline-block":"none";if(!me)cb.style.display="none";};
+const origShow=show;
+show=async t=>{await origShow(t);if(t.id!==me.id)fp.appendChild(row("@"+t.username,[["Открыть профиль",()=>openPeer(t.id)]]));};
+const origConn=conn;
+conn=async()=>{await origConn();if(!me)return;const{data:rs}=await sb.from("friendships").select("requester_id,addressee_id,status").eq("status","accepted").or("requester_id.eq."+me.id+",addressee_id.eq."+me.id);const ids=[...new Set((rs||[]).map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id))];if(!ids.length)return;const{data:ps}=await sb.from("profiles").select("id,username").in("id",ids);(ps||[]).forEach(p=>fl.appendChild(row("@"+p.username,[["Открыть профиль",()=>openPeer(p.id)]])));};
+
+await sync();
+})();
+
+</script></div></div><script>
+(() => {
+  const dedupe = () => {
+    const seen = new Map();
+    for (const r of document.querySelectorAll(".row")) {
+      const label = (r.querySelector("span")?.textContent || "").trim();
+      const m = label.match(/^@[A-Za-z0-9_.-]+/);
+      if (!m) continue;
+      const key = m[0].toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, r);
+        continue;
+      }
+      const first = seen.get(key);
+      const target = first.querySelector(".actions") || first;
+      for (const b of r.querySelectorAll("button")) {
+        if (!target.textContent.includes(b.textContent.trim())) {
+          target.prepend(b);
+        }
+      }
+      r.remove();
+    }
+  };
+  dedupe();
+  new MutationObserver(dedupe).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* VARA_SHELL */
+(() => {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp) vp.setAttribute("content", "width=980");
+
+  const st = document.createElement("style");
+  st.textContent = [
+    "html,body{margin:0!important;padding:0!important;min-width:980px!important;width:980px!important;max-width:980px!important;overflow-x:hidden!important;font-size:17px!important;line-height:1.55!important;-webkit-text-size-adjust:100%!important}",
+    "body > *,main,.wrap,.card,section{min-width:0!important;width:100%!important;max-width:1040px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}",
+    "#varaTopBar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#140608;border-bottom:1px solid #4a1c1c}",
+    "#varaMenuBtn{min-height:46px!important;padding:10px 16px!important;font-size:16px!important;font-weight:600;border:1px solid #6b2424!important;background:#260b10!important;color:#f7e8e8!important;border-radius:6px!important;cursor:pointer}",
+    "#varaBrandTitle{font-size:18px;font-weight:700;letter-spacing:.06em;color:#f7e8e8}",
+    "#varaBackdrop{display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.62)}",
+    "#varaBackdrop.open{display:block}",
+    "#varaDrawer{position:fixed;top:0;left:0;bottom:0;z-index:960;width:290px;max-width:84vw;padding:16px;background:#140608;border-right:1px solid #591d1d;transform:translateX(-105%);transition:transform .2s ease;display:flex;flex-direction:column;gap:10px;overflow-y:auto}",
+    "#varaDrawer.open{transform:translateX(0)}",
+    "#varaDrawer button{width:100%!important;min-height:48px!important;padding:12px 14px!important;text-align:left!important;font-size:16px!important;border:1px solid #4a1c1c!important;background:#220a0e!important;color:#f5e6e6!important;border-radius:6px!important}",
+    "#varaDrawerHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}",
+    "#varaDrawerClose{width:auto!important;min-width:46px!important;min-height:46px!important;text-align:center!important}",
+    "#varaFeedBox{display:none;max-width:1040px;margin:12px auto;padding:14px;border:1px solid #4a1c1c;background:#140608;border-radius:6px}",
+    "#varaFeedBox.open{display:block}",
+    ".vf-item{padding:12px;margin-bottom:10px;border:1px solid #3a1616;background:#1b080b;border-radius:6px}",
+    ".vf-meta{font-size:14px;color:#c99696;margin-bottom:6px}",
+    ".vf-text{font-size:17px;color:#f7e8e8;white-space:pre-wrap;word-break:break-word}",
+    "#varaRetroCard{font-size:17px!important;line-height:1.55!important;padding:0 12px!important}",
+    "#varaRetroCard div,#varaRetroCard p,#varaRetroCard li,#varaRetroCard span{font-size:17px!important;line-height:1.5!important}",
+    "#varaRetroCard h2,#varaRetroCard h3{font-size:19px!important;margin:16px 0 8px!important}",
+    "#varaRetroCard .vr-cols{grid-template-columns:1fr!important;gap:18px!important}",
+    "@media(min-width:900px){#varaRetroCard .vr-cols{grid-template-columns:1.15fr 1fr!important;gap:24px!important}}",
+    "#varaRetroCard .vr-right{border-left:none!important;padding-left:0!important}",
+    "@media(min-width:900px){#varaRetroCard .vr-right{border-left:1px solid #3a1616!important;padding-left:20px!important}}",
+    "#varaRetroCard .vr-info-orig table,#varaRetroCard table{width:100%!important;table-layout:auto!important;font-size:15.5px!important}",
+    "#varaRetroCard .vr-info-orig th{width:auto!important;padding:7px 9px!important;white-space:nowrap!important}",
+    "#varaRetroCard .vr-info-orig td{padding:7px 9px!important;word-break:break-word!important}",
+    "#varaClanBadge{margin:0 0 10px;padding:10px 12px;border:1px solid #6b2424;background:#240b10;border-radius:6px;font-size:16px;color:#f7e8e8}"
+  ].join("");
+  document.head.appendChild(st);
+  const findBtn = (rx) => [...document.querySelectorAll("button")]
+    .find((b) => !b.closest("#varaDrawer") && !b.closest("#varaTopBar") && rx.test((b.textContent || "").trim()));
+
+  const top = document.createElement("div");
+  top.id = "varaTopBar";
+  top.innerHTML = '<button type="button" id="varaMenuBtn">☰ Меню</button><span id="varaBrandTitle">VARA</span>';
+  document.body.prepend(top);
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "varaBackdrop";
+  const drawer = document.createElement("aside");
+  drawer.id = "varaDrawer";
+  drawer.innerHTML = [
+    '<div id="varaDrawerHead"><strong>Навигация</strong><button type="button" id="varaDrawerClose">✕</button></div>',
+    '<button type="button" id="vdMyProf">Мой профиль</button>',
+    '<button type="button" id="vdFeed">Лента новостей</button>',
+    '<button type="button" id="vdFriends">Люди и друзья</button>',
+    '<button type="button" id="vdClans">Кланы</button>',
+    '<button type="button" id="vdEdit">Редактировать профиль</button>',
+    '<button type="button" id="vdLogout">Выйти</button>'
+  ].join("");
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+
+  const feedBox = document.createElement("section");
+  feedBox.id = "varaFeedBox";
+  feedBox.innerHTML = '<h2>:: Лента новостей ::</h2><div id="varaFeedList">Загрузка...</div>';
+  top.insertAdjacentElement("afterend", feedBox);
+
+  const setOpen = (v) => {
+    drawer.classList.toggle("open", v);
+    backdrop.classList.toggle("open", v);
+  };
+  document.getElementById("varaMenuBtn").onclick = () => setOpen(!drawer.classList.contains("open"));
+  document.getElementById("varaDrawerClose").onclick = () => setOpen(false);
+  backdrop.onclick = () => setOpen(false);
+
+  const hideOldNav = () => {
+    ["Профиль", "Люди и друзья", "Кланы", "Выйти"].forEach((txt) => {
+      const b = findBtn(new RegExp("^" + txt));
+      if (b) b.style.display = "none";
+    });
+  };
+
+  const loadFeed = async () => {
+    const list = document.getElementById("varaFeedList");
+    list.textContent = "Загрузка...";
+    const { data: profs } = await sb.from("profiles").select("id,username");
+    const names = new Map((profs || []).map((p) => [p.id, p.username]));
+    let rows = null;
+    for (const tbl of ["wall_posts", "posts", "wall"]) {
+      const { data, error } = await sb.from(tbl).select("*").order("created_at", { ascending: false }).limit(30);
+      if (!error && Array.isArray(data)) { rows = data; break; }
+    }
+    if (!rows || !rows.length) {
+      list.textContent = "Пока записей нет.";
+      return;
+    }
+    list.innerHTML = "";
+    rows.forEach((r) => {
+      const item = document.createElement("div");
+      item.className = "vf-item";
+      const authorId = r.author_id || r.user_id || r.profile_id || r.owner_id;
+      const author = names.get(authorId) || "участник";
+      const dt = r.created_at ? new Date(r.created_at).toLocaleString("ru-RU") : "";
+      const meta = document.createElement("div");
+      meta.className = "vf-meta";
+      meta.textContent = "@" + author + (dt ? " · " + dt : "");
+      const body = document.createElement("div");
+      body.className = "vf-text";
+      body.textContent = r.text || r.body || r.content || "";
+      item.appendChild(meta);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  };
+
+  const fixClanDisplay = async () => { if (typeof pb !== "undefined" && pb && (typeof me !== "undefined" && me && me.id) && !document.getElementById("varaFeedBox").classList.contains("open") && (!fb || fb.style.display !== "block") && (!cb || cb.style.display !== "block")) pb.style.display = "block";
+    const right = document.querySelector("#varaRetroCard .vr-right");
+    if (!right || typeof me === "undefined" || !me) return;
+    right.querySelectorAll(".vr-info-orig tr").forEach((tr) => {
+      if ((tr.textContent || "").trim().length <= 12 && /Vrazhesk1y/i.test(tr.textContent)) tr.remove();
+    });
+    right.querySelectorAll(".vr-kv").forEach((kv) => {
+      if (/Клан/.test(kv.textContent)) kv.remove();
+    });
+    const { data: prof } = await sb.from("profiles").select("clan_id").eq("id", me.id).maybeSingle();
+    let clanName = "не выбран";
+    if (prof && prof.clan_id) {
+      const { data: cl } = await sb.from("clans").select("name").eq("id", prof.clan_id).maybeSingle();
+      if (cl && cl.name) clanName = cl.name;
+    }
+    let badge = document.getElementById("varaClanBadge");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "varaClanBadge";
+      right.prepend(badge);
+    }
+    badge.textContent = "Клан: " + clanName;
+  };
+
+  document.getElementById("vdMyProf").onclick = async () => {
+    feedBox.classList.remove("open");
+    setOpen(false);
+    const b = findBtn(/^Профиль/);
+    if (b) b.click();
+    if (typeof loadWall === "function" && typeof me !== "undefined" && me) {
+      await loadWall(me.id, true);
+    }
+    setTimeout(fixClanDisplay, 200);
+  };
+  document.getElementById("vdFeed").onclick = async () => {
+    setOpen(false);
+    if (typeof pb !== "undefined" && pb) pb.style.display = "none";
+    if (typeof fb !== "undefined" && fb) fb.style.display = "none";
+    if (typeof cb !== "undefined" && cb) cb.style.display = "none";
+    feedBox.classList.add("open");
+    await loadFeed();
+  };
+  document.getElementById("vdFriends").onclick = () => {
+    feedBox.classList.remove("open");
+    setOpen(false);
+    const b = findBtn(/^Люди и друзья/);
+    if (b) b.click();
+  };
+  document.getElementById("vdClans").onclick = () => {
+    feedBox.classList.remove("open");
+    setOpen(false);
+    const b = findBtn(/^Кланы/);
+    if (b) b.click();
+  };
+  document.getElementById("vdEdit").onclick = () => {
+    feedBox.classList.remove("open");
+    setOpen(false);
+    const t = document.getElementById("varaEditToggle");
+    if (t) t.click();
+  };
+  document.getElementById("vdLogout").onclick = () => {
+    setOpen(false);
+    const b = findBtn(/^Выйти/);
+    if (b) b.click();
+  };
+
+  setInterval(() => {
+    hideOldNav();
+  document.querySelectorAll("h1,h2,p,div,span").forEach((el) => {
+    if (el.closest("#varaTopBar") || el.closest("#varaDrawer") || el.closest("#varaRetroCard") || el.closest("#varaFeedBox")) return;
+    const t = (el.textContent || "").trim();
+    if (/^Вы вошли как\s+@\S+$/i.test(t) || (el.children.length === 0 && t === "VARA")) el.style.display = "none";
+  });
+
+    fixClanDisplay().catch(() => {});
+  }, 800);
+})();
+/* /VARA_SHELL */
+
+
+
+
+/* VARA_HEADER_TAPE */
+(() => {
+  const syncHeader = () => {
+    const hero = document.querySelector("#varaRetroCard .vr-hero");
+    if (!hero) return;
+    const ava = hero.querySelector(".vr-ava");
+    if (!ava) return;
+
+    let headRow = hero.querySelector(".vr-head-row");
+    if (!headRow) {
+      headRow = document.createElement("div");
+      headRow.className = "vr-head-row";
+      hero.insertBefore(headRow, ava);
+      headRow.appendChild(ava);
+    }
+
+    let meta = headRow.querySelector(".vr-id-meta");
+    if (!meta) {
+      meta = document.createElement("div");
+      meta.className = "vr-id-meta";
+      meta.innerHTML = '<div class="vr-id-nick"></div><div class="vr-id-clan"></div>';
+      headRow.appendChild(meta);
+    }
+
+    const rightTitle = document.querySelector("#varaRetroCard .vr-right h3");
+    const nick = (rightTitle && rightTitle.textContent.trim()) || "Vrazhesk1y";
+    const badge = document.getElementById("varaClanBadge");
+    const kv = document.querySelector("#varaRetroCard .vr-right > .vr-kv .vr-v");
+    const kvName = kv && kv.textContent.trim();
+    const clanText = badge && badge.textContent.trim()
+      ? badge.textContent.trim()
+      : (kvName ? "Клан: " + kvName : "Клан: не выбран");
+
+    const nickEl = meta.querySelector(".vr-id-nick");
+    const clanEl = meta.querySelector(".vr-id-clan");
+    if (nickEl.textContent !== nick) nickEl.textContent = nick;
+    if (clanEl.textContent !== clanText) clanEl.textContent = clanText;
+  };
+
+  setInterval(syncHeader, 700);
+})();
+/* /VARA_HEADER_TAPE */
+
+/* VARA_GUEST_CLEAN */
+(() => {
+  const st = document.createElement("style");
+  st.textContent = [
+    "#varaEditWrap{display:none!important}",
+    "#varaEditWrap.open{display:block!important}"
+  ].join("");
+  document.head.appendChild(st);
+
+  const cleanGuest = () => {
+    const loggedOut = !(typeof me !== "undefined" && me && me.id);
+    const bioInp = [...document.querySelectorAll("input,textarea")]
+      .find((el) => /О себе/i.test(el.placeholder || ""));
+    const saveBtn = [...document.querySelectorAll("button")]
+      .find((b) => b.textContent.trim() === "Сохранить био");
+    const banBtn = [...document.querySelectorAll("button")]
+      .find((b) => b.textContent.trim() === "Загрузить баннер");
+    const fileInp = document.querySelector('input[type="file"]');
+    const editToggle = document.getElementById("varaEditToggle");
+
+    if (loggedOut) {
+      [bioInp, saveBtn, banBtn, fileInp, editToggle].forEach((el) => {
+        if (el) el.style.display = "none";
+      });
+      if (typeof pb !== "undefined" && pb) pb.style.display = "none";
+    } else if (typeof pb !== "undefined" && pb && !document.getElementById("varaFeedBox").classList.contains("open")) {
+      pb.style.display = "block";
+    }
+  };
+
+  cleanGuest();
+  setInterval(cleanGuest, 500);
+})();
+/* /VARA_GUEST_CLEAN */
+</script>
+
+<script id="vfix">
+(function(){
+  function fix(){
+    var wrap = document.querySelector(".wrap") || document.body;
+    var r = document.getElementById("varaRetroCard");
+    if (!r) return;
+    if (r.parentNode !== wrap) wrap.insertBefore(r, wrap.firstChild);
+    var p = r.parentNode;
+    while (p && p !== document.documentElement) {
+      if (getComputedStyle(p).display === "none") p.style.setProperty("display", "block", "important");
+      p = p.parentNode;
+    }
+    r.querySelectorAll("*").forEach(function(el){
+      if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+      if (el.id === "varaEditWrap" || el.id === "varaClanBadge") return;
+      if (getComputedStyle(el).display === "none") {
+        el.style.setProperty("display", el.classList.contains("vr-hero") ? "flex" : (el.classList.contains("vr-cols") ? "grid" : "block"), "important");
+      }
+    });
+  }
+  setTimeout(fix, 150);
+  setTimeout(fix, 600);
+  setTimeout(fix, 1500);
+})();
+</script>
+<script id="vguest">
+(function(){
+  var editOpen = false;
+  function key(n){ return (n || "").trim().toLowerCase(); }
+  function myNick(){
+    var st = document.getElementById("status");
+    var m = st && (st.textContent || "").match(/Вы вошли как\s+@([^\s]+)/i);
+    return m ? m[1] : "";
+  }
+  function shownNick(){
+    var h3 = document.querySelector("#varaRetroCard .vr-right h3");
+    var t = h3 ? (h3.textContent || "").trim().replace(/^@/, "") : "";
+    return t || myNick();
+  }
+  function getMap(k){ try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) { return {}; } }
+  function setMap(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  function getAva(n){ return localStorage.getItem("vara_ava_" + key(n)) || ""; }
+  function getClan(n){
+    var map = getMap("vara_user_clans");
+    if (map[key(n)]) return String(map[key(n)]).trim().toLowerCase();
+    var cstat = document.getElementById("cstat");
+    var m = ((cstat && cstat.textContent) || "").match(/Клан:\s*([^\n|]+(?:\|[^\s\n]+)?)/i);
+    if (m && key(n) === key(myNick())) { map[key(n)] = m[1].trim(); setMap("vara_user_clans", map); return m[1].trim().toLowerCase(); }
+    return "";
+  }
+  async function sha256(buf){
+    var dig = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(dig)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function showMsg(txt){
+    var box = document.getElementById("vGuardMsg");
+    if (box) box.textContent = txt;
+    alert(txt);
+  }
+  function openAvaModal(src){
+    var modal = document.getElementById("vAvaModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "vAvaModal";
+      modal.innerHTML = "<div class=\"v-modal-inner\"></div>";
+      modal.onclick = function(){ modal.classList.remove("open"); };
+      document.body.appendChild(modal);
+    }
+    modal.querySelector(".v-modal-inner").innerHTML = src ? "<img src=\"" + src.replace(/"/g, "&quot;") + "\" alt=\"ava\">" : "<div class=\"v-modal-v\">V</div>";
+    modal.classList.add("open");
+  }
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (!/^(Добавить в друзья|Открыть профиль)$/i.test((btn.textContent || "").trim())) return;
+    var meN = myNick();
+    if (meN && !getAva(meN)) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      showMsg("Ты не можешь добавлять в друзья и смотреть профили, пока не поставишь аву.");
+    }
+  }, true);
+  function bindBannerUnique(){
+    var bfi = document.getElementById("bfi"), bfb = document.getElementById("bfb");
+    if (!bfi || !bfb || bfb.dataset.vUnique === "1") return;
+    bfb.dataset.vUnique = "1";
+    bfb.addEventListener("click", async function(e){
+      var f = bfi.files && bfi.files[0], meN = myNick();
+      if (!f || !meN) return;
+      var hash = await sha256(await f.arrayBuffer());
+      var hashes = getMap("vara_banner_hashes"), myClan = getClan(meN);
+      for (var owner in hashes) {
+        if (owner !== key(meN) && hashes[owner] === hash) {
+          var otherClan = getClan(owner);
+          if (!myClan || myClan !== otherClan) {
+            e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+            showMsg("Такой баннер уже стоит у другого пользователя. Одинаковый баннер можно ставить только в одном клане.");
+            return;
+          }
+        }
+      }
+      hashes[key(meN)] = hash; setMap("vara_banner_hashes", hashes);
+    }, true);
+  }
+  function renderAvaBox(card, shN){
+    var head = card.querySelector(".vr-head-row") || card.querySelector(".vr-hero") || card;
+    var allImgs = card.querySelectorAll(".vr-ava");
+    var fallbackSrc = "";
+    allImgs.forEach(function(im){ if (!fallbackSrc && im.getAttribute("src")) fallbackSrc = im.getAttribute("src"); });
+    var boxes = document.querySelectorAll("#vAvaBox, .v-ava-box");
+    for (var i = 1; i < boxes.length; i++) boxes[i].remove();
+    var box = boxes[0];
+    if (!box) { box = document.createElement("div"); box.id = "vAvaBox"; box.className = "v-ava-box"; }
+    if (box.parentNode !== head || head.firstChild !== box) head.insertBefore(box, head.firstChild);
+    var src = getAva(shN);
+    if (!src && key(shN) === "vrazhesk1y" && fallbackSrc) src = fallbackSrc;
+    var st = src ? ("img:" + src.length + ":" + src.slice(-20)) : "V";
+    if (box.dataset.st !== st) {
+      box.dataset.st = st;
+      box.innerHTML = src ? "<img src=\"" + src.replace(/"/g, "&quot;") + "\" alt=\"ava\">" : "<span class=\"v-ava-letter\">V</span>";
+    }
+    box.onclick = function(){ openAvaModal(src); };
+  }
+  function ensureAvaControlInPb(card, meN){
+    var pb = document.getElementById("pb");
+    if (!pb || document.getElementById("vAvaEditRow")) return;
+    var row = document.createElement("div");
+    row.id = "vAvaEditRow";
+    row.innerHTML = "<label style=\"display:inline-block;padding:8px 12px;border:1px solid #8b1e24;background:#231206;color:#e4dcdd;font-size:14px;cursor:pointer\">Поставить / сменить аву<input type=\"file\" id=\"vAvaFile\" accept=\"image/*\" style=\"display:none\"></label>";
+    pb.insertBefore(row, pb.firstChild);
+    row.querySelector("#vAvaFile").onchange = async function(e){
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var hash = await sha256(await f.arrayBuffer());
+      var avaHashes = getMap("vara_ava_hashes");
+      for (var owner in avaHashes) {
+        if (owner !== key(meN) && avaHashes[owner] === hash) { e.target.value = ""; showMsg("Такая ава уже стоит у другого пользователя. Выбери другую картинку."); return; }
+      }
+      var r = new FileReader();
+      r.onload = function(){ avaHashes[key(meN)] = hash; setMap("vara_ava_hashes", avaHashes); localStorage.setItem("vara_ava_" + key(meN), String(r.result)); var m = document.getElementById("vGuardMsg"); if (m) m.textContent = "Ава сохранена."; renderAvaBox(card, meN); };
+      r.readAsDataURL(f);
+    };
+  }
+  function tick(){
+    var meN = myNick(), shN = shownNick(), isOwn = !!meN && key(shN) === key(meN);
+    document.querySelectorAll("button, a").forEach(function(el){
+      if (/^В мой профиль$/i.test((el.textContent || "").trim())) el.style.setProperty("display", isOwn ? "none" : "", "important");
+    });
+    var wi = document.getElementById("wi"), wb = document.getElementById("wb");
+    if (wi) {
+      wi.setAttribute("autocomplete", "new-password"); wi.setAttribute("name", "vara_wall_" + (shN || "u"));
+      if (!wi.dataset.clean) { wi.dataset.clean = "1"; wi.readOnly = true; wi.addEventListener("focus", function(){ wi.readOnly = false; }); }
+      if (document.activeElement !== wi && key(wi.value) === key(shN)) wi.value = "";
+    }
+    [wi, wb].forEach(function(el){
+      if (!el) return;
+      el.style.setProperty("display", isOwn ? "" : "none", "important");
+      if (el.previousElementSibling && /Новая запись/i.test(el.previousElementSibling.textContent || "")) el.previousElementSibling.style.setProperty("display", isOwn ? "" : "none", "important");
+    });
+    var tb = document.getElementById("top-banner");
+    if (tb && !tb.style.backgroundImage) tb.style.backgroundImage = "linear-gradient(135deg,#24080d 0%,#0f0406 100%)";
+    bindBannerUnique();
+    var card = document.getElementById("varaRetroCard");
+    if (!card) return;
+    renderAvaBox(card, shN);
+    var right = card.querySelector(".vr-right");
+    if (right && !right.querySelector("table")) {
+      var info = document.getElementById("vGuestCard");
+      if (!info) { info = document.createElement("div"); info.id = "vGuestCard"; info.style.cssText = "margin-top:8px;padding:8px;border:1px solid #3a1616;background:#120608;font-size:13px;line-height:1.5"; right.insertBefore(info, right.children[1] || null); }
+      info.innerHTML = "<div><b>Ник:</b> " + shN + "</div><div><b>Статус:</b> " + ((navigator.onLine && document.visibilityState !== "hidden") ? "онлайн" : "офлайн") + "</div>";
+    }
+    var bottom = document.getElementById("vBottomEditWrap");
+    if (!isOwn) { if (bottom) bottom.style.display = "none"; return; }
+    
+    if (!bottom) {
+      bottom = document.createElement("div"); bottom.id = "vBottomEditWrap";
+      bottom.innerHTML = "<button type=\"button\" id=\"vBottomEditBtn\">Редактировать профиль</button><div id=\"vGuardMsg\"></div>";
+      card.appendChild(bottom);
+      bottom.querySelector("#vBottomEditBtn").onclick = function(){
+        editOpen = !editOpen;
+        var pb = document.getElementById("pb");
+        if (pb) {
+          if (pb.nextElementSibling !== bottom) bottom.insertAdjacentElement("beforebegin", pb);
+          pb.style.setProperty("display", editOpen ? "block" : "none", "important");
+        }
+      };
+    } else { bottom.style.display = "flex"; }
+    /* no interval toggle */
+  }
+  setInterval(tick, 300); tick();
+})();
+</script>
+<script id="vlogoutFix">
+(function(){
+  function clearAuthStorage(){
+    [localStorage, sessionStorage].forEach(function(st){
+      var rm = [];
+      for (var i = 0; i < st.length; i++) {
+        var k = st.key(i) || "";
+        if (/^sb-.*-auth-token$/i.test(k) || /supabase.auth/i.test(k)) rm.push(k);
+      }
+      rm.forEach(function(k){ st.removeItem(k); });
+    });
+  }
+  document.addEventListener("click", async function(e){
+    var el = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!el) return;
+    var isLogout = el.id === "bo" || el.id === "vdLogout" || /^выйти$/i.test((el.textContent || "").trim());
+    if (!isLogout) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    try {
+      var src = document.documentElement.innerHTML;
+      var u = src.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+      var k = src.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+      if (u && k) {
+        var raw = localStorage.getItem("sb-" + u[1] + "-auth-token");
+        var tok = raw ? (JSON.parse(raw).access_token || "") : "";
+        if (tok) {
+          fetch(u[0] + "/auth/v1/logout", {
+            method: "POST",
+            headers: { "apikey": k[0], "Authorization": "Bearer " + tok }
+          }).catch(function(){});
+        }
+      }
+    } catch (_) {}
+    clearAuthStorage();
+    location.reload();
+  }, true);
+})();
+</script>
+<script id="vnoSubBtnJs">
+(function(){
+  function hasSession(){
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i) || "";
+      if (/^sb-.*-auth-token$/i.test(k) && localStorage.getItem(k)) return true;
+    }
+    return false;
+  }
+  function syncForm(){
+    var ab = document.getElementById("ab");
+    if (ab) ab.style.setProperty("display", hasSession() ? "none" : "block", "important");
+  }
+  syncForm();
+  setInterval(syncForm, 300);
+})();
+</script>
+<script id="vauthFix">
+(function(){
+  var CFG = {"url":"https://hysonxcuylcjbwlmnjyt.supabase.co","ref":"hysonxcuylcjbwlmnjyt","key":"sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr"};
+  function normNick(raw){ return (raw || "").trim().replace(/^@+/, ""); }
+  function toMail(raw){
+    var s = normNick(raw).toLowerCase();
+    if (s.indexOf("@") !== -1) return s;
+    var map = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"ts","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+    var out = "";
+    for (var i = 0; i < s.length; i++) out += (map[s[i]] !== undefined ? map[s[i]] : s[i]);
+    out = out.replace(/[^a-z0-9._-]/g, "");
+    if (out.length < 3) out = "u" + Math.abs(s.split("").reduce(function(a,c){return ((a<<5)-a)+c.charCodeAt(0)|0;}, 0));
+    return out + "@vara.local";
+  }
+  function setMsg(t){
+    var am = document.getElementById("am");
+    if (am) { am.style.display = "block"; am.textContent = t; }
+  }
+  async function api(p, opts){
+    var headers = Object.assign({ "Content-Type": "application/json", "apikey": CFG.key, "Authorization": "Bearer " + CFG.key }, (opts && opts.headers) || {});
+    var r = await fetch(CFG.url + p, Object.assign({}, opts, { headers: headers }));
+    var data = null;
+    try { data = await r.json(); } catch (_) {}
+    return { ok: r.ok, status: r.status, data: data };
+  }
+  async function nickTaken(nick){
+    var r = await api("/rest/v1/profiles?select=id&username=ilike." + encodeURIComponent(nick) + "&limit=1", { method: "GET" });
+    return r.ok && Array.isArray(r.data) && r.data.length > 0;
+  }
+  var busy = false;
+  document.addEventListener("click", async function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("#lb") : null;
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (busy) return;
+    var li = document.getElementById("li"), pi = document.getElementById("pi");
+    var nick = normNick(li ? li.value : "");
+    var pass = pi ? pi.value : "";
+    if (nick.length < 2) { setMsg("Введи ник (минимум 2 символа)"); return; }
+    if (pass.length < 6) { setMsg("Пароль минимум 6 символов"); return; }
+    busy = true; setMsg("Вход...");
+    try {
+      var rawMail = nick.indexOf("@") !== -1 ? nick.toLowerCase() : (nick.toLowerCase() + "@vara.local");
+      var mail = toMail(nick);
+      var mails = nick.indexOf("@") !== -1 ? [nick.toLowerCase()] : Array.from(new Set([
+        nick.toLowerCase() + "@vara.local",
+        nick.toLowerCase() + "@vara.app",
+        nick + "@vara.local",
+        nick + "@vara.app",
+        mail
+      ]));
+      var res = { ok: false, status: 0, data: null };
+      for (var mi = 0; mi < mails.length; mi++) {
+        res = await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: mails[mi], password: pass }) });
+        if (res.ok) { mail = mails[mi]; break; }
+      }
+      if (!res.ok) {
+        if (await nickTaken(nick)) {
+          var reason = (res.data && (res.data.error_description || res.data.msg || res.data.message)) || ("HTTP " + res.status);
+          setMsg("Не удалось войти (" + reason + ")");
+          busy = false; return;
+        }
+        var reg = await api("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: mail, password: pass, data: { username: nick } }) });
+        if (!reg.ok) {
+          var em = (reg.data && (reg.data.msg || reg.data.error_description || reg.data.message)) || "";
+          setMsg(/already|exists|registered/i.test(em) ? "Ник уже занят. Введи правильный пароль." : ("Ошибка: " + (em || reg.status)));
+          busy = false; return;
+        }
+        res = (reg.data && reg.data.access_token) ? reg : await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: mail, password: pass }) });
+        if (res.ok && res.data && res.data.access_token && res.data.user && res.data.user.id) {
+          await api("/rest/v1/profiles", { method: "POST", headers: { "Authorization": "Bearer " + res.data.access_token, "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ id: res.data.user.id, username: nick }) });
+        }
+      }
+      if (res.data && res.data.access_token) {
+        localStorage.setItem("sb-" + CFG.ref + "-auth-token", JSON.stringify(res.data));
+        location.reload();
+      } else {
+        setMsg("Выключи Confirm email в Supabase Auth -> Providers -> Email");
+      }
+    } catch (err) {
+      setMsg("Ошибка сети: " + (err && err.message ? err.message : err));
+    }
+    busy = false;
+  }, true);
+})();
+</script>
+<script id="vdbSync">
+(function(){
+  function getCfg(){
+    var sc = document.getElementById("vauthFix");
+    var m = sc && sc.textContent.match(/var CFG = (\{[^\n]+\});/);
+    try { return m ? JSON.parse(m[1]) : null; } catch (_) { return null; }
+  }
+  function getSession(cfg){
+    try {
+      var raw = localStorage.getItem("sb-" + cfg.ref + "-auth-token");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+  async function rest(cfg, path, opts){
+    var ses = getSession(cfg);
+    var tok = (ses && ses.access_token) || cfg.key;
+    var headers = Object.assign({ "Content-Type": "application/json", "apikey": cfg.key, "Authorization": "Bearer " + tok }, (opts && opts.headers) || {});
+    var r = await fetch(cfg.url + path, Object.assign({}, opts, { headers: headers }));
+    var data = null;
+    try { data = await r.json(); } catch (_) {}
+    return { ok: r.ok, status: r.status, data: data };
+  }
+  async function pullProfiles(){
+    var cfg = getCfg();
+    if (!cfg) return;
+    var r = await rest(cfg, "/rest/v1/profiles?select=id,username,avatar_url,avatar_hash,banner_hash", { method: "GET" });
+    if (!r.ok || !Array.isArray(r.data)) return;
+    var avaH = {}, banH = {};
+    r.data.forEach(function(row){
+      var u = (row.username || "").trim().toLowerCase();
+      if (!u) return;
+      if (row.avatar_url) localStorage.setItem("vara_ava_" + u, row.avatar_url);
+      if (row.avatar_hash) avaH[u] = row.avatar_hash;
+      if (row.banner_hash) banH[u] = row.banner_hash;
+    });
+    localStorage.setItem("vara_ava_hashes", JSON.stringify(avaH));
+    localStorage.setItem("vara_banner_hashes", JSON.stringify(banH));
+  }
+  async function sha256(buf){
+    var dig = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(dig)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  document.addEventListener("change", async function(e){
+    var inp = e.target;
+    if (!inp || inp.id !== "vAvaFile" || !inp.files || !inp.files[0]) return;
+    var cfg = getCfg(), ses = cfg && getSession(cfg);
+    if (!cfg || !ses || !ses.user || !ses.user.id) return;
+    var f = inp.files[0];
+    var hash = await sha256(await f.arrayBuffer());
+    var dup = await rest(cfg, "/rest/v1/profiles?select=id&avatar_hash=eq." + encodeURIComponent(hash) + "&id=neq." + encodeURIComponent(ses.user.id) + "&limit=1", { method: "GET" });
+    if (dup.ok && Array.isArray(dup.data) && dup.data.length > 0) return;
+    var reader = new FileReader();
+    reader.onload = async function(){
+      await rest(cfg, "/rest/v1/profiles?id=eq." + encodeURIComponent(ses.user.id), {
+        method: "PATCH",
+        body: JSON.stringify({ avatar_url: String(reader.result), avatar_hash: hash })
+      });
+    };
+    reader.readAsDataURL(f);
+  }, true);
+  pullProfiles();
+})();
+</script>
+<script id="vsingleEditJs">
+(function(){
+  var REGION_MAP = {
+    "слободской":"Кировская обл.","киров":"Кировская обл.","кирово-чепецк":"Кировская обл.","котельнич":"Кировская обл.","вятские поляны":"Кировская обл.",
+    "москва":"Московская обл.","подольск":"Московская обл.","химки":"Московская обл.","балашиха":"Московская обл.",
+    "санкт-петербург":"Ленинградская обл.","гатчина":"Ленинградская обл.","выборг":"Ленинградская обл.",
+    "пермь":"Пермский край","нижний новгород":"Нижегородская обл.","казань":"Республика Татарстан",
+    "самара":"Самарская обл.","ульяновск":"Ульяновская обл.","екатеринбург":"Свердловская обл.",
+    "новосибирск":"Новосибирская обл.","сыктывкар":"Республика Коми","ижевск":"Удмуртская Республика"
+  };
+  function formatBirth(raw){
+    var d = String(raw || "").replace(/\D/g, "").slice(0, 8);
+    if (d.length <= 2) return d;
+    if (d.length <= 4) return d.slice(0, 2) + "." + d.slice(2);
+    return d.slice(0, 2) + "." + d.slice(2, 4) + "." + d.slice(4);
+  }
+  function formatCity(raw){
+    var s = String(raw || "").trim();
+    if (!s || /обл|край|респ|округ|,/i.test(s)) return s;
+    var reg = REGION_MAP[s.toLowerCase()];
+    return reg ? (s + ", " + reg) : (s + ", Кировская обл.");
+  }
+  function getCfg(){
+    var sc = document.getElementById("vauthFix");
+    var m = sc && sc.textContent.match(/var CFG = (\{[^\n]+\});/);
+    try { return m ? JSON.parse(m[1]) : null; } catch (_) { return null; }
+  }
+  function getSession(cfg){
+    try { var raw = localStorage.getItem("sb-" + cfg.ref + "-auth-token"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+  }
+  function readDataUrl(f){
+    return new Promise(function(ok, fail){ var r = new FileReader(); r.onload = function(){ ok(String(r.result)); }; r.onerror = fail; r.readAsDataURL(f); });
+  }
+  async function sha256(f){
+    var d = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+    return Array.from(new Uint8Array(d)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c]; }); }
+  var curTab = "photo";
+  var cachedProfile = {};
+  function renderShowcase(right, photos, videos){
+    var sc = document.getElementById("vCardShowcase");
+    if (!photos.length && !videos.length) { if (sc) sc.remove(); return; }
+    if (!sc) { sc = document.createElement("div"); sc.id = "vCardShowcase"; right.appendChild(sc); }
+    var items = curTab === "video" ? videos : photos;
+    var grid = items.length ? items.map(function(src){
+      return curTab === "video" ? "<video controls preload=\"none\" src=\"" + esc(src) + "\"></video>" : "<img src=\"" + esc(src) + "\" alt=\"photo\">";
+    }).join("") : "<div style=\"font-size:12px;color:#b8a0a0\">Пусто</div>";
+    sc.innerHTML = "<div style=\"font-size:12px;color:#d4af37;margin-bottom:6px\">:: Витрина ::</div>" +
+      "<div class=\"v-sc-tabs\"><button type=\"button\" data-t=\"photo\" class=\"" + (curTab === "photo" ? "active" : "") + "\">Фото (" + photos.length + ")</button>" +
+      "<button type=\"button\" data-t=\"video\" class=\"" + (curTab === "video" ? "active" : "") + "\">Видео (" + videos.length + ")</button></div>" +
+      "<div class=\"v-sc-grid\">" + grid + "</div>";
+    sc.querySelectorAll("button[data-t]").forEach(function(b){
+      b.onclick = function(){ curTab = b.dataset.t; renderShowcase(right, photos, videos); };
+    });
+  }
+  function applyProfileToCard(p){
+    if (!p) return;
+    cachedProfile = Object.assign({}, cachedProfile, p);
+    var card = document.getElementById("varaRetroCard");
+    if (!card) return;
+    var left = card.querySelector(".vr-left");
+    if (left && cachedProfile.bio) {
+      var bp = left.querySelector(".vr-v") || left.querySelector("p");
+      if (bp) bp.textContent = cachedProfile.bio;
+    }
+    var right = card.querySelector(".vr-right");
+    if (right) {
+      var box = document.getElementById("vProfileLive");
+      if (!box) { box = document.createElement("div"); box.id = "vProfileLive"; box.style.cssText = "margin-top:8px;padding:8px;border:1px solid #3a1616;background:#120608;font-size:13px;line-height:1.5"; right.insertBefore(box, right.children[1] || null); }
+      var rows = [];
+      if (cachedProfile.display_name) rows.push("<div><b>Как обращаться:</b> " + esc(cachedProfile.display_name) + "</div>");
+      if (cachedProfile.birth_date) rows.push("<div><b>Дата рождения:</b> " + esc(cachedProfile.birth_date) + "</div>");
+      if (cachedProfile.city) rows.push("<div><b>Город:</b> " + esc(cachedProfile.city) + "</div>");
+      if (cachedProfile.occupation) rows.push("<div><b>Род занятий:</b> " + esc(cachedProfile.occupation) + "</div>");
+      if (cachedProfile.links) rows.push("<div><b>Площадки / контакты:</b> " + esc(cachedProfile.links) + "</div>");
+      box.innerHTML = rows.join("");
+      box.style.display = rows.length ? "block" : "none";
+      renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []);
+    }
+  }
+  async function loadMyProfile(box){
+    var cfg = getCfg(), ses = cfg && getSession(cfg);
+    var uid = ses && ses.user && ses.user.id;
+    if (!cfg || !uid) return;
+    var r = await fetch(cfg.url + "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." + encodeURIComponent(uid) + "&limit=1", {
+      headers: { "apikey": cfg.key, "Authorization": "Bearer " + (ses.access_token || cfg.key) }
+    });
+    if (!r.ok) return;
+    var rows = await r.json();
+    var p = Array.isArray(rows) && rows[0];
+    if (!p) return;
+    if (box) {
+      box.querySelector("#vUniBio").value = p.bio || "";
+      box.querySelector("#vUniName").value = p.display_name || "";
+      box.querySelector("#vUniBirth").value = p.birth_date || "";
+      box.querySelector("#vUniCity").value = p.city || "";
+      box.querySelector("#vUniOcc").value = p.occupation || "";
+      box.querySelector("#vUniLinks").value = p.links || "";
+      box.querySelector("#vBanFileName").textContent = p.banner_name || "";
+    }
+    applyProfileToCard(p);
+  }
+  function getOrBuildBox(wrap){
+    var box = document.getElementById("vEditBox");
+    if (box) return box;
+    box = document.createElement("div");
+    box.id = "vEditBox";
+    box.innerHTML =
+      "<label>Аватарка<input type=\"file\" id=\"vUniAva\" accept=\"image/*\"></label>" +
+      "<div><div style=\"font-size:13px;color:#e4dcdd;margin-bottom:4px\">Баннер</div><label class=\"v-file-btn\">Выбрать баннер<input type=\"file\" id=\"vUniBan\" accept=\"image/*\" style=\"display:none\"></label><div class=\"v-file-name\" id=\"vBanFileName\"></div></div>" +
+      "<label>О себе (био)<textarea id=\"vUniBio\" style=\"display:block !important;width:100%;min-height:90px;\" placeholder=\"Напиши о себе\"></textarea></label>" +
+      "<label>Как обращаться<input type=\"text\" id=\"vUniName\" placeholder=\"Имя или прозвище\"></label>" +
+      "<label>Дата рождения<input type=\"text\" id=\"vUniBirth\" inputmode=\"numeric\" maxlength=\"10\" placeholder=\"ДД.ММ.ГГГГ\"></label>" +
+      "<label>Город<input type=\"text\" id=\"vUniCity\" placeholder=\"Например, Слободской\"></label>" +
+      "<label>Род занятий<input type=\"text\" id=\"vUniOcc\" placeholder=\"Чем занимаешься\"></label>" +
+      "<label>Площадки / контакты<input type=\"text\" id=\"vUniLinks\" placeholder=\"ТГ, ВК и т.д.\"></label>" +
+      "<label>Витрина — Фото<input type=\"file\" id=\"vUniPhotos\" accept=\"image/*\" multiple></label>" +
+      "<label>Витрина — Видео<input type=\"file\" id=\"vUniVideos\" accept=\"video/*\" multiple></label>" +
+      "<button type=\"button\" id=\"vSaveAllBtn\">Сохранить профиль</button>" +
+      "<div id=\"vSaveAllMsg\"></div>";
+    wrap.parentNode.insertBefore(box, wrap);
+    var birthInp = box.querySelector("#vUniBirth");
+    birthInp.addEventListener("input", function(){ birthInp.value = formatBirth(birthInp.value); });
+    var cityInp = box.querySelector("#vUniCity");
+    cityInp.addEventListener("blur", function(){ cityInp.value = formatCity(cityInp.value); });
+    var banInp = box.querySelector("#vUniBan");
+    banInp.addEventListener("change", function(){
+      var f = banInp.files && banInp.files[0];
+      if (f) box.querySelector("#vBanFileName").textContent = f.name;
+    });
+    loadMyProfile(box);
+    box.querySelector("#vSaveAllBtn").onclick = async function(){
+      var msg = box.querySelector("#vSaveAllMsg");
+      msg.textContent = "Сохраняю...";
+      try {
+        cityInp.value = formatCity(cityInp.value);
+        birthInp.value = formatBirth(birthInp.value);
+        var cfg = getCfg(), ses = cfg && getSession(cfg);
+        var uid = ses && ses.user && ses.user.id;
+        var tok = (ses && ses.access_token) || (cfg && cfg.key);
+        var photos = Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos.slice() : [];
+        var videos = Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos.slice() : [];
+        for (const pf of Array.from(box.querySelector("#vUniPhotos").files || [])) photos.push(await readDataUrl(pf));
+        for (const vf of Array.from(box.querySelector("#vUniVideos").files || [])) videos.push(await readDataUrl(vf));
+        var patch = {
+          bio: box.querySelector("#vUniBio").value.trim(),
+          display_name: box.querySelector("#vUniName").value.trim(),
+          birth_date: birthInp.value.trim(),
+          city: cityInp.value.trim(),
+          occupation: box.querySelector("#vUniOcc").value.trim(),
+          links: box.querySelector("#vUniLinks").value.trim(),
+          showcase_photos: photos,
+          showcase_videos: videos
+        };
+        var af = box.querySelector("#vUniAva").files[0];
+        if (af) { patch.avatar_url = await readDataUrl(af); patch.avatar_hash = await sha256(af); }
+        var bf = banInp.files[0];
+        if (bf) {
+          patch.banner_url = await readDataUrl(bf);
+          patch.banner_hash = await sha256(bf);
+          patch.banner_name = bf.name;
+          box.querySelector("#vBanFileName").textContent = bf.name;
+          var tb = document.getElementById("top-banner");
+          if (tb) tb.style.backgroundImage = "url(" + patch.banner_url + ")";
+        }
+        if (cfg && uid) {
+          var r = await fetch(cfg.url + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": "Bearer " + tok },
+            body: JSON.stringify(patch)
+          });
+          if (!r.ok) { msg.textContent = "Ошибка сохранения: HTTP " + r.status; return; }
+        }
+        applyProfileToCard(patch);
+        msg.textContent = "Профиль сохранён.";
+      } catch (err) {
+        msg.textContent = "Ошибка: " + (err && err.message ? err.message : err);
+      }
+    };
+    return box;
+  }
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("#vBottomEditBtn") : null;
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    getOrBuildBox(document.getElementById("vBottomEditWrap") || btn).classList.toggle("open");
+  }, true);
+  setInterval(function(){ if (Object.keys(cachedProfile).length) applyProfileToCard(cachedProfile); }, 500);
+  loadMyProfile(null);
+})();
+</script>
+
+<script id="vOwnerEditUnlock">
+(function(){
+  function unlock(){
+    var eb = document.getElementById("vEditBox");
+    var card = document.getElementById("varaRetroCard");
+    if (!card || document.getElementById("vOwnerEditBtn")) return;
+    var btn = document.getElementById("vBottomEditBtn") || document.getElementById("varaEditToggle");
+    if (btn) {
+      btn.style.display = "inline-block";
+      return;
+    }
+    var b = document.createElement("button");
+    b.id = "vOwnerEditBtn";
+    b.type = "button";
+    b.textContent = "Редактировать профиль";
+    b.style.cssText = "margin-top:12px;padding:9px 14px;border:1px solid #8b1e24;background:#2a0d12;color:#f3e5e5;font-size:14px;cursor:pointer;";
+    b.onclick = function(){
+      if (eb) eb.classList.toggle("open");
+    };
+    card.appendChild(b);
+  }
+  setInterval(unlock, 700);
+})();
+</script>
+
+
+<script id="vAboutCornerBtn">
+(function(){
+  function mount(){
+    var card = document.getElementById("varaRetroCard") || document;
+    var headings = card.querySelectorAll("h2");
+    var h2 = null;
+    for (var i = 0; i < headings.length; i++) {
+      if ((headings[i].textContent || "").indexOf(":: О себе ::") !== -1) {
+        h2 = headings[i];
+        break;
+      }
+    }
+    if (!h2 || h2.querySelector("#vAboutEditCorner")) return;
+
+    h2.style.display = "flex";
+    h2.style.alignItems = "center";
+    h2.style.justifyContent = "space-between";
+    h2.style.gap = "8px";
+
+    var btn = document.createElement("button");
+    btn.id = "vAboutEditCorner";
+    btn.type = "button";
+    btn.textContent = "Изменить";
+    btn.style.cssText = "padding:4px 10px;border:1px solid #8b1e24;background:#2a0d12;color:#f3e5e5;font-size:12px;line-height:1.2;font-weight:400;cursor:pointer;flex-shrink:0;";
+    h2.appendChild(btn);
+
+    var box = document.createElement("div");
+    box.id = "vAboutInlineBox";
+    box.style.cssText = "display:none;margin:8px 0 10px;padding:8px;border:1px solid #6b2424;background:#140608;";
+
+    var ta = document.createElement("textarea");
+    ta.id = "vAboutInlineTa";
+    ta.rows = 5;
+    ta.placeholder = "Введи текст...";
+    ta.style.setProperty("display", "block", "important");
+    ta.style.setProperty("width", "100%", "important");
+    ta.style.setProperty("min-height", "110px", "important");
+    ta.style.cssText += "padding:8px;border:1px solid #592020;background:#0c0305;color:#f3e5e5;font-size:13px;line-height:1.4;box-sizing:border-box;margin-bottom:8px;resize:vertical;";
+
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;";
+
+    var save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Сохранить";
+    save.style.cssText = "padding:5px 12px;border:1px solid #8b1e24;background:#2a0d12;color:#f3e5e5;font-size:12px;cursor:pointer;";
+
+    var status = document.createElement("span");
+    status.style.cssText = "font-size:12px;color:#e4dcdd;";
+
+    row.appendChild(save);
+    row.appendChild(status);
+    box.appendChild(ta);
+    box.appendChild(row);
+    h2.parentNode.insertBefore(box, h2.nextSibling);
+
+    function getTarget(){
+      var vr = h2.parentNode.querySelector(".vr-v");
+      if (vr) return vr;
+      var el = h2.parentNode.querySelector("#vAboutCustomText");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "vAboutCustomText";
+        el.style.cssText = "white-space:pre-wrap;margin:6px 0 10px;";
+        box.parentNode.insertBefore(el, box.nextSibling);
+      }
+      return el;
+    }
+
+    btn.onclick = function(){
+      var open = box.style.display === "block";
+      box.style.display = open ? "none" : "block";
+      if (!open) {
+        ta.style.setProperty("display", "block", "important");
+        var uni = document.getElementById("vUniBio");
+        var target = getTarget();
+        var cur = (uni && uni.value.trim()) ? uni.value.trim() : (target.textContent || "").trim();
+        ta.value = cur === "Пока не заполнено" ? "" : cur;
+        ta.focus();
+      }
+    };
+
+    save.onclick = function(){
+      var val = ta.value.trim();
+      var target = getTarget();
+      target.textContent = val || "Пока не заполнено";
+      target.style.whiteSpace = "pre-wrap";
+      var uni = document.getElementById("vUniBio");
+      var saveAll = document.getElementById("vSaveAllBtn");
+      if (uni) uni.value = val;
+      if (saveAll) {
+        status.textContent = "Сохраняю...";
+        saveAll.click();
+        setTimeout(function(){
+          status.textContent = "Готово";
+          box.style.display = "none";
+        }, 700);
+      } else {
+        status.textContent = "Обновлено";
+        box.style.display = "none";
+      }
+    };
+  }
+  setInterval(mount, 400);
+})();
+</script>
+
+
+
+
+<script id="vAvaFixAndDot">
+(function(){
+  function openAvaModal(src){
+    if (!src) return;
+    var old = document.getElementById("vCleanAvaModal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "vCleanAvaModal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;padding:18px;z-index:99999;cursor:zoom-out;";
+    var pic = document.createElement("img");
+    pic.src = src;
+    pic.alt = "Аватар";
+    pic.style.cssText = "max-width:92vw;max-height:86vh;object-fit:contain;border:1px solid #8b1e24;background:#0c0305;box-shadow:0 0 24px rgba(0,0,0,0.9);";
+    m.appendChild(pic);
+    m.onclick = function(){ m.remove(); };
+    document.body.appendChild(m);
+  }
+
+  function pickRealAva(imgs){
+    var best = null;
+    var bestScore = -1;
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i];
+      var src = im.currentSrc || im.getAttribute("src") || "";
+      var loaded = im.complete && im.naturalWidth > 0;
+      var score = 0;
+      if (loaded) score += 100;
+      if (src.indexOf("avatar.jpg") !== -1) score += 50;
+      if (src.indexOf("data:") === 0) score += 40;
+      if (src.indexOf("supabase") !== -1) score += 30;
+      if (score > bestScore) {
+        bestScore = score;
+        best = im;
+      }
+    }
+    return best;
+  }
+
+  function syncAva(){
+    var hero = document.querySelector(".vr-hero");
+    if (!hero) return;
+
+    hero.style.position = "relative";
+    var imgs = Array.prototype.slice.call(hero.querySelectorAll("img"));
+    if (!imgs.length) return;
+
+    var keep = pickRealAva(imgs);
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i] === keep) {
+        imgs[i].style.setProperty("display", "block", "important");
+        imgs[i].style.setProperty("visibility", "visible", "important");
+        imgs[i].style.setProperty("opacity", "1", "important");
+      } else {
+        imgs[i].style.setProperty("display", "none", "important");
+      }
+    }
+
+    var ava = keep;
+    ava.style.cursor = "zoom-in";
+
+    if (!ava.getAttribute("data-v-viewer")) {
+      ava.setAttribute("data-v-viewer", "1");
+      ava.addEventListener("click", function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        openAvaModal(ava.currentSrc || ava.getAttribute("src"));
+      }, true);
+    }
+
+    var dot = hero.querySelector("#vOnlineDot");
+    if (!dot) {
+      dot = document.createElement("span");
+      dot.id = "vOnlineDot";
+      dot.style.cssText = "position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #140608;box-sizing:border-box;z-index:20;pointer-events:none;";
+      hero.appendChild(dot);
+    }
+
+    var x = ava.offsetLeft + ava.offsetWidth - 13;
+    var y = ava.offsetTop + ava.offsetHeight - 13;
+    if (ava.offsetWidth > 0 && ava.offsetHeight > 0) {
+      dot.style.left = Math.max(0, x) + "px";
+      dot.style.top = Math.max(0, y) + "px";
+      dot.style.display = "block";
+    }
+
+    var txt = (document.body.innerText || "").toLowerCase();
+    var isOnline = navigator.onLine;
+    if (txt.indexOf("офлайн") !== -1 || txt.indexOf("не в сети") !== -1) {
+      isOnline = false;
+    }
+    dot.style.background = isOnline ? "#22c55e" : "#ef4444";
+    dot.title = isOnline ? "Онлайн" : "Офлайн";
+  }
+
+  setInterval(syncAva, 300);
+})();
+</script>
+
+</body></html>
