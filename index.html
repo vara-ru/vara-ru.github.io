@@ -680,7 +680,7 @@ const si=g("si"),sb2=g("sb2"),sm=g("sm"),fp=g("fp"),il=g("il"),fl=g("fl");
 const bi=g("bi"),bs=g("bs"),bm=g("bm"),bfi=g("bfi"),bfb=g("bfb"),wi=g("wi"),wb=g("wb"),wm=g("wm"),pl=g("pl"),tb=g("top-banner");
 const nl=v=>(v||"").trim().replace(/^@/,""),vl=v=>/^[a-zA-Z0-9_]{3,24}$/.test(v),em=v=>v.toLowerCase()+"@vara.local";
 const setB=u=>{if(tb)tb.style.backgroundImage=u?"url("+JSON.stringify(u)+")":"none";};
-const sdk=()=>new Promise((ok,no)=>{const c=document.createElement("script");c.src="https://"+"cdn.jsdelivr.net"+"/npm/@supabase/supabase-js@2";c.onload=ok;c.onerror=no;document.head.appendChild(c);});
+const sdk=()=>new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const c=document.createElement("script");c.src="./supabase.js";c.onload=()=>window.supabase?ok():no(new Error("sdk"));c.onerror=no;document.head.appendChild(c);});
 function row(t,a){const d=document.createElement("div");d.className="row";const sp=document.createElement("span");sp.textContent=t;d.appendChild(sp);const w=document.createElement("div");w.className="actions";(a||[]).forEach(([l,f])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=f;w.appendChild(b);});d.appendChild(w);return d;}
 async function hFile(f){const b=await f.arrayBuffer();if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");}const a=new Uint8Array(b);let h=2166136261;for(let i=0;i<a.length;i++){h^=a[i];h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,"0")+"_"+a.length;}
 (async()=>{
