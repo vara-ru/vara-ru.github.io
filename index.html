@@ -17,6 +17,7 @@ async function show(t){
 fp.textContent='';if(t.id===me.id){fp.appendChild(row('@'+t.username+' (это ты)',[]));return;}
 const{data:rs}=await sb.from('friendships').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+me.id+',addressee_id.eq.'+me.id);
 const r=(rs||[]).find(x=>(x.requester_id===me.id&&x.addressee_id===t.id)||(x.requester_id===t.id&&x.addressee_id===me.id));
+if(!r)fp.appendChild(row('@'+t.username,[['Добавить в друзья',async()=>{const{error}=await sb.from('friendships').insert({requester_id:me.id,addressee_id:t.id});sm.textContent=error?'Не удалось отправить':'Заявка отправлена';await show(t);}]]));
 else if(r.status==='accepted')fp.appendChild(row('@'+t.username+' — в друзьях',[]));
 else if(r.requester_id===me.id)fp.appendChild(row('@'+t.username+' — заявка отправлена',[['Отменить',async()=>{await sb.from('friendships').delete().eq('id',r.id);await show(t);}]]));
 else fp.appendChild(row('@'+t.username+' — ждёт ответа',[['Принять',async()=>{await sb.from('friendships').update({status:'accepted'}).eq('id',r.id);await show(t);await conn();}]]));
