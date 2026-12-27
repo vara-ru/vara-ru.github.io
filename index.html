@@ -676,4 +676,6 @@ conn=async()=>{await origConn();if(!me)return;const{data:rs}=await sb.from("frie
 
 await sync();
 })();
+
+;(()=>{const _c=conn;conn=async()=>{await _c();const rows=[...fl.querySelectorAll(".row")];const seen=new Map();for(const r of rows){const k=r.querySelector("span")?.textContent.trim();if(!k)continue;if(!seen.has(k)){seen.set(k,r);}else{const first=seen.get(k);r.querySelectorAll(".actions button").forEach(b=>first.querySelector(".actions").prepend(b));r.remove();}}};[bp,bf].forEach(el=>el&&el.addEventListener("click",()=>{cb.style.display="none";}));})();
 </script></div></div></body></html>
