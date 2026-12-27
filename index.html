@@ -653,6 +653,84 @@ const cstat=g("cstat"),cname=g("cname"),cmsg=g("cmsg"),clist=g("clist");
 backBtn.onclick=async()=>{if(me)await loadWall(me.id,true);};
 const origLoad=loadWall;
 loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";await origLoad(uid,isMe);};
+/* VARA_PROFILE_RETRO */
+(() => {
+  const st = document.createElement("style");
+  st.textContent = `
+    #varaRetroCard{margin:10px 0 14px;padding:12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.88);border-radius:6px;font-size:13px;line-height:1.45}
+    #varaRetroCard h3{margin:10px 0 6px;font-size:13px;letter-spacing:.04em;color:#e7b8b8;border-bottom:1px solid #3a1616;padding-bottom:3px}
+    #varaRetroCard h3:first-child{margin-top:0}
+    #varaRetroCard .vr-grid{display:grid;grid-template-columns:110px 1fr;gap:4px 10px}
+    #varaRetroCard .vr-k{color:#b68a8a}
+    #varaRetroCard .vr-v{color:#f3e5e5;word-break:break-word}
+    #varaRetroCard .vr-list{margin:4px 0 0;padding:0;list-style:none}
+    #varaRetroCard .vr-list li{padding:3px 0;border-bottom:1px dashed #2e1212;color:#e5d0d0}
+    #varaRetroCard .vr-list li:last-child{border-bottom:none}
+  `;
+  document.head.appendChild(st);
+
+  const ownerTracks = [
+    "[01] В лесу — убийцы",
+    "[02] Ножики — убийцы",
+    "[03] Оттепель — слава левитан",
+    "[04] Курсор с топором — Валентин Дядька",
+    "[05] Топ джинсы — паша техник"
+  ];
+
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+  ));
+
+  const renderRetroCard = async (uid, isMe) => {
+    if (!uid || typeof pb === "undefined" || !pb) return;
+    let card = document.getElementById("varaRetroCard");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "varaRetroCard";
+      const back = document.getElementById("backBtn");
+      if (back && back.parentNode === pb) {
+        back.insertAdjacentElement("afterend", card);
+      } else {
+        pb.prepend(card);
+      }
+    }
+
+    const { data: prof } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+    if (!prof) return;
+
+    let clanName = "не выбран";
+    if (prof.clan_id) {
+      const { data: cl } = await sb.from("clans").select("name").eq("id", prof.clan_id).maybeSingle();
+      if (cl && cl.name) clanName = cl.name;
+    }
+
+    const uname = prof.username || "user";
+    const bioText = (prof.bio || "").trim() || "Пока не заполнено";
+    const tracks = uname.toLowerCase() === "vrazhesk1y" ? ownerTracks : [];
+
+    card.innerHTML =
+      `<h3>:: ${esc(uname)} ::</h3>` +
+      `<div class="vr-grid">` +
+      `<div class="vr-k">Логин</div><div class="vr-v">@${esc(uname)}</div>` +
+      `<div class="vr-k">Клан</div><div class="vr-v">${esc(clanName)}</div>` +
+      `<div class="vr-k">Режим</div><div class="vr-v">${isMe ? "мой профиль" : "профиль участника"}</div>` +
+      `</div>` +
+      `<h3>:: О себе ::</h3>` +
+      `<div class="vr-v">${esc(bioText)}</div>` +
+      (tracks.length
+        ? `<h3>:: В наушниках ::</h3><ul class="vr-list">${tracks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
+        : "");
+  };
+
+  const prevLoadWall = loadWall;
+  loadWall = async (uid, isMe) => {
+    await prevLoadWall(uid, isMe);
+    try {
+      await renderRetroCard(uid, isMe);
+    } catch (_) {}
+  };
+})();
+/* /VARA_PROFILE_RETRO */
 async function openPeer(uid){pb.style.display="block";fb.style.display=cb.style.display="none";await loadWall(uid,false);}
 async function loadClans(){
   if(!me)return;cmsg.textContent="";clist.textContent="";
