@@ -658,6 +658,9 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
 (() => {
   const st = document.createElement("style");
   st.textContent = `
+    #varaRetroCard, #varaRetroCard * { font-size: 15px !important; line-height: 1.4 !important; }
+    #varaRetroCard .vr-k { font-size: 13px !important; }
+    #varaRetroCard h3 { font-size: 16px !important; }
     #varaRetroCard{-webkit-text-size-adjust:100%!important;margin:10px 0 14px!important;padding:12px!important;border:1px solid #4a1c1c!important;background:rgba(18,8,10,.92)!important;border-radius:6px!important;font-size:15px!important;line-height:1.45!important}
     #varaRetroCard div,#varaRetroCard li{font-size:15px!important;line-height:1.45!important}
     #varaRetroCard .vr-cols{display:grid!important;grid-template-columns:1.3fr .9fr!important;gap:12px!important;align-items:start!important}
@@ -700,7 +703,7 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
     let card = document.getElementById("varaRetroCard");
     if (!card) {
       card = document.createElement("div");
-      card.id = "varaRetroCard";
+      card.id = "varaRetroCard"; card.style.cssText = "margin:10px 0 14px;padding:12px;border:1px solid #4a1c1c;background:rgba(18,8,10,.92);border-radius:6px;font-size:16px;line-height:1.45;";
       host.prepend(card);
     }
 
