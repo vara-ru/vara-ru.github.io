@@ -580,6 +580,39 @@
       font-size: 12px;
       color: #9e7f82;
     }
+    .pc-grid {
+      display: block;
+    }
+    .pc-main,
+    .pc-side {
+      min-width: 0;
+    }
+    @media (min-width: 900px) {
+      .wrap {
+        max-width: 1180px;
+        padding: 20px 28px 44px;
+      }
+      .banner {
+        height: 210px;
+      }
+      .pc-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .pc-side .infobox {
+        float: none;
+        width: 100%;
+        margin: 0 0 18px;
+      }
+      .pc-side .clip-box {
+        max-width: 100%;
+      }
+      .pc-side .clip-player {
+        max-height: 440px;
+      }
+    }
     @media (max-width: 680px) {
       body { font-size: 15.5px; }
       h2 { margin-top: 26px; }
@@ -624,23 +657,8 @@
     </div>
 
     <h1><span class="glitch-title" id="mainTitle">Vrazhesk1y</span></h1>
-    <table class="infobox">
-      <tr><th colspan="2" class="infobox-title">Vrazhesk1y</th></tr>
-      <tr><td class="label">Официально</td><td class="tnums">Кожинов Савелий Александрович</td></tr>
-      <tr><td class="label">Обращаться</td><td><code>vrazhe | vrazhesk1y</code></td></tr>
-      <tr><td class="label">Дата рождения</td><td class="tnums">12 августа 2010</td></tr>
-      <tr><td class="label">Город</td><td>Слободской, Кировская область</td></tr>
-      <tr><td class="label">Род страданий</td><td>ленивые караоке видосы и спорт</td></tr>
-      <tr><td class="label">Рост / вес</td><td class="tnums">~175 см / 63–64 кг (декабрь 2026)</td></tr>
-      <tr>
-        <td class="label">Площадки</td>
-        <td>
-          TikTok: <a href="https://www.tiktok.com/@vrazhesk1y" rel="me noopener noreferrer" target="_blank"><code>@vrazhesk1y</code></a><br>
-          ВКонтакте: <a href="https://vk.com/vrazheskiy_boy" rel="me noopener noreferrer" target="_blank"><code>@vrazheskiy_boy</code></a><br>
-          Telegram: <a href="https://t.me/VRAZHESK1" rel="me noopener noreferrer" target="_blank"><code>@VRAZHESK1</code></a> (бываю не часто)
-        </td>
-      </tr>
-    </table>
+    <div class="pc-grid">
+      <div class="pc-main">
     <div class="status-line">статус: онлайн редко, железо по расписанию<span class="cursor">_</span></div>
 
     <h2>:: О себе ::</h2>
@@ -668,6 +686,40 @@
       </ul>
     </div>
 
+    <h2>:: Лог обновлений ::</h2>
+    <ul class="log-list">
+      <li><span class="log-date">2026-12-27</span> подключена живая гостевая на giscus</li>
+      <li><span class="log-date">2026-12-27</span> добавлен верхний плеер справа от авы на 5 треков</li>
+      <li><span class="log-date">2026-12-27</span> добавлены полка ротации, витрина, лог и блок стены</li>
+      <li><span class="log-date">2026-12-27</span> поставлены верхний баннер, аватарка и бордово-чёрная тема</li>
+      <li><span class="log-date">2026-12</span> зафиксированы веса: становая 130 × 1, присед 90 × 3, жим 50 × 5</li>
+    </ul>
+
+    <h2>:: Где найти ::</h2>
+    <ul class="links-list">
+      <li>TikTok — <a href="https://www.tiktok.com/@vrazhesk1y" rel="me noopener noreferrer" target="_blank"><code>@vrazhesk1y</code></a> (основная движуха) <button type="button" class="copy-btn" data-copy="@vrazhesk1y">копировать</button></li>
+      <li>ВКонтакте — <a href="https://vk.com/vrazheskiy_boy" rel="me noopener noreferrer" target="_blank"><code>@vrazheskiy_boy</code></a> <button type="button" class="copy-btn" data-copy="@vrazheskiy_boy">копировать</button></li>
+      <li>Telegram — <a href="https://t.me/VRAZHESK1" rel="me noopener noreferrer" target="_blank"><code>@VRAZHESK1</code></a> (захожу не часто) <button type="button" class="copy-btn" data-copy="@VRAZHESK1">копировать</button></li>
+    </ul>
+      </div>
+      <aside class="pc-side">
+    <table class="infobox">
+      <tr><th colspan="2" class="infobox-title">Vrazhesk1y</th></tr>
+      <tr><td class="label">Официально</td><td class="tnums">Кожинов Савелий Александрович</td></tr>
+      <tr><td class="label">Обращаться</td><td><code>vrazhe | vrazhesk1y</code></td></tr>
+      <tr><td class="label">Дата рождения</td><td class="tnums">12 августа 2010</td></tr>
+      <tr><td class="label">Город</td><td>Слободской, Кировская область</td></tr>
+      <tr><td class="label">Род страданий</td><td>ленивые караоке видосы и спорт</td></tr>
+      <tr><td class="label">Рост / вес</td><td class="tnums">~175 см / 63–64 кг (декабрь 2026)</td></tr>
+      <tr>
+        <td class="label">Площадки</td>
+        <td>
+          TikTok: <a href="https://www.tiktok.com/@vrazhesk1y" rel="me noopener noreferrer" target="_blank"><code>@vrazhesk1y</code></a><br>
+          ВКонтакте: <a href="https://vk.com/vrazheskiy_boy" rel="me noopener noreferrer" target="_blank"><code>@vrazheskiy_boy</code></a><br>
+          Telegram: <a href="https://t.me/VRAZHESK1" rel="me noopener noreferrer" target="_blank"><code>@VRAZHESK1</code></a> (бываю не часто)
+        </td>
+      </tr>
+    </table>
     <h2>:: Витрина ::</h2>
     <div class="clip-box" id="clipBox">
       <div class="clip-tabs">
@@ -705,16 +757,6 @@
         });
       })();
     </script>
-
-    <h2>:: Лог обновлений ::</h2>
-    <ul class="log-list">
-      <li><span class="log-date">2026-12-27</span> подключена живая гостевая на giscus</li>
-      <li><span class="log-date">2026-12-27</span> добавлен верхний плеер справа от авы на 5 треков</li>
-      <li><span class="log-date">2026-12-27</span> добавлены полка ротации, витрина, лог и блок стены</li>
-      <li><span class="log-date">2026-12-27</span> поставлены верхний баннер, аватарка и бордово-чёрная тема</li>
-      <li><span class="log-date">2026-12</span> зафиксированы веса: становая 130 × 1, присед 90 × 3, жим 50 × 5</li>
-    </ul>
-
     <h2>:: Стена / гостевая ::</h2>
     <div class="wall-box">
       <p>Место под живые сообщения прямо под статьёй (через бесплатный виджет <code>giscus</code> на базе GitHub Discussions).</p>
@@ -735,13 +777,9 @@
         async>
 </script>
     </div>
+      </aside>
+    </div>
 
-    <h2>:: Где найти ::</h2>
-    <ul class="links-list">
-      <li>TikTok — <a href="https://www.tiktok.com/@vrazhesk1y" rel="me noopener noreferrer" target="_blank"><code>@vrazhesk1y</code></a> (основная движуха) <button type="button" class="copy-btn" data-copy="@vrazhesk1y">копировать</button></li>
-      <li>ВКонтакте — <a href="https://vk.com/vrazheskiy_boy" rel="me noopener noreferrer" target="_blank"><code>@vrazheskiy_boy</code></a> <button type="button" class="copy-btn" data-copy="@vrazheskiy_boy">копировать</button></li>
-      <li>Telegram — <a href="https://t.me/VRAZHESK1" rel="me noopener noreferrer" target="_blank"><code>@VRAZHESK1</code></a> (захожу не часто) <button type="button" class="copy-btn" data-copy="@VRAZHESK1">копировать</button></li>
-    </ul>
     <div class="footer">REV // 2026.12.27 · TAG: VRAZHE</div>
   </main>
   <script data-goatcounter="https://vrazhesk1y.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
