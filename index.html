@@ -1638,14 +1638,14 @@ await sync();
     if (right) {
       var box = document.getElementById("vProfileLive");
       if (!box) { box = document.createElement("div"); box.id = "vProfileLive"; box.style.cssText = "margin-top:8px;padding:8px;border:1px solid #3a1616;background:#120608;font-size:13px;line-height:1.5"; right.insertBefore(box, right.children[1] || null); }
-      var rows = [];
+      var f=function(v){return v?esc(v):"<span style=\"opacity:.5\">не указано</span>"}; var nick=(cachedProfile.username||cachedProfile.display_name||"гость"); var html="<table class=\"infobox\"><tr><th colspan=\"2\" class=\"infobox-title\">Анкета :: "+esc(nick)+"</th></tr><tr><td class=\"label\">Имя</td><td>"+f(cachedProfile.display_name)+"</td></tr><tr><td class=\"label\">Дата рожд</td><td class=\"tnums\">"+f(cachedProfile.birth_date)+"</td></tr><tr><td class=\"label\">Город</td><td>"+f(cachedProfile.city)+"</td></tr><tr><td class=\"label\">Деятельность</td><td>"+f(cachedProfile.occupation)+"</td></tr><tr><td class=\"label\">Контакты</td><td>"+f(cachedProfile.links)+"</td></tr></table>"; box.innerHTML = html; box.style.display = "block"; var rows = [];
       if (cachedProfile.display_name) rows.push("<div><b>Как обращаться:</b> " + esc(cachedProfile.display_name) + "</div>");
       if (cachedProfile.birth_date) rows.push("<div><b>Дата рождения:</b> " + esc(cachedProfile.birth_date) + "</div>");
       if (cachedProfile.city) rows.push("<div><b>Город:</b> " + esc(cachedProfile.city) + "</div>");
       if (cachedProfile.occupation) rows.push("<div><b>Род занятий:</b> " + esc(cachedProfile.occupation) + "</div>");
       if (cachedProfile.links) rows.push("<div><b>Площадки / контакты:</b> " + esc(cachedProfile.links) + "</div>");
-      box.innerHTML = rows.join("");
-      box.style.display = rows.length ? "block" : "none";
+      
+      
       renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []);
     }
   }
