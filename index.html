@@ -799,7 +799,7 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
       + '<div class="vr-right"><h3>' + esc(uname) + '</h3>'
       + (isOwner && ORIG_INFO
           ? '<div class="vr-info-orig">' + cleanHtml(ORIG_INFO) + '</div><div class="vr-kv"><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div></div>'
-          : '<div class="vr-kv"><div class="vr-k">Логин</div><div class="vr-v">@' + esc(uname) + '</div><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div><div class="vr-k">Режим</div><div class="vr-v">' + (own ? "свой" : "гость") + '</div></div>')
+          : '<div class="vr-kv"><div class="vr-k">Логин</div><div class="vr-v">@' + esc(uname) + '</div><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div><div class="vr-k">Режим</div><div class="vr-v">' + (own ? "пользователь" : "гость") + '</div></div>')
       + (isOwner ? cleanHtml(ORIG_SHOWCASE) : "")
       + '<div id="varaWallSlot"></div></div></div>';
     const wallSlot = document.getElementById("varaWallSlot");
@@ -998,7 +998,7 @@ await sync();
       const item = document.createElement("div");
       item.className = "vf-item";
       const authorId = r.author_id || r.user_id || r.profile_id || r.owner_id;
-      const author = names.get(authorId) || "участник";
+      const author = names.get(authorId) || "пользователь";
       const dt = r.created_at ? new Date(r.created_at).toLocaleString("ru-RU") : "";
       const meta = document.createElement("div");
       meta.className = "vf-meta";
@@ -1762,7 +1762,7 @@ await sync();
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     getOrBuildBox(document.getElementById("vBottomEditWrap") || btn).classList.toggle("open");
   }, true);
-  setInterval(function(){ if (Object.keys(cachedProfile).length) applyProfileToCard(cachedProfile); }, 500);
+  setInterval(function(){ applyProfileToCard(cachedProfile); }, 500);
   loadMyProfile(null);
 })();
 </script>
