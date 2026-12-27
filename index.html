@@ -399,10 +399,18 @@
     }
     .video-frame {
       width: 100%;
-      height: 520px;
+      aspect-ratio: 9 / 16;
+      max-height: 500px;
+      object-fit: cover;
       border: 1px solid #2f1215;
       background: #0b0304;
       display: block;
+      filter: saturate(0.55) contrast(1.06) brightness(0.88);
+      transition: filter 0.2s ease;
+    }
+    .video-frame:hover,
+    .video-frame:focus {
+      filter: none;
     }
     .video-link {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -607,19 +615,19 @@
       <div class="video-card">
         <div class="video-tag">[CLIP // 01]</div>
         <div class="video-title">Приходи домой, там тебя ждёт чай в пакетиках</div>
-        <iframe class="video-frame" src="https://www.tiktok.com/player/v1/7704503223867968798?music_info=1&description=0&rel=0" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="Приходи домой, там тебя ждёт чай в пакетиках"></iframe>
+        <video class="video-frame" src="video/clip1.mp4" controls playsinline preload="metadata"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFgoca9H/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
       <div class="video-card">
         <div class="video-tag">[CLIP // 02]</div>
         <div class="video-title">ангелок-хранитель</div>
-        <iframe class="video-frame" src="https://www.tiktok.com/player/v1/7705439634347560223?music_info=1&description=0&rel=0" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="ангелок-хранитель"></iframe>
+        <video class="video-frame" src="video/clip2.mp4" controls playsinline preload="metadata"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFp1FjQ8/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
       <div class="video-card">
         <div class="video-tag">[CLIP // 03]</div>
         <div class="video-title">Я так хочу с тобой остаться, на этом свете</div>
-        <iframe class="video-frame" src="https://www.tiktok.com/player/v1/7706664076637703454?music_info=1&description=0&rel=0" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="Я так хочу с тобой остаться, на этом свете"></iframe>
+        <video class="video-frame" src="video/clip3.mp4" controls playsinline preload="metadata"></video>
         <a class="video-link" href="https://www.tiktok.com/t/ZPFp1JmCh/" rel="noopener noreferrer" target="_blank">открыть в TikTok &rarr;</a>
       </div>
     </div>
