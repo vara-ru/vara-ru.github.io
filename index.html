@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=1024">
   <title>Vrazhesk1y</title>
   <meta name="description" content="Vrazhesk1y (Кожинов Савелий Александрович) — ленивые караоке видосы, русский андеграунд, Y2K и силовой тренинг.">
   <meta name="robots" content="index, follow">
@@ -580,38 +580,38 @@
       font-size: 12px;
       color: #9e7f82;
     }
+    html, body {
+      min-width: 980px;
+    }
+    .banner {
+      min-width: 980px;
+      height: 210px;
+    }
+    .wrap {
+      max-width: 1180px;
+      min-width: 980px;
+      padding: 20px 28px 44px;
+    }
     .pc-grid {
-      display: block;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+      gap: 28px;
+      align-items: start;
     }
     .pc-main,
     .pc-side {
       min-width: 0;
     }
-    @media (min-width: 900px) {
-      .wrap {
-        max-width: 1180px;
-        padding: 20px 28px 44px;
-      }
-      .banner {
-        height: 210px;
-      }
-      .pc-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
-        gap: 28px;
-        align-items: start;
-      }
-      .pc-side .infobox {
-        float: none;
-        width: 100%;
-        margin: 0 0 18px;
-      }
-      .pc-side .clip-box {
-        max-width: 100%;
-      }
-      .pc-side .clip-player {
-        max-height: 440px;
-      }
+    .pc-side .infobox {
+      float: none;
+      width: 100%;
+      margin: 0 0 18px;
+    }
+    .pc-side .clip-box {
+      max-width: 100%;
+    }
+    .pc-side .clip-player {
+      max-height: 440px;
     }
     @media (max-width: 680px) {
       body { font-size: 15.5px; }
