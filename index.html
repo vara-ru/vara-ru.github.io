@@ -657,16 +657,11 @@ async function openPeer(uid){pb.style.display="block";fb.style.display=cb.style.
 async function loadClans(){
   if(!me)return;cmsg.textContent="";clist.textContent="";
   const{data:pr}=await sb.from("profiles").select("clan_id").eq("id",me.id).maybeSingle();
-  const{data:all}=await sb.from("clans").select("id,name").order("created_at",{ascending:false}).limit(30);
-  const items=all||[],cur=items.find(x=>x.id===pr?.clan_id);
-  cstat.textContent=cur?"Твой клан: "+cur.name:"Клан: не выбран";
-  if(!items.length){clist.textContent="Кланов пока нет";return;}
-  items.forEach(c=>clist.appendChild(row(c.name,c.id===pr?.clan_id?[]:[["Вступить",async()=>{const{error}=await sb.from("profiles").update({clan_id:c.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+c.name;await loadClans();}]])));
-}
+const normClan=v=>(v||"").trim().replace(/\s+/g," ");const {data:all}=await sb.from("clans").select("id,name,owner_id").order("created_at",{ascending:false}).limit(30);const {data:profs}=await sb.from("profiles").select("id,username,clan_id");const pList=profs||[];const ownerMap=new Map(pList.map(p=>[p.id,p.username]));const cntMap=new Map();for(const p of pList){if(p.clan_id)cntMap.set(p.clan_id,(cntMap.get(p.clan_id)||0)+1);}const items=all||[];const cur=items.find(x=>x.id===pr?.clan_id);cstat.textContent=cur?"Твой клан: "+cur.name:"Клан: не выбран";if(!items.length){clist.textContent="Кланов пока нет";return;}items.forEach(c=>{const ow=c.owner_id&&ownerMap.get(c.owner_id)?"@"+ownerMap.get(c.owner_id):"не указан";const cnt=cntMap.get(c.id)||0;const label=`${c.name} — владелец ${ow} · ${cnt} чел.`;clist.appendChild(row(label,c.id===pr?.clan_id?[]:[["Вступить",async()=>{const {error}=await sb.from("profiles").update({clan_id:c.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+c.name;await loadClans();}]]));});}
 clBtn.onclick=async()=>{const o=cb.style.display!=="block";cb.style.display=o?"block":"none";if(o){pb.style.display=fb.style.display="none";if(me)setB(me.banner||"");await loadClans();}};
-g("ccreate").onclick=async()=>{if(!me)return;const n=cname.value.trim();if(n.length<2){cmsg.textContent="Название от 2 символов";return;}const{data,error}=await sb.from("clans").insert({name:n,owner_id:me.id}).select("id,name").single();if(error){cmsg.textContent="Ошибка: "+error.message;return;}await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cname.value="";cmsg.textContent="Клан создан";await loadClans();};
-g("cjoin").onclick=async()=>{if(!me)return;const n=cname.value.trim();if(!n){cmsg.textContent="Введи название";return;}const{data}=await sb.from("clans").select("id,name").ilike("name",n).maybeSingle();if(!data){cmsg.textContent="Клан не найден";return;}const{error}=await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+data.name;await loadClans();};
-g("cleave").onclick=async()=>{if(!me)return;const{error}=await sb.from("profiles").update({clan_id:null}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты вышел из клана";await loadClans();};
+g("ccreate").onclick=async()=>{if(!me)return;const n=normClan(cname.value);cname.value=n;if(n.length<2){cmsg.textContent="Название от 2 символов";return;}const {data:ex}=await sb.from("clans").select("id,name");if((ex||[]).some(x=>normClan(x.name).toLowerCase()===n.toLowerCase())){cmsg.textContent="Клан с таким именем уже занят";return;}const {data,error}=await sb.from("clans").insert({name:n,owner_id:me.id}).select("id,name").single();if(error){cmsg.textContent=error.code==="23505"?"Клан с таким именем уже занят":"Ошибка: "+error.message;return;}await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cname.value="";cmsg.textContent="Клан создан";await loadClans();};
+g("cjoin").onclick=async()=>{if(!me)return;const n=normClan(cname.value);cname.value=n;if(!n){cmsg.textContent="Введи название";return;}const {data:ex}=await sb.from("clans").select("id,name");const data=(ex||[]).find(x=>normClan(x.name).toLowerCase()===n.toLowerCase());if(!data){cmsg.textContent="Клан не найден";return;}const {error}=await sb.from("profiles").update({clan_id:data.id}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты в клане "+data.name;await loadClans();};
+g("cleave").onclick=async()=>{if(!me)return;const {error}=await sb.from("profiles").update({clan_id:null}).eq("id",me.id);cmsg.textContent=error?"Ошибка: "+error.message:"Ты вышел из клана";await loadClans();};
 const origSync=sync;
 sync=async()=>{await origSync();clBtn.style.display=me?"inline-block":"none";if(!me)cb.style.display="none";};
 const origShow=show;
@@ -704,121 +699,5 @@ await sync();
   new MutationObserver(dedupe).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script>
-/* VARA_CLAN_META */
-(() => {
-  const getClient = () => window.sb || (typeof sb !== "undefined" ? sb : null);
 
-  const normalizeName = (v) => (v || "").trim().replace(/\s+/g, " ");
-
-  const bindCreateGuard = () => {
-    const btns = [...document.querySelectorAll("button")];
-    const createBtn = btns.find((b) => b.textContent.trim() === "Создать клан");
-    if (!createBtn || createBtn.dataset.varaGuard) return;
-    createBtn.dataset.varaGuard = "1";
-
-    createBtn.addEventListener("click", (e) => {
-      const input = [...document.querySelectorAll("input")]
-        .find((i) => /Название клана/i.test(i.placeholder || ""));
-      if (!input) return;
-      const clean = normalizeName(input.value);
-      input.value = clean;
-      if (!clean) return;
-
-      const existing = [...document.querySelectorAll(".row span, li, div")]
-        .map((el) => (el.dataset.varaClanName || el.textContent || "").split(" — ")[0].trim().toLowerCase())
-        .filter(Boolean);
-
-      if (existing.includes(clean.toLowerCase())) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        alert("Клан с таким именем уже занят");
-      }
-    }, true);
-  };
-
-  let busy = false;
-  const enrichClans = async () => {
-    if (busy) return;
-    const client = getClient();
-    if (!client || !client.from) return;
-
-    const clanRows = [...document.querySelectorAll(".row, li, div")].filter((el) => {
-      if (el.children.length > 2) return false;
-      const t = (el.dataset.varaClanName || el.textContent || "").trim();
-      return t && !t.startsWith("@") && !/Кланов пока нет|Твой клан|Клан:|Создать клан|Вступить|Выйти/.test(t);
-    });
-    if (!clanRows.length) return;
-
-    busy = true;
-    try {
-      const { data: clans } = await client.from("clans").select("*");
-      if (!clans || !clans.length) return;
-
-      const byName = new Map();
-      const ownerIds = new Set();
-      for (const c of clans) {
-        const cname = normalizeName(c.name);
-        if (!cname) continue;
-        byName.set(cname.toLowerCase(), c);
-        if (c.owner_id) ownerIds.add(c.owner_id);
-      }
-
-      const owners = new Map();
-      if (ownerIds.size) {
-        const { data: profs } = await client
-          .from("profiles")
-          .select("id,username")
-          .in("id", [...ownerIds]);
-        for (const p of profs || []) {
-          owners.set(p.id, p.username);
-        }
-      }
-
-      const counts = new Map();
-      let counted = false;
-      const { data: members, error: mErr } = await client.from("clan_members").select("clan_id");
-      if (!mErr && Array.isArray(members)) {
-        counted = true;
-        for (const m of members) {
-          counts.set(m.clan_id, (counts.get(m.clan_id) || 0) + 1);
-        }
-      }
-      if (!counted) {
-        const { data: profClans } = await client.from("profiles").select("clan_id");
-        for (const p of profClans || []) {
-          if (p.clan_id) counts.set(p.clan_id, (counts.get(p.clan_id) || 0) + 1);
-        }
-      }
-
-      for (const el of clanRows) {
-        const target = el.querySelector("span") || el;
-        const raw = target.dataset.varaClanName || target.textContent.split(" — ")[0].trim();
-        const clan = byName.get(raw.toLowerCase());
-        if (!clan) continue;
-
-        target.dataset.varaClanName = clan.name;
-        const ownerName = clan.owner_id && owners.get(clan.owner_id)
-          ? "@" + owners.get(clan.owner_id)
-          : "не указан";
-        const total = counts.get(clan.id) ?? 0;
-        const nextText = `${clan.name} — владелец ${ownerName} · ${total} чел.`;
-        if (target.textContent !== nextText) {
-          target.textContent = nextText;
-        }
-      }
-    } finally {
-      busy = false;
-    }
-  };
-
-  const run = () => {
-    bindCreateGuard();
-    enrichClans();
-  };
-
-  run();
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 </body></html>
