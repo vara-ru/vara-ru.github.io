@@ -1672,6 +1672,10 @@ await sync();
     var rows = await r.json();
     var p = Array.isArray(rows) && rows[0];
     if (!p) return;
+    var pageNick = (document.querySelector('h1, h2') || {}).textContent || '';
+    var lowPage = pageNick.trim().toLowerCase();
+    var myNicks = [p.username, p.display_name].filter(Boolean).map(function(x){ return String(x).trim().toLowerCase(); });
+    if (lowPage && myNicks.length && myNicks.indexOf(lowPage) === -1) return;
     if (box) {
       box.querySelector("#vUniBio").value = p.bio || "";
       box.querySelector("#vUniName").value = p.display_name || "";
@@ -2447,19 +2451,30 @@ function getOrBuildBox(wrap){
     grid.id = "vVidGrid";
     grid.className = mode === "single" ? "m-single" : "m-grid";
     const showList = mode === "single" ? [ordered[safePick]] : ordered;
-    showList.forEach((u, idx) => {
-      const card = document.createElement("div");
-      card.className = "v-card-static";
-      card.dataset.url = u;
-      const n = mode === "single" ? safePick + 1 : idx + 1;
-      card.innerHTML = '<div class="v-card-play">▶</div><div>[' + String(n).padStart(2, "0") + ']</div>';
-      card.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openVideoPlayer(u);
-      };
-      grid.appendChild(card);
-    });
+    if (mode === "single" && showList[0]) {
+      const inlineVid = document.createElement("video");
+      inlineVid.src = showList[0];
+      inlineVid.controls = true;
+      inlineVid.playsInline = true;
+      inlineVid.setAttribute("playsinline", "");
+      inlineVid.setAttribute("webkit-playsinline", "");
+      inlineVid.preload = "metadata";
+      inlineVid.style.cssText = "width:100%;height:168px;background:#000;border-radius:6px;object-fit:contain;display:block;";
+      grid.appendChild(inlineVid);
+    } else {
+      showList.forEach((u, idx) => {
+        const card = document.createElement("div");
+        card.className = "v-card-static";
+        card.dataset.url = u;
+        card.innerHTML = '<div class="v-card-play">▶</div><div>[' + String(idx + 1).padStart(2, "0") + ']</div>';
+        card.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openVideoPlayer(u);
+        };
+        grid.appendChild(card);
+      });
+    }
     host.appendChild(grid);
     updateBar(box);
   }
@@ -2671,4 +2686,80 @@ function getOrBuildBox(wrap){
   }, true);
 })();
 </script>
+
+<script id="vAdminModeJs">
+(function () {
+  if (window.__vAdminModeInit) return;
+  window.__vAdminModeInit = true;
+  let adminMode = "single";
+
+  function enhanceAdminShowcase() {
+    const hdrs = Array.from(document.querySelectorAll("div, h2, h3, h4, p, span"))
+      .filter((el) => el.children.length === 0 && (el.textContent || "").trim() === ":: Витрина ::");
+    for (const h of hdrs) {
+      const box = h.parentElement;
+      if (!box || box.classList.contains("v-box-static")) continue;
+      if (!box.querySelector("video") && !box.dataset.vAdminVideos) continue;
+      h.style.cssText = "display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;";
+      if (!h.querySelector(".v-adm-bar")) {
+        const bar = document.createElement("span");
+        bar.className = "v-adm-bar";
+        bar.style.cssText = "display:inline-flex;gap:4px;margin-left:auto;";
+        [["grid", "3×2"], ["single", "1 видео"]].forEach(([m, lbl]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "v-m-btn" + (adminMode === m ? " active" : "");
+          b.textContent = lbl;
+          b.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            adminMode = m;
+            bar.querySelectorAll(".v-m-btn").forEach((x) => x.classList.toggle("active", x === b));
+            applyAdminView(box);
+          };
+          bar.appendChild(b);
+        });
+        h.appendChild(bar);
+      }
+    }
+  }
+
+  function applyAdminView(box) {
+    let list = [];
+    try { list = JSON.parse(box.dataset.vAdminVideos || "[]"); } catch (_) {}
+    if (!list.length) {
+      list = Array.from(box.querySelectorAll("video"))
+        .map((v) => v.currentSrc || v.getAttribute("src") || (v.querySelector("source") && v.querySelector("source").src) || "")
+        .filter(Boolean);
+      if (list.length) box.dataset.vAdminVideos = JSON.stringify(list);
+    }
+    const oldGrid = box.querySelector(".v-adm-grid");
+    if (oldGrid) oldGrid.remove();
+    const curVid = box.querySelector("video:not(.v-adm-v)");
+    if (adminMode === "single") {
+      if (curVid) curVid.style.display = "block";
+      return;
+    }
+    if (curVid) curVid.style.display = "none";
+    const g = document.createElement("div");
+    g.className = "v-adm-grid";
+    g.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:194px;overflow-y:auto;margin-top:6px;";
+    list.slice().reverse().forEach((u) => {
+      const v = document.createElement("video");
+      v.className = "v-adm-v";
+      v.src = u;
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      v.style.cssText = "width:100%;height:92px;background:#000;border-radius:4px;object-fit:cover;display:block;";
+      g.appendChild(v);
+    });
+    box.appendChild(g);
+  }
+
+  setTimeout(enhanceAdminShowcase, 300);
+  document.addEventListener("click", () => setTimeout(enhanceAdminShowcase, 80), true);
+})();
+</script>
+
 </body></html>
