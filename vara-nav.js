@@ -38,6 +38,34 @@
     return false;
   }
 
+
+  function enforceActiveTab() {
+    const active = (window.__VARA_NAV_STATE && window.__VARA_NAV_STATE.active) || "vdMyProf";
+    if (active === "vdMyProf" || active === "vdEdit") {
+      ["varaFeedBox", "fb", "cb"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && (el.style.display !== "none" || !el.hidden)) {
+          el.hidden = true;
+          el.style.display = "none";
+        }
+      });
+    }
+    const showcases = Array.from(document.querySelectorAll("div, section"))
+      .filter((el) => {
+        const h = el.firstElementChild;
+        return h && (h.textContent || "").trim() === ":: Витрина ::";
+      });
+    if (showcases.length > 1) {
+      showcases.forEach((box) => {
+        const hasTabs = /Фото\s*\(\d+\)/.test(box.textContent || "");
+        if (!hasTabs) {
+          box.hidden = true;
+          box.style.display = "none";
+        }
+      });
+    }
+  }
+
   function fixVideos() {
     document.querySelectorAll("video").forEach((v) => {
       if (!v.getAttribute("poster")) {
@@ -154,7 +182,7 @@
     }
   }
 
-  new MutationObserver(fixVideos).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { fixVideos(); enforceActiveTab(); }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
