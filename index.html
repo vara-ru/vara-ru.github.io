@@ -2517,7 +2517,7 @@ function getOrBuildBox(wrap){
 <style id="vCustomPlayerCss">
   .v-vid-card {
     width: 100%;
-    height: 200px;
+    height: 92px;
     background: #0d0708;
     border: 1px solid #592229;
     border-radius: 6px;
@@ -2829,12 +2829,16 @@ function getOrBuildBox(wrap){
   #vVidStage.mode-single {
     grid-column: 1 / -1;
     width: 100%;
-    height: 168px;
+    height: 194px !important;
+    min-height: 194px !important;
+    max-height: 194px !important;
     display: block;
     box-sizing: border-box;
   }
   #vVidStage.mode-single .v-vid-card {
     height: 168px !important;
+    min-height: 168px !important;
+    max-height: 168px !important;
     font-size: 14px !important;
   }
 </style>
@@ -2946,8 +2950,13 @@ function getOrBuildBox(wrap){
     });
   }
 
+  let lastRenderSig = '';
   function renderStage(box) {
     if (!hostEl || !hostEl.isConnected || !videoItems.length) return;
+    const sig = currentMode + '|' + currentPick + '|' + videoItems.map((x) => x.url).join(',');
+    const existingStage = hostEl.querySelector('#vVidStage');
+    if (existingStage && sig === lastRenderSig) { syncBar(box); return; }
+    lastRenderSig = sig;
     const ordered = videoItems.slice().reverse();
     const safePick = Math.min(currentPick, ordered.length - 1);
 
