@@ -1,0 +1,5 @@
+*.bak
+*.broken
+*.safe_backup
+index.html.pre_*
+/*.py
