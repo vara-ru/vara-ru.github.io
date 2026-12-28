@@ -2036,8 +2036,10 @@ setInterval(function () {
   try {
     if (typeof cachedProfile === "undefined" || !cachedProfile || !Object.keys(cachedProfile).length) return;
     if (window.__isForeignProfilePage && window.__isForeignProfilePage(cachedProfile)) return;
-    var sig = JSON.stringify(cachedProfile);
-    if (sig === __varaLastProfSig) return;
+    var hasLive = Boolean(document.getElementById('vProfileLive'));
+    var hasSc = Boolean(document.getElementById('vCardShowcase'));
+    var sig = JSON.stringify(cachedProfile) + '|' + hasLive + '|' + hasSc;
+    if (hasLive && hasSc && sig === __varaLastProfSig) return;
     __varaLastProfSig = sig;
     applyProfileToCard(cachedProfile);
   } catch (e) {
