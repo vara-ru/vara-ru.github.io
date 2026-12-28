@@ -2659,28 +2659,29 @@ function getOrBuildBox(wrap){
 
 
 <style id="vVideoModesCss">
+  html {
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable;
+  }
   .v-showcase-hdr-row {
     position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    width: 100% !important;
-    height: 26px !important;
-    min-height: 26px !important;
-    max-height: 26px !important;
-    line-height: 26px !important;
-    padding-right: 112px !important;
+    display: block !important;
+    height: 24px !important;
+    line-height: 24px !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     box-sizing: border-box !important;
-    overflow: hidden !important;
   }
   #vVidModeBar {
     position: absolute;
     right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 1px;
     display: none;
     align-items: center;
     gap: 4px;
     height: 22px;
+    z-index: 10;
   }
   .v-mode-btn {
     height: 22px;
@@ -2767,13 +2768,54 @@ function getOrBuildBox(wrap){
 
   let videoItems = [];
   let hostEl = null;
-  let lastState = "";
+  let boundHdr = null;
+  let barEl = null;
 
-  function isVideoTabVisible() {
+  function ensureHeaderOnce() {
+    if (boundHdr && boundHdr.isConnected && barEl && barEl.isConnected) return;
+    const nodes = document.querySelectorAll("div, h2, h3, h4, p");
+    for (const el of nodes) {
+      if (el.children.length > 1) continue;
+      const txt = (el.textContent || "").trim();
+      if (txt === ":: Витрина ::" || txt === "Витрина") {
+        boundHdr = el;
+        boundHdr.classList.add("v-showcase-hdr-row");
+        barEl = boundHdr.querySelector("#vVidModeBar");
+        if (!barEl) {
+          barEl = document.createElement("span");
+          barEl.id = "vVidModeBar";
+          [["grid", "3×2"], ["single", "1 видео"]].forEach(([m, label]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.mode = m;
+            b.className = "v-mode-btn";
+            b.textContent = label;
+            b.onclick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              localStorage.setItem(MODE_KEY, m);
+              updateToggleVisibility();
+              renderStage();
+            };
+            barEl.appendChild(b);
+          });
+          boundHdr.appendChild(barEl);
+        }
+        break;
+      }
+    }
+  }
+
+  function updateToggleVisibility() {
+    if (!barEl) return;
     const stage = document.getElementById("vVidStage");
-    if (stage && stage.isConnected && stage.getBoundingClientRect().height > 0) return true;
-    const raw = document.querySelector(".v-vid-card");
-    return Boolean(raw && raw.getBoundingClientRect().height > 0);
+    const vidVisible = Boolean(stage && stage.isConnected && stage.offsetParent !== null);
+    const nextDisplay = vidVisible ? "inline-flex" : "none";
+    if (barEl.style.display !== nextDisplay) barEl.style.display = nextDisplay;
+    const mode = getMode();
+    barEl.querySelectorAll(".v-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
   }
 
   function openStandaloneUrl(url) {
@@ -2791,54 +2833,6 @@ function getOrBuildBox(wrap){
       vid.muted = true;
       vid.play().catch(() => { if (toggle) toggle.textContent = "Играть"; });
     });
-  }
-
-  function mountHeader() {
-    const mode = getMode();
-    const show = isVideoTabVisible();
-    const state = mode + ":" + (show ? "1" : "0");
-    const existing = document.getElementById("vVidModeBar");
-    if (existing && existing.isConnected && lastState === state) return;
-
-    let hdr = null;
-    const nodes = document.querySelectorAll("div, h2, h3, h4, p");
-    for (const el of nodes) {
-      if (el.children.length > 1) continue;
-      const txt = (el.textContent || "").replace(/3×2|1 видео/g, "").trim();
-      if (txt === ":: Витрина ::" || txt === "Витрина") {
-        hdr = el;
-        break;
-      }
-    }
-    if (!hdr) return;
-    hdr.classList.add("v-showcase-hdr-row");
-
-    const bar = existing || document.createElement("span");
-    bar.id = "vVidModeBar";
-    bar.style.display = show ? "inline-flex" : "none";
-    if (!bar.children.length) {
-      [["grid", "3×2"], ["single", "1 видео"]].forEach(([m, label]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.dataset.mode = m;
-        b.className = "v-mode-btn";
-        b.textContent = label;
-        b.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          localStorage.setItem(MODE_KEY, m);
-          lastState = "";
-          mountHeader();
-          renderStage();
-        };
-        bar.appendChild(b);
-      });
-    }
-    bar.querySelectorAll(".v-mode-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === mode);
-    });
-    if (bar.parentElement !== hdr) hdr.appendChild(bar);
-    lastState = state;
   }
 
   function renderStage() {
@@ -2890,25 +2884,34 @@ function getOrBuildBox(wrap){
       };
       stage.appendChild(card);
     });
+    updateToggleVisibility();
   }
 
-  setInterval(() => {
-    const fresh = Array.from(document.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
-    if (fresh.length) {
-      hostEl = fresh[0].parentElement;
-      if (hostEl) {
-        hostEl.style.gridColumn = "1 / -1";
-        hostEl.style.width = "100%";
-        videoItems = fresh.map((card, i) => {
-          const u = card.dataset.videoUrl || "";
-          card.remove();
-          return { url: u, dbIndex: i };
-        });
-        renderStage();
+  document.addEventListener("click", () => {
+    setTimeout(() => {
+      ensureHeaderOnce();
+      const fresh = Array.from(document.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
+      if (fresh.length) {
+        hostEl = fresh[0].parentElement;
+        if (hostEl) {
+          hostEl.style.gridColumn = "1 / -1";
+          hostEl.style.width = "100%";
+          videoItems = fresh.map((card, i) => {
+            const u = card.dataset.videoUrl || "";
+            card.remove();
+            return { url: u, dbIndex: i };
+          });
+          renderStage();
+        }
       }
-    }
-    mountHeader();
-  }, 400);
+      updateToggleVisibility();
+    }, 30);
+  }, true);
+
+  setTimeout(() => {
+    ensureHeaderOnce();
+    updateToggleVisibility();
+  }, 150);
 })();
 </script>
 
