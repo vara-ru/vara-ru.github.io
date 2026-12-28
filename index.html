@@ -1249,7 +1249,7 @@ await sync();
     if (!btn) return;
     if (!/^(Добавить в друзья|Открыть профиль)$/i.test((btn.textContent || "").trim())) return;
     var meN = myNick();
-    if (meN && !getAva(meN)) {
+    if (meN && !getAva(meN) && !(document.querySelector("#vAvaBox img") && document.querySelector("#vAvaBox img").getAttribute("src"))) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
       showMsg("Ты не можешь добавлять в друзья и смотреть профили, пока не поставишь аву.");
     }
