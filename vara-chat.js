@@ -63,12 +63,10 @@
     if (text !== undefined) el.textContent = text;
     return el;
   }
-
   let poll = null;
   let peer = "Do_doma";
 
   function mountModal() {
-    if (!document.body) return;
     if (!document.body || document.getElementById("varaChatModal")) return;
     const modal = mk(
       "div",
@@ -83,10 +81,11 @@
 
     const head = mk("div", "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;");
     const title = mk("strong", "color:#ffccd5;", "Сообщения");
-    title.id = "varaChatTitle";
     const closeBtn = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:4px 9px;cursor:pointer;", "×");
     closeBtn.type = "button";
     head.append(title, closeBtn);
+
+    const dialogsBar = mk("div", "display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;");
 
     const peerRow = mk("form", "display:flex;gap:6px;margin-bottom:8px;");
     const peerInp = mk("input", "flex:1;background:#0d0508;color:#efe5e8;border:1px solid #3a1620;padding:5px 8px;font:inherit;");
@@ -97,9 +96,8 @@
 
     const list = mk(
       "div",
-      "height:250px;overflow-y:auto;background:#090406;border:1px solid #3a1620;padding:8px;margin-bottom:8px;"
+      "height:240px;overflow-y:auto;background:#090406;border:1px solid #3a1620;padding:8px;margin-bottom:8px;"
     );
-    list.id = "varaChatList";
 
     const form = mk("form", "display:flex;gap:6px;");
     const inp = mk("input", "flex:1;background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:6px 8px;font:inherit;");
@@ -108,9 +106,46 @@
     sendBtn.type = "submit";
     form.append(inp, sendBtn);
 
-    box.append(head, peerRow, list, form);
+    box.append(head, dialogsBar, peerRow, list, form);
     modal.appendChild(box);
     document.body.appendChild(modal);
+    async function drawDialogs(c, s, me) {
+      const base = c.url.replace(/\/+$/, "");
+      const myLow = me.toLowerCase();
+      try {
+        const q = base + "/rest/v1/messages?select=sender,recipient,id&order=id.desc&limit=200&_=" + Date.now();
+        const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
+        if (!r.ok) return;
+        const rows = await r.json();
+        const seen = new Map();
+        rows.forEach((m) => {
+          const a = clean(m.sender);
+          const b = clean(m.recipient);
+          let other = null;
+          if (a.toLowerCase() === myLow && b) other = b;
+          else if (b.toLowerCase() === myLow && a) other = a;
+          if (other && other.toLowerCase() !== myLow && !seen.has(other.toLowerCase())) {
+            seen.set(other.toLowerCase(), other);
+          }
+        });
+        dialogsBar.textContent = "";
+        seen.forEach((nick) => {
+          const active = nick.toLowerCase() === peer.toLowerCase();
+          const chip = mk(
+            "button",
+            "white-space:nowrap;padding:3px 8px;cursor:pointer;color:#efe5e8;background:" + (active ? "#3a1320" : "#18090e") + ";border:1px solid " + (active ? "#b8324a" : "#3a1620") + ";",
+            "@" + nick
+          );
+          chip.type = "button";
+          chip.onclick = () => {
+            peer = nick;
+            peerInp.value = nick;
+            draw();
+          };
+          dialogsBar.appendChild(chip);
+        });
+      } catch (_) {}
+    }
 
     async function draw() {
       const c = cfg();
@@ -119,6 +154,7 @@
       const me = getMe(s);
       const rk = roomKey(me, peer);
       const base = c.url.replace(/\/+$/, "");
+      drawDialogs(c, s, me);
       try {
         const q = base + "/rest/v1/messages?room=eq." + encodeURIComponent(rk) + "&order=id.asc&limit=200&_=" + Date.now();
         const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
@@ -157,7 +193,6 @@
         list.textContent = String(err);
       }
     }
-
     function close() {
       modal.style.display = "none";
       if (poll) { clearInterval(poll); poll = null; }
