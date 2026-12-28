@@ -1,6 +1,6 @@
 (() => {
   const CSS_ID = "varaNavExactCss";
-  const FEED_SEL = '#vdFeed';
+  const FEED_SEL = '#varaFeedBox';
 
   function ensureCss() {
     if (document.getElementById(CSS_ID)) return;
