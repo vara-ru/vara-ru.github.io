@@ -1622,7 +1622,7 @@ await sync();
   var cachedProfile = {};
   function renderShowcase(right, photos, videos){
     var sc = document.getElementById("vCardShowcase");
-    if (!photos.length && !videos.length) { if (sc) sc.remove(); return; }
+    photos = Array.isArray(photos) ? photos : []; videos = Array.isArray(videos) ? videos : [];
     if (!sc) { sc = document.createElement("div"); sc.id = "vCardShowcase"; right.appendChild(sc); }
     var items = curTab === "video" ? videos : photos;
     var grid = items.length ? items.map(function(src){
@@ -1661,32 +1661,57 @@ await sync();
       renderShowcase(right, Array.isArray(p.showcase_photos) ? p.showcase_photos : [], Array.isArray(p.showcase_videos) ? p.showcase_videos : []);
     }
   }
-  async function loadMyProfile(box){
-    var cfg = getCfg(), ses = cfg && getSession(cfg);
-    var uid = ses && ses.user && ses.user.id;
-    if (!cfg || !uid) return;
-    var r = await fetch(cfg.url + "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." + encodeURIComponent(uid) + "&limit=1", {
-      headers: { "apikey": cfg.key, "Authorization": "Bearer " + (ses.access_token || cfg.key) }
-    });
-    if (!r.ok) return;
-    var rows = await r.json();
-    var p = Array.isArray(rows) && rows[0];
-    if (!p) return;
-    var pageNick = (document.querySelector('h1, h2') || {}).textContent || '';
-    var lowPage = pageNick.trim().toLowerCase();
-    var myNicks = [p.username, p.display_name].filter(Boolean).map(function(x){ return String(x).trim().toLowerCase(); });
-    if (lowPage && myNicks.length && myNicks.indexOf(lowPage) === -1) return;
-    if (box) {
-      box.querySelector("#vUniBio").value = p.bio || "";
-      box.querySelector("#vUniName").value = p.display_name || "";
-      box.querySelector("#vUniBirth").value = p.birth_date || "";
-      box.querySelector("#vUniCity").value = p.city || "";
-      box.querySelector("#vUniOcc").value = p.occupation || "";
-      box.querySelector("#vUniLinks").value = p.links || "";
-      box.querySelector("#vBanFileName").textContent = p.banner_name || "";
+  async function loadMyProfile(box) {
+  var cfg = getCfg(), ses = cfg && getSession(cfg);
+  var uid = ses && ses.user && ses.user.id;
+  if (!cfg || !uid) return;
+
+  var url = cfg.url + "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." + encodeURIComponent(uid) + "&limit=1";
+  var r = await fetch(url, {
+    headers: {
+      "apikey": cfg.key,
+      "Authorization": "Bearer " + (ses.access_token || cfg.key)
     }
-    applyProfileToCard(p);
+  });
+  if (!r.ok) return;
+
+  var rows = await r.json();
+  var prof = Array.isArray(rows) && rows[0];
+  if (!prof) return;
+
+  var bodyTxt = (document.body && document.body.innerText) || "";
+  var isVrazhePage = bodyTxt.indexOf("VRAZHE_TAPE") !== -1;
+  var meta = (ses.user && ses.user.user_metadata) || {};
+  var myNames = [prof.display_name, meta.username, meta.nick, meta.display_name]
+    .filter(Boolean)
+    .map(function (x) { return String(x).trim().toLowerCase(); });
+  var iAmVrazhe = myNames.indexOf("vrazhesk1y") !== -1 || myNames.indexOf("vrazhe") !== -1;
+
+  if (isVrazhePage && !iAmVrazhe) {
+    var foreignSc = document.getElementById("vCardShowcase");
+    if (foreignSc) foreignSc.remove();
+    return;
   }
+
+  if (box) {
+    var fields = {
+      "#vUniBio": prof.bio,
+      "#vUniName": prof.display_name,
+      "#vUniBirth": prof.birth_date,
+      "#vUniCity": prof.city,
+      "#vUniOcc": prof.occupation,
+      "#vUniLinks": prof.links
+    };
+    Object.keys(fields).forEach(function (sel) {
+      var el = box.querySelector(sel);
+      if (el) el.value = fields[sel] || "";
+    });
+    var banEl = box.querySelector("#vBanFileName");
+    if (banEl) banEl.textContent = prof.banner_name || "";
+  }
+
+  applyProfileToCard(prof);
+}
   async function compressShowcaseImage(file) {
   if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size < 350 * 1024) return file;
   try {
@@ -2676,6 +2701,7 @@ function getOrBuildBox(wrap){
 
   // Сохраняем URL в dataset.url на каждой карточке и открываем напрямую в capture-фазе
   document.addEventListener("click", (e) => {
+    if (e.target && e.target.tagName === "VIDEO") return;
     const card = e.target && e.target.closest ? e.target.closest(".v-card-static") : null;
     if (!card) return;
     const u = card.dataset.url || card.dataset.videoUrl || "";
@@ -2759,77 +2785,6 @@ function getOrBuildBox(wrap){
 
   setTimeout(enhanceAdminShowcase, 300);
   document.addEventListener("click", () => setTimeout(enhanceAdminShowcase, 80), true);
-})();
-</script>
-
-<script id="vara-profile-guard-v1">
-(function () {
-  "use strict";
-
-  function norm(v) {
-    return String(v || "").trim().toLowerCase();
-  }
-
-  function detectPageOwner() {
-    const text = (document.body && document.body.innerText) || "";
-    if (text.indexOf("VRAZHE_TAPE") !== -1 || /\bVrazhesk1y\b/i.test(text)) {
-      return "vrazhesk1y";
-    }
-    const nickMatch = text.match(/Ник:\s*([^\n\r]+)/i);
-    if (nickMatch && nickMatch[1]) {
-      return norm(nickMatch[1].split("|")[0]);
-    }
-    return "";
-  }
-
-  function resetVideoElement(video) {
-    if (!video || video.tagName !== "VIDEO") return;
-    try {
-      video.pause();
-      video.currentTime = 0;
-    } catch (_) {}
-  }
-
-  let lastOwner = "";
-
-  function syncIsolation() {
-    const owner = detectPageOwner();
-    if (!owner) return;
-
-    if (lastOwner && lastOwner !== owner) {
-      document.querySelectorAll("video").forEach((v) => {
-        resetVideoElement(v);
-        if (v.dataset.varaOwner && v.dataset.varaOwner !== owner) {
-          v.removeAttribute("src");
-          v.load();
-        }
-      });
-    }
-
-    document.querySelectorAll("video").forEach((v) => {
-      if (!v.dataset.varaOwner || lastOwner !== owner) {
-        v.dataset.varaOwner = owner;
-      }
-    });
-
-    document.documentElement.dataset.varaPageOwner = owner;
-    lastOwner = owner;
-  }
-
-  window.VARA_PROFILE_GUARD = {
-    norm,
-    detectPageOwner,
-    syncIsolation,
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncIsolation, { once: true });
-  } else {
-    syncIsolation();
-  }
-
-  const mo = new MutationObserver(syncIsolation);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
