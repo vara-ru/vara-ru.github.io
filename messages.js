@@ -1,23 +1,31 @@
 (() => {
-  const STORE = 'vara_dm_v1';
-  const read = () => {
-    try { return JSON.parse(localStorage.getItem(STORE)) || {}; }
-    catch { return {}; }
-  };
-  const write = (v) => localStorage.setItem(STORE, JSON.stringify(v));
-  const clean = (s) => (s || '').replace(/^@/, '').trim();
-  const room = (a, b) => [clean(a).toLowerCase(), clean(b).toLowerCase()].sort().join('__');
+  const SB_URL = "https://hysonxcuylcjbwlmnjyt.supabase.co";
+  const SB_KEY = "sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
+  let pollTimer = null;
+  let activePeer = 'Vrazhesk1y';
+
+  const clean = (s) => String(s || '').replace(/^@/, '').trim();
+  const roomKey = (a, b) => [clean(a).toLowerCase(), clean(b).toLowerCase()].sort().join('__');
+
+  function headers(extra = {}) {
+    const h = Object.assign({ apikey: SB_KEY }, extra);
+    if (SB_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SB_KEY}`;
+    return h;
+  }
 
   function getMe() {
+    try {
+      const cached = JSON.parse(localStorage.getItem('vara_cached_profile_v1') || 'null');
+      if (cached) {
+        const nick = cached.username || cached.login || cached.nick || cached.handle;
+        if (nick) return clean(nick);
+      }
+    } catch (_) {}
     const txt = document.body.textContent || '';
     const m1 = txt.match(/Логин\s*@?([A-Za-z0-9_]+)/);
     if (m1) return m1[1];
     const m2 = txt.match(/Ник:\s*@?([A-Za-z0-9_]+)/);
     if (m2) return m2[1];
-    for (const h of document.querySelectorAll('h1, h2, h3')) {
-      const t = (h.textContent || '').trim();
-      if (/^@?[A-Za-z0-9_]{3,24}$/.test(t)) return clean(t);
-    }
     return 'Vrazhesk1y';
   }
 
@@ -28,7 +36,7 @@
       if (m) return m[1];
       cur = cur.parentElement;
     }
-    return getMe() === 'Vrazhesk1y' ? 'Do_doma' : 'Vrazhesk1y';
+    return getMe().toLowerCase() === 'vrazhesk1y' ? 'Do_doma' : 'Vrazhesk1y';
   }
 
   const style = document.createElement('style');
@@ -51,7 +59,7 @@
       gap: 8px; margin-bottom: 8px;
     }
     .vara-dm-list {
-      height: 260px; overflow-y: auto;
+      height: 270px; overflow-y: auto;
       background: #090406; border: 1px solid #3a1620;
       padding: 8px; margin-bottom: 8px;
     }
@@ -61,9 +69,11 @@
       display: inline-block; max-width: 84%;
       padding: 5px 9px; background: #1e0c12;
       border: 1px solid #3a1620; text-align: left;
+      word-break: break-word;
     }
     .vara-dm-msg.me .vara-dm-bubble { border-color: #b8324a; }
     .vara-dm-meta { font-size: 11px; color: #9e828a; }
+    .vara-dm-err { font-size: 12px; color: #ff7b8e; white-space: pre-wrap; }
     .vara-dm-form { display: flex; gap: 6px; }
     .vara-dm-form input {
       flex: 1; background: #210d13; color: #efe5e8;
@@ -93,57 +103,103 @@
   `;
   document.body.appendChild(modal);
 
-  let activePeer = 'Vrazhesk1y';
-  let netStatus = '...';
   const listEl = modal.querySelector('#vara-dm-list');
   const titleEl = modal.querySelector('#vara-dm-title');
   const inputEl = modal.querySelector('#vara-dm-input');
 
-  function draw() {
-    const me = getMe();
-    titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [${netStatus}]`;
-    const rows = read()[room(me, activePeer)] || [];
+  function showErr(text) {
+    const d = document.createElement('div');
+    d.className = 'vara-dm-err';
+    d.textContent = text;
     listEl.innerHTML = '';
-    if (!rows.length) {
-      listEl.innerHTML = '<div class="vara-dm-meta">Сообщений пока нет</div>';
-      return;
+    listEl.appendChild(d);
+  }
+
+  async function draw() {
+    const me = getMe();
+    const rk = roomKey(me, activePeer);
+    try {
+      const q = `${SB_URL}/rest/v1/messages?room=eq.${encodeURIComponent(rk)}&order=id.asc&limit=200&_=${Date.now()}`;
+      const r = await fetch(q, { headers: headers(), cache: 'no-store' });
+      if (!r.ok) {
+        const errText = await r.text();
+        titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [ERR ${r.status}]`;
+        showErr(`GET ${r.status}: ${errText}`);
+        return;
+      }
+      const rows = await r.json();
+      titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [DB OK: ${rows.length}]`;
+      listEl.innerHTML = '';
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="vara-dm-meta">Сообщений в базе пока нет</div>';
+        return;
+      }
+      rows.forEach((m) => {
+        const sender = clean(m.sender);
+        const wrap = document.createElement('div');
+        wrap.className = 'vara-dm-msg' + (sender.toLowerCase() === me.toLowerCase() ? ' me' : '');
+        const b = document.createElement('div');
+        b.className = 'vara-dm-bubble';
+        b.textContent = m.body || '';
+        const dt = m.created_at ? new Date(m.created_at) : new Date();
+        const t = dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const meta = document.createElement('div');
+        meta.className = 'vara-dm-meta';
+        meta.textContent = `@${sender} · ${t}`;
+        wrap.append(b, meta);
+        listEl.appendChild(wrap);
+      });
+      listEl.scrollTop = listEl.scrollHeight;
+    } catch (err) {
+      titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [NET ERR]`;
+      showErr(String(err));
     }
-    rows.forEach((m) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'vara-dm-msg' + (clean(m.from) === me ? ' me' : '');
-      const b = document.createElement('div');
-      b.className = 'vara-dm-bubble';
-      b.textContent = m.text;
-      const meta = document.createElement('div');
-      meta.className = 'vara-dm-meta';
-      meta.textContent = `${m.from} · ${m.time}`;
-      wrap.append(b, meta);
-      listEl.appendChild(wrap);
-    });
-    listEl.scrollTop = listEl.scrollHeight;
+  }
+
+  function closeChat() {
+    modal.classList.remove('open');
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 
   function openChat(peer) {
     activePeer = clean(peer);
     modal.classList.add('open');
     draw();
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(draw, 2500);
   }
 
-  modal.querySelector('#vara-dm-close').onclick = () => modal.classList.remove('open');
-  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
-  modal.querySelector('#vara-dm-form').onsubmit = (e) => {
+  modal.querySelector('#vara-dm-close').onclick = closeChat;
+  modal.onclick = (e) => { if (e.target === modal) closeChat(); };
+  modal.querySelector('#vara-dm-form').onsubmit = async (e) => {
     e.preventDefault();
     const text = inputEl.value.trim();
     if (!text) return;
     const me = getMe();
-    const all = read();
-    const key = room(me, activePeer);
-    all[key] = all[key] || [];
-    const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    all[key].push({ from: me, text, time });
-    write(all);
-    inputEl.value = '';
-    draw();
+    const payload = {
+      room: roomKey(me, activePeer),
+      sender: me,
+      recipient: clean(activePeer),
+      body: text
+    };
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/messages`, {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const errText = await r.text();
+        titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [POST ${r.status}]`;
+        showErr(`POST ${r.status}: ${errText}`);
+        return;
+      }
+      inputEl.value = '';
+      await draw();
+    } catch (err) {
+      titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [NET ERR]`;
+      showErr(String(err));
+    }
   };
 
   function enhanceUI() {
@@ -165,7 +221,7 @@
         navBtn.textContent = 'Сообщения';
         navBtn.onclick = (e) => {
           e.preventDefault();
-          const fallback = getMe() === 'Vrazhesk1y' ? 'Do_doma' : 'Vrazhesk1y';
+          const fallback = getMe().toLowerCase() === 'vrazhesk1y' ? 'Do_doma' : 'Vrazhesk1y';
           openChat(fallback);
         };
         el.insertAdjacentElement('afterend', navBtn);
