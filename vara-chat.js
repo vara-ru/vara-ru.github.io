@@ -81,6 +81,10 @@
       document.body.style.overflow = "";
     }
     document.documentElement.style.overflow = "";
+    document.querySelectorAll("[class*=backdrop], [id*=Backdrop]").forEach((el) => {
+      el.classList.remove("open", "show", "active");
+      el.style.setProperty("display", "none", "important");
+    });
   }
   let poll = null;
   let activePeer = "";

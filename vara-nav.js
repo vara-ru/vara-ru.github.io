@@ -10,10 +10,19 @@
   let editOpened = false;
 
   function findEditBox() {
-    const box = document.getElementById("varaEditBox");
-    if (box) return box;
-    const tog = document.getElementById("varaEditToggle");
-    return tog && tog.nextElementSibling ? tog.nextElementSibling : null;
+    const direct = document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
+    if (direct && direct.textContent.trim().length > 20) return direct;
+    const saveBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => (b.textContent || "").includes("Сохранить профиль"));
+    if (saveBtn) {
+      let cur = saveBtn.parentElement;
+      while (cur && cur.parentElement && cur.parentElement !== document.body) {
+        if ((cur.textContent || "").includes(":: О себе ::")) break;
+        if (cur.querySelector("input, textarea")) return cur;
+        cur = cur.parentElement;
+      }
+    }
+    return direct;
   }
 
   function hideSections() {
@@ -93,6 +102,10 @@
       document.body.style.overflow = "";
     }
     document.documentElement.style.overflow = "";
+    document.querySelectorAll("[class*=backdrop], [id*=Backdrop]").forEach((el) => {
+      el.classList.remove("open", "show", "active");
+      el.style.setProperty("display", "none", "important");
+    });
   }
 
   function restore() {
@@ -156,10 +169,12 @@
       e.stopImmediatePropagation();
       restore();
       const tog = document.getElementById("varaEditToggle");
-      let box = findEditBox();
-      if (tog && (!box || !box.innerHTML.trim())) { tog.click(); box = findEditBox(); }
-      editOpened = true;
-      mount(box, "Редактировать профиль", "edit");
+      if (tog) tog.click();
+      setTimeout(() => {
+        const box = findEditBox();
+        editOpened = true;
+        mount(box, "Редактировать профиль", "edit");
+      }, 40);
     } else {
       const meta = MAP[btn.id];
       const el = meta && document.getElementById(meta.id);
