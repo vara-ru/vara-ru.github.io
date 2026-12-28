@@ -1,101 +1,56 @@
 (() => {
-  const LABELS = [
-    "Мой профиль",
-    "Лента новостей",
-    "Люди и друзья",
-    "Кланы",
-    "Редактировать профиль"
+  const TABS = [
+    { btnId: "vdMyProf", secId: "pb", label: "Мой профиль" },
+    { btnId: "vdFeed", secId: "varaFeedBox", label: "Лента новостей" },
+    { btnId: "vdFriends", secId: "fb", label: "Люди и друзья" },
+    { btnId: "vdClans", secId: "cb", label: "Кланы" },
+    { btnId: "vdEdit", secId: "varaEditBox", label: "Редактировать профиль" }
   ];
 
-  const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  function syncDiag(activeId) {
+    window.__VARA_NAV_STATE = {
+      active: activeId || "",
+      items: TABS.map((t) => {
+        const el = document.getElementById(t.secId);
+        const vis = !!(el && getComputedStyle(el).display !== "none" && !el.hidden);
+        return { label: t.label, hasSection: !!el, visible: vis };
+      })
+    };
+  }
 
-  function getNavButtons() {
-    const out = [];
-    document.querySelectorAll("button, a").forEach((el) => {
-      const t = norm(el.textContent);
-      if (LABELS.includes(t) && !out.some((x) => x.label === t)) {
-        out.push({ label: t, el });
+  function openOnly(btnId) {
+    const target = TABS.find((t) => t.btnId === btnId);
+    if (!target) return;
+
+    TABS.forEach((t) => {
+      const el = document.getElementById(t.secId);
+      if (!el) return;
+      const on = t.btnId === target.btnId;
+      el.hidden = !on;
+      el.style.display = on ? "block" : "none";
+      if (t.secId === "varaEditBox") {
+        el.classList.toggle("open", on);
       }
     });
-    return out;
-  }
 
-  function findSection(label) {
-    const needles = {
-      "Мой профиль": [":: О себе ::", "В наушниках"],
-      "Лента новостей": ["Лента новостей"],
-      "Люди и друзья": ["Поиск по @логину", "Входящие заявки", "Друзья"],
-      "Кланы": ["Кланы", "Клан"],
-      "Редактировать профиль": ["Сохранить профиль", "Выбрать аватарку"]
-    }[label] || [label];
+    const backdrop = document.getElementById("varaDrawerBackdrop");
+    const drawer = document.getElementById("varaDrawer");
+    if (drawer) drawer.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
 
-    const nodes = Array.from(document.querySelectorAll("section, main > div, div"))
-      .filter((el) => {
-        if (el.id === "varaChatModal" || el.id === "varaDiagBox") return false;
-        const txt = el.textContent || "";
-        if (txt.length < 15 || txt.length > 15000) return false;
-        if (LABELS.every((l) => txt.includes(l))) return false;
-        return needles.some((n) => txt.includes(n));
-      });
-
-    nodes.sort((a, b) => (a.textContent || "").length - (b.textContent || "").length);
-    return nodes[0] || null;
-  }
-
-  function mapTabs() {
-    const items = getNavButtons();
-    const mapped = items.map((item) => ({
-      label: item.label,
-      btn: item.el,
-      sec: findSection(item.label)
-    }));
-    window.__VARA_NAV_STATE = {
-      items: mapped.map((x) => ({
-        label: x.label,
-        hasSection: !!x.sec,
-        visible: !!(x.sec && x.sec.style.display !== "none" && !x.sec.hidden)
-      }))
-    };
-    return mapped;
-  }
-
-  function activate(targetLabel) {
-    const mapped = mapTabs();
-    const chosen = mapped.find((x) => x.label === targetLabel);
-    if (!chosen || !chosen.sec) return;
-
-    const used = new Set();
-    mapped.forEach((x) => {
-      if (!x.sec || used.has(x.sec)) return;
-      used.add(x.sec);
-      const on = x.sec === chosen.sec;
-      x.sec.hidden = !on;
-      x.sec.style.display = on ? "" : "none";
-      x.btn.dataset.varaTabActive = on ? "1" : "0";
-    });
-
-    window.__VARA_NAV_STATE = {
-      active: targetLabel,
-      items: mapped.map((x) => ({
-        label: x.label,
-        hasSection: !!x.sec,
-        visible: !!(x.sec && x.sec.style.display !== "none" && !x.sec.hidden)
-      }))
-    };
+    syncDiag(target.btnId);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   window.addEventListener("click", (e) => {
-    const el = e.target && e.target.closest && e.target.closest("button, a");
-    if (!el) return;
-    const label = norm(el.textContent);
-    if (!LABELS.includes(label)) return;
-    setTimeout(() => activate(label), 30);
+    const btn = e.target && e.target.closest && e.target.closest("#vdMyProf, #vdFeed, #vdFriends, #vdClans, #vdEdit");
+    if (!btn) return;
+    setTimeout(() => openOnly(btn.id), 0);
   }, true);
 
   function init() {
     if (!document.body) return;
-    mapTabs();
+    syncDiag("");
   }
 
   new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true });
