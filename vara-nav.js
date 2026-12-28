@@ -8,6 +8,19 @@
   let activeEl = null;
   let homeMark = null;
 
+  function updateNavState(activeName) {
+    window.__VARA_NAV_STATE = {
+      active: activeName || "profile",
+      items: [
+        { label: "Мой профиль", hasSection: !!document.getElementById("pb"), visible: !activeEl },
+        { label: "Люди и друзья", hasSection: !!document.getElementById("fb"), visible: !!(activeEl && activeEl.id === "fb") },
+        { label: "Кланы", hasSection: !!document.getElementById("cb"), visible: !!(activeEl && activeEl.id === "cb") },
+        { label: "Лента новостей", hasSection: !!document.getElementById("varaFeedBox"), visible: !!(activeEl && activeEl.id === "varaFeedBox") },
+        { label: "Редактировать профиль", hasSection: !!document.getElementById("varaEditToggle"), visible: false }
+      ]
+    };
+  }
+
   function hideSectionsOnProfile() {
     ["fb", "cb", "varaFeedBox"].forEach((id) => {
       const el = document.getElementById(id);
@@ -71,6 +84,7 @@
     if (stage) stage.style.display = "none";
     closeDrawer();
     hideSectionsOnProfile();
+    updateNavState("profile");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -93,6 +107,7 @@
     activeEl = el;
     title.textContent = meta.title;
     stage.style.display = "block";
+    updateNavState(meta.id);
     stage.scrollTop = 0;
   }
 
@@ -121,5 +136,6 @@
     document.addEventListener("DOMContentLoaded", hideSectionsOnProfile);
   } else {
     hideSectionsOnProfile();
+    updateNavState("profile");
   }
 })();
