@@ -39,7 +39,31 @@
   }
 
 
+
+  function findFriendsContainer() {
+    const byId = document.getElementById("fb");
+    if (byId && (byId.textContent || "").includes("Поиск по @логину")) return byId;
+    const hit = Array.from(document.querySelectorAll("div, section"))
+      .filter((el) => {
+        const t = el.textContent || "";
+        return t.includes("Поиск по @логину") && t.includes("Входящие заявки") && !t.includes(":: О себе ::");
+      })
+      .sort((a, b) => (b.textContent || "").length - (a.textContent || "").length)[0];
+    return hit || byId;
+  }
+
+  function syncFriendsTab() {
+    const box = findFriendsContainer();
+    if (!box) return;
+    if (box.id !== "fb") box.id = "fb";
+    const active = (window.__VARA_NAV_STATE && window.__VARA_NAV_STATE.active) || "vdMyProf";
+    const show = active === "vdFriends";
+    box.hidden = !show;
+    box.style.setProperty("display", show ? "block" : "none", "important");
+  }
+
   function enforceActiveTab() {
+    syncFriendsTab();
     const active = (window.__VARA_NAV_STATE && window.__VARA_NAV_STATE.active) || "vdMyProf";
     if (active === "vdMyProf" || active === "vdEdit") {
       ["varaFeedBox", "fb", "cb"].forEach((id) => {
