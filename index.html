@@ -2206,8 +2206,8 @@ function getOrBuildBox(wrap){
     modal = document.createElement("div");
     modal.id = "vMediaModal";
     modal.style.cssText =
-      "position:fixed;inset:0;z-index:999999;background:rgba(8,4,5,0.94);" +
-      "display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;";
+      "position:fixed;inset:0;z-index:999999;background:rgba(8,4,5,0.95);" +
+      "display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;";
     modal.innerHTML =
       '<button id="vMediaClose" type="button" ' +
       'style="position:fixed;top:14px;right:14px;z-index:1000000;width:40px;height:40px;' +
@@ -2232,62 +2232,120 @@ function getOrBuildBox(wrap){
     return modal;
   }
 
-  function openMedia(type, url) {
-    if (!url) return;
+  function openImage(srcVal) {
+    if (!srcVal) return;
     const modal = ensureModal();
     const body = modal.querySelector("#vMediaBody");
     body.innerHTML = "";
-    if (type === "video") {
-      const v = document.createElement("video");
-      v.src = url;
-      v.controls = true;
-      v.autoplay = true;
-      v.playsInline = true;
-      v.setAttribute("playsinline", "");
-      v.preload = "auto";
-      v.style.cssText = "max-width:96vw;max-height:88vh;border-radius:6px;background:#000;";
-      body.appendChild(v);
-    } else {
-      const img = document.createElement("img");
-      img.src = url;
-      img.alt = "";
-      img.style.cssText = "max-width:96vw;max-height:88vh;object-fit:contain;border-radius:6px;";
-      body.appendChild(img);
-    }
+    const img = document.createElement("img");
+    img.src = srcVal;
+    img.alt = "";
+    img.style.cssText = "max-width:96vw;max-height:88vh;object-fit:contain;border-radius:6px;display:block;";
+    body.appendChild(img);
     modal.style.display = "flex";
   }
 
-  function tuneVideos() {
-    document.querySelectorAll("video").forEach((v) => {
-      if (v.closest("#vMediaModal")) return;
+  async function removeShowcaseItem(kind, idx) {
+    try {
+      const cfg = typeof getCfg === "function" ? getCfg() : null;
+      const ses = cfg && typeof getSession === "function" ? getSession(cfg) : null;
+      const uid = ses && ses.user && ses.user.id;
+      const rawTok = (ses && ses.access_token) || (cfg && cfg.key) || "";
+      const auth = typeof resolveAuthToken === "function" ? resolveAuthToken(cfg, rawTok) : { token: rawTok };
+      const cfgVals = cfg ? Object.values(cfg).filter((v) => typeof v === "string") : [];
+      const baseUrl = ((cfg && (cfg.url || cfg.supabaseUrl || cfg.SUPABASE_URL)) || cfgVals.find((v) => /^https?:\/\//.test(v)) || "").replace(/\/+$/, "");
+      if (!baseUrl || !uid || !auth.token) return alert("Перезайди в аккаунт");
+      const col = kind === "video" ? "showcase_videos" : "showcase_photos";
+      const gRes = await fetch(`${baseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=${col}`, {
+        headers: { apikey: (cfg && cfg.key) || auth.token, Authorization: `Bearer ${auth.token}` }
+      });
+      const rows = await gRes.json();
+      const arr = Array.isArray(rows && rows[0] && rows[0][col]) ? rows[0][col].slice() : [];
+      arr.splice(idx, 1);
+      const body = {};
+      body[col] = arr;
+      const pRes = await fetch(`${baseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: (cfg && cfg.key) || auth.token,
+          Authorization: `Bearer ${auth.token}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!pRes.ok) return alert("Ошибка удаления: " + pRes.status);
+      location.reload();
+    } catch (err) {
+      alert("Ошибка: " + (err && err.message ? err.message : err));
+    }
+  }
+
+  function enhanceMedia() {
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.closest("#vMediaModal")) return;
+      const r = img.getBoundingClientRect();
+      if (r.width >= 40 && r.height >= 40) {
+        img.style.pointerEvents = "auto";
+        img.style.cursor = "zoom-in";
+      }
+    });
+
+    const vids = Array.from(document.querySelectorAll("video")).filter((v) => !v.closest("#vMediaModal"));
+    vids.forEach((v, idx) => {
       v.controls = true;
       v.playsInline = true;
       v.setAttribute("playsinline", "");
       if (!v.getAttribute("preload")) v.preload = "metadata";
-      v.style.gridColumn = "1 / -1";
       v.style.width = "100%";
       v.style.height = "auto";
       v.style.aspectRatio = "16 / 9";
       v.style.maxHeight = "260px";
       v.style.background = "#000";
+      v.style.display = "block";
+      const cell = v.parentElement;
+      if (cell && cell !== document.body) {
+        cell.style.gridColumn = "1 / -1";
+        cell.style.width = "100%";
+        if (getComputedStyle(cell).position === "static") cell.style.position = "relative";
+        if (!cell.querySelector(".v-del-media")) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "v-del-media";
+          del.textContent = "Удалить видео";
+          del.style.cssText =
+            "margin-top:6px;padding:4px 8px;font-size:11px;background:#261013;color:#f0caca;" +
+            "border:1px solid #6b2931;border-radius:4px;cursor:pointer;";
+          del.onclick = (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            removeShowcaseItem("video", idx);
+          };
+          cell.appendChild(del);
+        }
+      }
     });
   }
 
   document.addEventListener("click", (e) => {
-    const img = e.target.closest && e.target.closest("img");
-    if (img && !img.closest("#vMediaModal")) {
-      const rect = img.getBoundingClientRect();
-      const srcUrl = img.currentSrc || img.getAttribute("src") || "";
-      if (srcUrl && rect.width >= 40 && rect.height >= 40) {
-        e.preventDefault();
-        e.stopPropagation();
-        openMedia("image", srcUrl);
-      }
+    if (e.target.closest && e.target.closest("#vMediaModal, .v-del-media, button, input, textarea, select")) return;
+    let img = e.target.closest && e.target.closest("img");
+    if (!img && e.target.querySelectorAll) {
+      const inner = e.target.querySelectorAll("img");
+      if (inner.length === 1) img = inner[0];
+    }
+    if (!img) return;
+    const r = img.getBoundingClientRect();
+    const rawSrc = img.getAttribute("src") || img.currentSrc || "";
+    if (rawSrc && r.width >= 40 && r.height >= 40) {
+      e.preventDefault();
+      e.stopPropagation();
+      openImage(rawSrc);
     }
   }, true);
 
-  setInterval(tuneVideos, 800);
-  tuneVideos();
+  setInterval(enhanceMedia, 700);
+  enhanceMedia();
 })();
 </script>
 </body></html>
