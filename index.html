@@ -2788,4 +2788,39 @@ function getOrBuildBox(wrap){
 })();
 </script>
 
+<script id="vara-profile-bootstrap">
+(function () {
+  function runOwnBoot() {
+    try {
+      var bodyTxt = (document.body && document.body.innerText) || "";
+      if (bodyTxt.indexOf("VRAZHE_TAPE") !== -1) {
+        window.__varaProfileDebug = { skipped: "vrazhe_static_page" };
+        return;
+      }
+      if (typeof loadMyProfile === "function") {
+        var box = document.querySelector("#vUniBio")
+          ? document.querySelector("#vUniBio").closest("div, form, section")
+          : null;
+        loadMyProfile(box).then(function () {
+          window.__varaProfileDebug = {
+            ok: true,
+            hasShowcase: Boolean(document.getElementById("vCardShowcase")),
+            cached: typeof cachedProfile !== "undefined" ? cachedProfile : null
+          };
+        }).catch(function (err) {
+          window.__varaProfileDebug = { ok: false, error: String(err) };
+        });
+      }
+    } catch (e) {
+      window.__varaProfileDebug = { ok: false, syncError: String(e) };
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(runOwnBoot, 150); }, { once: true });
+  } else {
+    setTimeout(runOwnBoot, 150);
+  }
+})();
+</script>
+
 </body></html>
