@@ -113,7 +113,7 @@
       const base = c.url.replace(/\/+$/, "");
       const myLow = me.toLowerCase();
       try {
-        const q = base + "/rest/v1/messages?select=sender,recipient,id&order=id.desc&limit=200&_=" + Date.now();
+        const q = base + "/rest/v1/messages?select=sender,recipient,id&order=id.desc&limit=200";
         const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
         if (!r.ok) return;
         const rows = await r.json();
@@ -156,7 +156,7 @@
       const base = c.url.replace(/\/+$/, "");
       drawDialogs(c, s, me);
       try {
-        const q = base + "/rest/v1/messages?room=eq." + encodeURIComponent(rk) + "&order=id.asc&limit=200&_=" + Date.now();
+        const q = base + "/rest/v1/messages?room=eq." + encodeURIComponent(rk) + "&order=id.asc&limit=200";
         const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
         if (!r.ok) {
           title.textContent = "Чат: @" + peer + " [ERR " + r.status + "]";

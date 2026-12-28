@@ -49,6 +49,14 @@
   }
 
   const errors = [];
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async (u, init) => {
+    const r = await _origFetch(u, init);
+    if (!r.ok && String(u).includes("supabase.co")) {
+      errors.push("HTTP " + r.status + " " + String(u).split("?")[0].split("/").slice(-2).join("/"));
+    }
+    return r;
+  };
   window.addEventListener("error", (e) => {
     if (e && e.message) errors.push(((e.filename || "").split("/").pop() + ":" + (e.lineno || 0) + " " + e.message).slice(0, 90));
   });
