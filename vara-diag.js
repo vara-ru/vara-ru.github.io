@@ -146,10 +146,20 @@
       const pingTable = async (name, hint) => {
         try {
           const r = await origFetch(base + "/rest/v1/" + name + "?select=*&limit=1", { headers: h, cache: "no-store" });
-          const body = r.ok ? "" : (" " + (await r.text()).slice(0, 80));
-          add("Таблица " + name, r.ok, String(r.status) + body, hint + ": код " + r.status + body);
+          if (r.ok) {
+            add("Таблица " + name, true, "200", "");
+            return;
+          }
+          const raw = await r.text();
+          let num = "199";
+          if (raw.includes("PGRST100")) num = "101";
+          else if (raw.includes("42703") || raw.includes("42P01") || raw.includes("PGRST204") || raw.includes("PGRST205")) num = "102";
+          else if (r.status === 401) num = "103";
+          else if (r.status === 403 || raw.includes("42501")) num = "104";
+          const tag = "#" + num + " (" + r.status + ")";
+          add("Таблица " + name, false, tag, hint + ": " + tag);
         } catch (_) {
-          add("Таблица " + name, false, "NET", hint + ": обрыв соединения");
+          add("Таблица " + name, false, "#105", hint + ": #105");
         }
       };
       await pingTable("profiles", "Профили");
