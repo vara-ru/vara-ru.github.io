@@ -54,7 +54,7 @@
       if (m && m[1].toLowerCase() !== me.toLowerCase()) return m[1];
       cur = cur.parentElement;
     }
-    return me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y";
+    return "";
   }
 
   function mk(tag, css, text) {
@@ -63,172 +63,154 @@
     if (text !== undefined) el.textContent = text;
     return el;
   }
+
+  function clearOverlays() {
+    const d = document.getElementById("varaDrawer");
+    const b = document.getElementById("varaDrawerBackdrop");
+    const st = document.getElementById("varaTabStage");
+    if (d) { d.classList.remove("open"); d.style.transform = ""; }
+    if (b) {
+      b.classList.remove("open");
+      b.style.setProperty("display", "none", "important");
+      b.style.setProperty("pointer-events", "none", "important");
+      b.style.setProperty("opacity", "0", "important");
+    }
+    if (st) st.style.display = "none";
+    if (document.body) {
+      document.body.classList.remove("drawer-open", "menu-open", "no-scroll");
+      document.body.style.overflow = "";
+    }
+    document.documentElement.style.overflow = "";
+  }
   let poll = null;
-  let peer = "Do_doma";
+  let activePeer = "";
 
-  function mountModal() {
-    if (!document.body || document.getElementById("varaChatModal")) return;
-    const modal = mk(
-      "div",
-      "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:12px;"
-    );
-    modal.id = "varaChatModal";
+  function ensurePage() {
+    let page = document.getElementById("varaChatsPage");
+    if (page) return page;
+    page = mk("div", "position:fixed;inset:0;z-index:9100;background:#0c0608;color:#efe5e8;overflow-y:auto;padding:12px;display:none;font:14px/1.4 system-ui,sans-serif;");
+    page.id = "varaChatsPage";
 
-    const box = mk(
-      "div",
-      "width:100%;max-width:440px;background:#14090c;border:1px solid #6b2434;color:#efe5e8;padding:12px;font:14px/1.4 system-ui,sans-serif;"
-    );
+    const inner = mk("div", "max-width:920px;margin:0 auto;");
+    const bar = mk("div", "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-bottom:12px;background:#14090c;border:1px solid #3a1620;");
+    const backBtn = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:5px 10px;cursor:pointer;font:inherit;", "← Мой профиль");
+    backBtn.type = "button";
+    const title = mk("strong", "color:#ffccd5;font-size:14px;", "Сообщения");
+    bar.append(backBtn, title);
 
-    const head = mk("div", "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;");
-    const title = mk("strong", "color:#ffccd5;", "Сообщения");
-    const closeBtn = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:4px 9px;cursor:pointer;", "×");
-    closeBtn.type = "button";
-    head.append(title, closeBtn);
-
-    const dialogsBar = mk("div", "display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;");
-
-    const peerRow = mk("form", "display:flex;gap:6px;margin-bottom:8px;");
-    const peerInp = mk("input", "flex:1;background:#0d0508;color:#efe5e8;border:1px solid #3a1620;padding:5px 8px;font:inherit;");
-    peerInp.placeholder = "Логин собеседника (без @)";
-    const peerGo = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:5px 9px;cursor:pointer;", "Открыть");
-    peerGo.type = "submit";
-    peerRow.append(peerInp, peerGo);
-
-    const list = mk(
-      "div",
-      "height:240px;overflow-y:auto;background:#090406;border:1px solid #3a1620;padding:8px;margin-bottom:8px;"
-    );
-
-    const form = mk("form", "display:flex;gap:6px;");
-    const inp = mk("input", "flex:1;background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:6px 8px;font:inherit;");
+    const dialogsBox = mk("div", "display:flex;flex-direction:column;gap:8px;");
+    const threadBox = mk("div", "display:none;");
+    const msgs = mk("div", "min-height:280px;max-height:60vh;overflow-y:auto;background:#090406;border:1px solid #3a1620;padding:10px;margin-bottom:10px;");
+    const form = mk("form", "display:flex;gap:8px;");
+    const inp = mk("input", "flex:1;background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:8px 10px;font:inherit;");
     inp.placeholder = "Сообщение...";
-    const sendBtn = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:6px 10px;cursor:pointer;", "Отправить");
+    const sendBtn = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:8px 12px;cursor:pointer;font:inherit;", "Отправить");
     sendBtn.type = "submit";
     form.append(inp, sendBtn);
+    threadBox.append(msgs, form);
+    inner.append(bar, dialogsBox, threadBox);
+    page.appendChild(inner);
+    document.body.appendChild(page);
 
-    dialogsBar.style.display = "none";
-    peerRow.style.display = "none";
-    box.append(head, dialogsBar, peerRow, list, form);
-    modal.appendChild(box);
-    document.body.appendChild(modal);
-    async function drawDialogs(c, s, me) {
-      const base = c.url.replace(/\/+$/, "");
-      const myLow = me.toLowerCase();
-      try {
-        const q = base + "/rest/v1/messages?select=sender,recipient,id&order=id.desc&limit=200";
-        const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
-        if (!r.ok) return;
-        const rows = await r.json();
-        const seen = new Map();
-        rows.forEach((m) => {
-          const a = clean(m.sender);
-          const b = clean(m.recipient);
-          let other = null;
-          if (a.toLowerCase() === myLow && b) other = b;
-          else if (b.toLowerCase() === myLow && a) other = a;
-          if (other && other.toLowerCase() !== myLow && !seen.has(other.toLowerCase())) {
-            seen.set(other.toLowerCase(), other);
-          }
-        });
-        dialogsBar.textContent = "";
-        seen.forEach((nick) => {
-          const active = nick.toLowerCase() === peer.toLowerCase();
-          const chip = mk(
-            "button",
-            "white-space:nowrap;padding:3px 8px;cursor:pointer;color:#efe5e8;background:" + (active ? "#3a1320" : "#18090e") + ";border:1px solid " + (active ? "#b8324a" : "#3a1620") + ";",
-            "@" + nick
-          );
-          chip.type = "button";
-          chip.onclick = () => {
-            peer = nick;
-            peerInp.value = nick;
-            draw();
-          };
-          dialogsBar.appendChild(chip);
-        });
-      } catch (_) {}
-    }
+    const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } };
+    const closeAll = () => {
+      stopPoll();
+      activePeer = "";
+      page.style.display = "none";
+      clearOverlays();
+      if (window.__VARA_NAV_RESET) window.__VARA_NAV_RESET();
+    };
 
-    async function draw() {
+    async function drawDialogs() {
       const c = cfg();
       const s = ses(c);
       if (!c) return;
       const me = getMe(s);
-      const rk = roomKey(me, peer);
+      const myLow = me.toLowerCase();
       const base = c.url.replace(/\/+$/, "");
-      drawDialogs(c, s, me);
-      try {
-        const q = base + "/rest/v1/messages?room=eq." + encodeURIComponent(rk) + "&order=id.asc&limit=200";
-        const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
-        if (!r.ok) {
-          title.textContent = "Чат: @" + peer + " [ERR " + r.status + "]";
-          list.textContent = await r.text();
-          return;
+      activePeer = "";
+      title.textContent = "Сообщения";
+      backBtn.textContent = "← Мой профиль";
+      backBtn.onclick = closeAll;
+      dialogsBox.style.display = "flex";
+      threadBox.style.display = "none";
+      dialogsBox.textContent = "";
+      const r = await fetch(base + "/rest/v1/messages?select=sender,recipient,body,id&order=id.desc&limit=200", {
+        headers: hdr(c, s),
+        cache: "no-store"
+      });
+      if (!r.ok) return;
+      const rows = await r.json();
+      const seen = new Map();
+      rows.forEach((m) => {
+        const a = clean(m.sender);
+        const b = clean(m.recipient);
+        const other = a.toLowerCase() === myLow ? b : (b.toLowerCase() === myLow ? a : "");
+        if (other && other.toLowerCase() !== myLow && !seen.has(other.toLowerCase())) {
+          seen.set(other.toLowerCase(), { nick: other, last: m.body || "" });
         }
-        const rows = await r.json();
-        title.textContent = "Чат: @" + peer + " (" + me + ") [" + rows.length + "]";
-        list.textContent = "";
-        if (!rows.length) {
-          list.appendChild(mk("div", "font-size:12px;color:#9e828a;", "Сообщений пока нет"));
-          return;
-        }
-        rows.forEach((m) => {
-          const sender = clean(m.sender);
-          const isMe = sender.toLowerCase() === me.toLowerCase();
-          const row = mk("div", "margin-bottom:6px;text-align:" + (isMe ? "right" : "left") + ";");
-          const bubble = mk(
-            "div",
-            "display:inline-block;max-width:84%;padding:5px 9px;background:#1e0c12;text-align:left;word-break:break-word;border:1px solid " + (isMe ? "#b8324a" : "#3a1620") + ";",
-            m.body || ""
-          );
-          const dt = m.created_at ? new Date(m.created_at) : new Date();
-          const meta = mk(
-            "div",
-            "font-size:11px;color:#9e828a;",
-            "@" + sender + " · " + dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
-          );
-          row.append(bubble, meta);
-          list.appendChild(row);
-        });
-        list.scrollTop = list.scrollHeight;
-      } catch (err) {
-        list.textContent = String(err);
+      });
+      if (!seen.size) {
+        dialogsBox.appendChild(mk("div", "color:#9e828a;padding:8px;", "Личных чатов пока нет"));
+        return;
       }
-    }
-    function close() {
-      modal.style.display = "none";
-      if (poll) { clearInterval(poll); poll = null; }
+      seen.forEach((info) => {
+        const card = mk("button", "display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;background:#14090c;border:1px solid #3a1620;color:#efe5e8;cursor:pointer;font:inherit;");
+        card.type = "button";
+        card.append(mk("strong", "color:#ffccd5;", "@" + info.nick), mk("span", "color:#9e828a;font-size:12px;", info.last));
+        card.onclick = () => openThread(info.nick);
+        dialogsBox.appendChild(card);
+      });
     }
 
-    window.openVaraChat = (target, direct = false) => {
-      peerRow.style.display = "none";
-      dialogsBar.style.display = "none";
+    async function drawThread() {
+      if (!activePeer) return;
       const c = cfg();
       const s = ses(c);
+      if (!c) return;
       const me = getMe(s);
-      peer = clean(target) || (me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y");
-      peerInp.value = peer;
-      modal.style.display = "flex";
-      draw();
-      if (poll) clearInterval(poll);
-      poll = setInterval(draw, 2500);
-    };
+      const base = c.url.replace(/\/+$/, "");
+      const q = base + "/rest/v1/messages?room=eq." + encodeURIComponent(roomKey(me, activePeer)) + "&order=id.asc&limit=200";
+      const r = await fetch(q, { headers: hdr(c, s), cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      msgs.textContent = "";
+      if (!rows.length) {
+        msgs.appendChild(mk("div", "font-size:12px;color:#9e828a;", "Сообщений пока нет"));
+        return;
+      }
+      rows.forEach((m) => {
+        const sender = clean(m.sender);
+        const isMe = sender.toLowerCase() === me.toLowerCase();
+        const row = mk("div", "margin-bottom:8px;text-align:" + (isMe ? "right" : "left") + ";");
+        const bubble = mk("div", "display:inline-block;max-width:84%;padding:6px 10px;background:#1e0c12;text-align:left;word-break:break-word;border:1px solid " + (isMe ? "#b8324a" : "#3a1620") + ";", m.body || "");
+        const dt = m.created_at ? new Date(m.created_at) : new Date();
+        row.append(bubble, mk("div", "font-size:11px;color:#9e828a;margin-top:2px;", "@" + sender + " · " + dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })));
+        msgs.appendChild(row);
+      });
+      msgs.scrollTop = msgs.scrollHeight;
+    }
 
-    peerRow.onsubmit = (e) => {
-      e.preventDefault();
-      const next = clean(peerInp.value);
-      if (!next) return;
-      peer = next;
-      draw();
-    };
-
-    closeBtn.onclick = close;
-    modal.onclick = (e) => { if (e.target === modal) close(); };
+    function openThread(target) {
+      const nick = clean(target);
+      if (!nick) return;
+      stopPoll();
+      clearOverlays();
+      activePeer = nick;
+      title.textContent = "@" + nick;
+      backBtn.textContent = "← Чаты";
+      backBtn.onclick = () => { stopPoll(); drawDialogs(); };
+      dialogsBox.style.display = "none";
+      threadBox.style.display = "block";
+      page.style.display = "block";
+      drawThread();
+      poll = setInterval(drawThread, 2500);
+    }
 
     form.onsubmit = async (e) => {
       e.preventDefault();
       const text = inp.value.trim();
-      if (!text) return;
+      if (!text || !activePeer) return;
       const c = cfg();
       const s = ses(c);
       const me = getMe(s);
@@ -236,48 +218,45 @@
       const r = await fetch(base + "/rest/v1/messages", {
         method: "POST",
         headers: hdr(c, s, { "Content-Type": "application/json", Prefer: "return=minimal" }),
-        body: JSON.stringify({ room: roomKey(me, peer), sender: me, recipient: peer, body: text })
+        body: JSON.stringify({ room: roomKey(me, activePeer), sender: me, recipient: activePeer, body: text })
       });
-      if (!r.ok) {
-        list.textContent = "POST " + r.status + ": " + (await r.text());
-        return;
-      }
+      if (!r.ok) return;
       inp.value = "";
-      await draw();
+      await drawThread();
     };
+
+    window.openVaraChatsList = () => { stopPoll(); clearOverlays(); page.style.display = "block"; drawDialogs(); };
+    window.openVaraChat = (target) => openThread(target);
+    window.__VARA_CLOSE_CHATS = () => { stopPoll(); activePeer = ""; page.style.display = "none"; };
   }
 
   function wire() {
     if (!document.body) return;
-    mountModal();
+    ensurePage();
     const me = getMe(ses(cfg()));
     document.querySelectorAll("button, a").forEach((el) => {
       const t = el.textContent.trim();
       if (t === "Открыть профиль" && !el.dataset.vChatBtn) {
         el.dataset.vChatBtn = "1";
         const target = findPeerNear(el, me);
+        if (!target) return;
         const b = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:4px 8px;margin-left:6px;cursor:pointer;", "Написать");
         b.type = "button";
-        b.onclick = () => window.openVaraChat(target, true);
+        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.openVaraChat(target); };
         el.insertAdjacentElement("afterend", b);
       }
       if (t === "Люди и друзья" && !el.dataset.vChatNav) {
         el.dataset.vChatNav = "1";
         const nav = el.cloneNode(true);
+        nav.id = "vdMessages";
         nav.textContent = "Сообщения";
-        nav.onclick = (e) => {
-          e.preventDefault();
-          window.openVaraChat(me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y", false);
-        };
+        nav.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.openVaraChatsList(); };
         el.insertAdjacentElement("afterend", nav);
       }
     });
   }
 
   new MutationObserver(wire).observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", wire);
-  } else {
-    wire();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
 })();

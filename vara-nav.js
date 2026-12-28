@@ -7,21 +7,28 @@
 
   let activeEl = null;
   let homeMark = null;
+  let editOpened = false;
 
-  function updateNavState(activeName) {
-    window.__VARA_NAV_STATE = {
-      active: activeName || "profile",
-      items: [
-        { label: "Мой профиль", hasSection: true, visible: !activeEl },
-        { label: "Люди и друзья", hasSection: true, visible: !!(activeEl && activeEl.id === "fb") },
-        { label: "Кланы", hasSection: true, visible: !!(activeEl && activeEl.id === "cb") },
-        { label: "Лента новостей", hasSection: true, visible: !!(activeEl && activeEl.id === "varaFeedBox") },
-        { label: "Редактировать профиль", hasSection: true, visible: false }
-      ]
-    };
+  function findEditBox() {
+    const box = document.getElementById("varaEditBox");
+    if (box) return box;
+    const tog = document.getElementById("varaEditToggle");
+    return tog && tog.nextElementSibling ? tog.nextElementSibling : null;
   }
 
-  function hideSectionsOnProfile() {
+  function hideSections() {
+    const tog = document.getElementById("varaEditToggle");
+    if (tog) {
+      tog.hidden = true;
+      tog.style.setProperty("display", "none", "important");
+    }
+    if (!editOpened) {
+      const box = findEditBox();
+      if (box && box !== activeEl) {
+        box.hidden = true;
+        box.style.display = "none";
+      }
+    }
     ["fb", "cb", "varaFeedBox"].forEach((id) => {
       const el = document.getElementById(id);
       if (!el || el === activeEl) return;
@@ -31,32 +38,39 @@
     });
   }
 
+  function syncState(name) {
+    window.__VARA_NAV_STATE = {
+      active: name || "profile",
+      items: [
+        { label: "Мой профиль", hasSection: true, visible: !activeEl && !editOpened },
+        { label: "Люди и друзья", hasSection: true, visible: !!(activeEl && activeEl.id === "fb") },
+        { label: "Кланы", hasSection: true, visible: !!(activeEl && activeEl.id === "cb") },
+        { label: "Лента новостей", hasSection: true, visible: !!(activeEl && activeEl.id === "varaFeedBox") },
+        { label: "Редактировать профиль", hasSection: true, visible: editOpened }
+      ]
+    };
+  }
+
   function ensureStage() {
     let stage = document.getElementById("varaTabStage");
     if (stage) return stage;
     stage = document.createElement("div");
     stage.id = "varaTabStage";
     stage.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0c0608;color:#efe5e8;overflow-y:auto;padding:12px;display:none;";
-
     const inner = document.createElement("div");
     inner.style.cssText = "max-width:920px;margin:0 auto;";
-
     const bar = document.createElement("div");
     bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-bottom:12px;background:#14090c;border:1px solid #3a1620;";
-
     const back = document.createElement("button");
     back.type = "button";
     back.textContent = "← Мой профиль";
     back.style.cssText = "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:5px 10px;cursor:pointer;font:inherit;";
     back.onclick = restore;
-
     const title = document.createElement("strong");
     title.id = "varaTabStageTitle";
     title.style.cssText = "color:#ffccd5;font-size:14px;";
-
     const slot = document.createElement("div");
     slot.id = "varaTabStageSlot";
-
     bar.append(back, title);
     inner.append(bar, slot);
     stage.appendChild(inner);
@@ -64,51 +78,58 @@
     return stage;
   }
 
-  function closeDrawer() {
+  function clearBackdrop() {
     const d = document.getElementById("varaDrawer");
     const b = document.getElementById("varaDrawerBackdrop");
     if (d) { d.classList.remove("open"); d.style.transform = ""; }
-    if (b) { b.classList.remove("open"); b.style.display = "none"; b.style.pointerEvents = "none"; b.style.opacity = "0"; }
-    if (document.body) document.body.style.overflow = "";
+    if (b) {
+      b.classList.remove("open");
+      b.style.setProperty("display", "none", "important");
+      b.style.setProperty("pointer-events", "none", "important");
+      b.style.setProperty("opacity", "0", "important");
+    }
+    if (document.body) {
+      document.body.classList.remove("drawer-open", "menu-open", "no-scroll");
+      document.body.style.overflow = "";
+    }
     document.documentElement.style.overflow = "";
   }
 
   function restore() {
+    if (window.__VARA_CLOSE_CHATS) window.__VARA_CLOSE_CHATS();
     if (activeEl && homeMark && homeMark.parentNode) {
       homeMark.parentNode.insertBefore(activeEl, homeMark);
       homeMark.parentNode.removeChild(homeMark);
+      if (editOpened) {
+        activeEl.hidden = true;
+        activeEl.style.display = "none";
+      }
     }
     activeEl = null;
     homeMark = null;
+    editOpened = false;
     const stage = document.getElementById("varaTabStage");
     if (stage) stage.style.display = "none";
-    closeDrawer();
-    hideSectionsOnProfile();
-    updateNavState("profile");
+    clearBackdrop();
+    hideSections();
+    syncState("profile");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function openSection(btnId) {
-    const meta = MAP[btnId];
-    if (!meta) return;
-    const el = document.getElementById(meta.id);
+  function mount(el, titleText, key) {
     if (!el) return;
-    restore();
-    closeDrawer();
     const stage = ensureStage();
-    const slot = document.getElementById("varaTabStageSlot");
-    const title = document.getElementById("varaTabStageTitle");
     homeMark = document.createComment("vara-home");
     el.parentNode.insertBefore(homeMark, el);
     el.hidden = false;
     el.style.display = "block";
     if (el.classList) el.classList.add("open");
-    slot.appendChild(el);
+    document.getElementById("varaTabStageSlot").appendChild(el);
     activeEl = el;
-    title.textContent = meta.title;
+    document.getElementById("varaTabStageTitle").textContent = titleText;
     stage.style.display = "block";
-    updateNavState(meta.id);
     stage.scrollTop = 0;
+    syncState(key);
   }
 
   window.__VARA_NAV_RESET = restore;
@@ -116,27 +137,37 @@
   document.addEventListener("click", (e) => {
     const t = e.target;
     if (!t) return;
-    if (t.id === "varaDrawerBackdrop") { closeDrawer(); return; }
+    if (t.id === "varaDrawerBackdrop") { clearBackdrop(); return; }
     if (t.closest && t.closest("#varaMenuBtn, [aria-controls='varaDrawer']")) {
       const b = document.getElementById("varaDrawerBackdrop");
-      if (b) { b.style.display = ""; b.style.pointerEvents = ""; b.style.opacity = ""; }
+      if (b) {
+        b.style.removeProperty("display");
+        b.style.removeProperty("pointer-events");
+        b.style.removeProperty("opacity");
+      }
       return;
     }
     const btn = t.closest && t.closest("#vdMyProf, #vdEdit, #vdFriends, #vdClans, #vdFeed");
     if (!btn) return;
-    if (btn.id === "vdMyProf" || btn.id === "vdEdit") {
-      setTimeout(restore, 30);
+    if (btn.id === "vdMyProf") {
+      setTimeout(restore, 20);
+    } else if (btn.id === "vdEdit") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      restore();
+      const tog = document.getElementById("varaEditToggle");
+      let box = findEditBox();
+      if (tog && (!box || !box.innerHTML.trim())) { tog.click(); box = findEditBox(); }
+      editOpened = true;
+      mount(box, "Редактировать профиль", "edit");
     } else {
-      setTimeout(() => openSection(btn.id), 40);
+      const meta = MAP[btn.id];
+      const el = meta && document.getElementById(meta.id);
+      if (el) setTimeout(() => { restore(); mount(el, meta.title, meta.id); }, 30);
     }
   }, true);
 
-  new MutationObserver(hideSectionsOnProfile).observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideSectionsOnProfile);
-  } else {
-    hideSectionsOnProfile();
-    updateNavState("profile");
-  }
-  if (typeof updateNavState === "function") updateNavState("profile");
+  new MutationObserver(hideSections).observe(document.documentElement, { childList: true, subtree: true });
+  hideSections();
+  syncState("profile");
 })();
