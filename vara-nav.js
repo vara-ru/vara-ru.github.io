@@ -6,12 +6,64 @@
     { btnId: "vdClans", secId: "cb", label: "Кланы" }
   ];
 
+  const PROTECTED_IDS = new Set([
+    "top-banner",
+    "varaDrawer",
+    "varaDrawerBackdrop",
+    "varaChatModal",
+    "varaDiagBtn",
+    "varaDiagBox",
+    "varaFeedBox",
+    "fb",
+    "cb"
+  ]);
+
+  function findProfileBlocks() {
+    const blocks = new Set();
+    const pb = document.getElementById("pb");
+    if (pb) blocks.add(pb);
+
+    const markers = Array.from(document.querySelectorAll("h1, h2, h3, div, section"))
+      .filter((el) => {
+        if (el.children.length > 3) return false;
+        const t = (el.textContent || "").trim();
+        return t === ":: О себе ::" || t === ":: Витрина ::" || t === "Записи" || t === "Новая запись";
+      });
+
+    markers.forEach((m) => {
+      let cur = m;
+      let candidate = null;
+      while (cur && cur !== document.body) {
+        if (PROTECTED_IDS.has(cur.id)) break;
+        const containsOtherTab =
+          cur.querySelector("#fb, #cb, #varaFeedBox, #top-banner, #varaDrawer") !== null;
+        if (containsOtherTab) break;
+        candidate = cur;
+        cur = cur.parentElement;
+      }
+      if (candidate) blocks.add(candidate);
+    });
+
+    const editTog = document.getElementById("varaEditToggle");
+    if (editTog && !editTog.closest("#fb, #cb, #varaFeedBox")) {
+      blocks.add(editTog);
+    }
+
+    return Array.from(blocks);
+  }
+
   function editNode() {
     return document.getElementById("varaEditBox") || document.getElementById("varaEditToggle");
   }
 
   function isShown(el) {
     return !!(el && getComputedStyle(el).display !== "none" && !el.hidden);
+  }
+
+  function setVisible(el, on) {
+    if (!el) return;
+    el.hidden = !on;
+    el.style.display = on ? "" : "none";
   }
 
   function syncDiag(activeId) {
@@ -29,30 +81,27 @@
   }
 
   function openOnly(btnId) {
-    if (btnId === "vdEdit") {
-      TABS.forEach((t) => {
-        const el = document.getElementById(t.secId);
-        if (!el) return;
-        const on = t.secId === "pb";
-        el.hidden = !on;
-        el.style.display = on ? "block" : "none";
-      });
-      const tog = document.getElementById("varaEditToggle");
-      if (tog) {
-        tog.click();
-        tog.scrollIntoView({ behavior: "instant", block: "center" });
-      }
-      syncDiag("vdEdit");
-      return;
-    }
+    const showProfile = btnId === "vdMyProf" || btnId === "vdEdit";
+    findProfileBlocks().forEach((el) => setVisible(el, showProfile));
 
     TABS.forEach((t) => {
+      if (t.secId === "pb") return;
       const el = document.getElementById(t.secId);
       if (!el) return;
       const on = t.btnId === btnId;
       el.hidden = !on;
       el.style.display = on ? "block" : "none";
     });
+
+    if (btnId === "vdEdit") {
+      const tog = document.getElementById("varaEditToggle");
+      if (tog) {
+        tog.hidden = false;
+        tog.style.display = "";
+        tog.click();
+        tog.scrollIntoView({ behavior: "instant", block: "center" });
+      }
+    }
 
     const drawer = document.getElementById("varaDrawer");
     const backdrop = document.getElementById("varaDrawerBackdrop");
