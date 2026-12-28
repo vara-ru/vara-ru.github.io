@@ -28,30 +28,33 @@
 
   function tagAll() {
     const fb = document.getElementById("fb");
-    if (fb) fb.setAttribute("data-vrole", "friends");
-
     const cb = document.getElementById("cb");
-    if (cb) cb.setAttribute("data-vrole", "clans");
-
     const feed = document.getElementById("varaFeedBox");
-    if (feed) feed.setAttribute("data-vrole", "feed");
-
     const pb = document.getElementById("pb");
-    if (pb) pb.setAttribute("data-vrole", "profile");
-
     const editTog = document.getElementById("varaEditToggle");
+
+    if (fb) fb.setAttribute("data-vrole", "friends");
+    if (cb) cb.setAttribute("data-vrole", "clans");
+    if (feed) feed.setAttribute("data-vrole", "feed");
+    if (pb) pb.setAttribute("data-vrole", "profile");
     if (editTog) editTog.setAttribute("data-vrole", "profile");
 
-    document.querySelectorAll(".sec, .card > div").forEach((el) => {
-      if (el.hasAttribute("data-vrole")) return;
+    const anchor = fb || cb || pb;
+    const host = anchor && anchor.parentElement;
+    if (!host) return;
+
+    Array.from(host.children).forEach((el) => {
+      if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "H1") return;
+      if (el === fb || el === cb || el === feed) return;
+      if (el.id === "status" || el.id === "top-banner" || el.id === "varaDrawer" || el.id === "varaDrawerBackdrop") return;
+      if (el.classList && el.classList.contains("actions")) return;
       if (el.querySelector && el.querySelector("#fb, #cb, #varaFeedBox, #varaDrawer, #varaMenuBtn")) return;
-      const t = (el.textContent || "");
-      if (t.includes("Поиск по @логину") && t.includes("Входящие заявки") && t.length < 3000) {
-        el.setAttribute("data-vrole", "friends");
-      } else if ((t.includes(":: О себе ::") || t.includes(":: Лог обновлений ::")) && t.length < 8000) {
-        el.setAttribute("data-vrole", "profile");
-      }
+      el.setAttribute("data-vrole", "profile");
     });
+
+    if (feed && feed.parentElement && feed.parentElement !== host && feed.parentElement !== document.body) {
+      feed.setAttribute("data-vrole", "feed");
+    }
   }
 
   function closeDrawer() {
