@@ -64,6 +64,7 @@
   }
 
   function mount() {
+    if (!document.body) return;
     if (!document.body || document.getElementById("varaDiagBtn")) return;
     const c = getCfg();
     const s = getSes(c);
