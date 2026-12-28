@@ -1,59 +1,158 @@
-(function (global) {
-  "use strict";
+(() => {
+  const MEMO = "vara_ava_memo_v1";
 
-  var ESC_MAP = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  };
+  function cfg() {
+    return window.__VARA_SB_CFG || null;
+  }
 
-  function varaEsc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
-      return ESC_MAP[ch];
+  function ses(c) {
+    if (!c || !c.url) return null;
+    const ref = c.ref || (c.url.match(/https:\/\/([a-z0-9-]+)\./i) || [])[1];
+    if (!ref) return null;
+    try {
+      return JSON.parse(localStorage.getItem("sb-" + ref + "-auth-token") || "null");
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function hdr(c, s, extra) {
+    const tok = (s && s.access_token) || (c.key.startsWith("eyJ") ? c.key : "");
+    const h = Object.assign({ apikey: c.key }, extra || {});
+    if (tok) h.Authorization = "Bearer " + tok;
+    return h;
+  }
+
+  function memoRead() {
+    try { return JSON.parse(localStorage.getItem(MEMO) || "{}"); }
+    catch (_) { return {}; }
+  }
+
+  function memoSave(uid, url) {
+    const m = memoRead();
+    m[uid] = url;
+    try { localStorage.setItem(MEMO, JSON.stringify(m)); } catch (_) {}
+  }
+
+  function paintAva(url) {
+    document.querySelectorAll(".v-ava-box").forEach((box) => {
+      let im = box.querySelector("img");
+      if (!im) {
+        box.textContent = "";
+        im = document.createElement("img");
+        im.alt = "avatar";
+        box.appendChild(im);
+      }
+      im.src = url;
+    });
+    document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
+      im.src = url;
     });
   }
 
-  function varaSafeUrl(raw) {
-    var s = String(raw || "").trim();
-    if (!s) return "";
-    if (s[0] === "/" || s[0] === "#" || s[0] === "?") return s;
+  const rawFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const res = await rawFetch(input, init);
     try {
-      var u = new URL(s, (global.location && global.location.origin) || "https://github.io");
-      if (u.protocol === "https:" || u.protocol === "http:" || u.protocol === "mailto:") {
-        return s;
+      const u = typeof input === "string" ? input : (input && input.url) || "";
+      const m = ((init && init.method) || "GET").toUpperCase();
+      if (m === "GET" && u.includes("/rest/v1/profiles") && res.ok) {
+        const memo = memoRead();
+        if (Object.keys(memo).length) {
+          const rows = await res.clone().json();
+          if (Array.isArray(rows)) {
+            let dirty = false;
+            rows.forEach((r) => {
+              if (r && r.id && memo[r.id] && r.avatar_url !== memo[r.id]) {
+                r.avatar_url = memo[r.id];
+                dirty = true;
+              }
+            });
+            if (dirty) {
+              return new Response(JSON.stringify(rows), {
+                status: res.status,
+                statusText: res.statusText,
+                headers: res.headers
+              });
+            }
+          }
+        }
       }
-      return "";
-    } catch (_) {
-      return "";
+    } catch (_) {}
+    return res;
+  };
+  function note(inp, text, err) {
+    let el = document.getElementById("vAvaNote");
+    if (!el && inp && inp.parentElement) {
+      el = document.createElement("div");
+      el.id = "vAvaNote";
+      inp.insertAdjacentElement("afterend", el);
+    }
+    if (el) {
+      el.style.cssText = "font-size:12px;margin-top:4px;color:" + (err ? "#ff7b8e" : "#ffd6dc");
+      el.textContent = text;
     }
   }
 
-  function syncOwnerFromUrl() {
-    try {
-      if (!global.location || !global.document || !global.document.documentElement) return "";
-      var params = new URLSearchParams(global.location.search || "");
-      var raw = params.get("u") || params.get("user") || params.get("nick") || "";
-      var clean = String(raw).trim().replace(/^@+/, "").toLowerCase();
-      if (clean && /^[a-z0-9_.-]{1,40}$/.test(clean)) {
-        global.document.documentElement.dataset.profileOwner = clean;
-        return clean;
-      }
-      return "";
-    } catch (_) {
-      return "";
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 320 / Math.max(bmp.width || 1, bmp.height || 1));
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(bmp.width * s));
+    cv.height = Math.max(1, Math.round(bmp.height * s));
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    if (bmp.close) bmp.close();
+    const dataUrl = cv.toDataURL("image/jpeg", 0.84);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.84));
+    return { dataUrl, blob };
+  }
+
+  window.addEventListener("change", async (e) => {
+    const inp = e.target;
+    if (!inp || inp.id !== "vAvaFile" || !inp.files || !inp.files[0]) return;
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    const c = cfg();
+    const s = ses(c);
+    if (!c || !s || !s.user || !s.user.id) {
+      note(inp, "Перезайди в аккаунт", true);
+      inp.value = "";
+      return;
     }
-  }
-
-  global.varaEsc = varaEsc;
-  global.varaSafeUrl = varaSafeUrl;
-  global.varaSyncOwnerFromUrl = syncOwnerFromUrl;
-  global.varaSanitizeNode = function () {};
-
-  syncOwnerFromUrl();
-  if (global.addEventListener) {
-    global.addEventListener("popstate", syncOwnerFromUrl);
-    global.addEventListener("hashchange", syncOwnerFromUrl);
-  }
-})(typeof window !== "undefined" ? window : globalThis);
+    note(inp, "Загружаю...", false);
+    try {
+      const out = await shrink(inp.files[0]);
+      paintAva(out.dataUrl);
+      const base = c.url.replace(/\/+$/, "");
+      const obj = encodeURIComponent(s.user.id) + ".jpg";
+      const up = await rawFetch(base + "/storage/v1/object/avatars/" + obj, {
+        method: "POST",
+        headers: hdr(c, s, { "Content-Type": "image/jpeg", "x-upsert": "true" }),
+        body: out.blob
+      });
+      const finalUrl = up.ok
+        ? base + "/storage/v1/object/public/avatars/" + obj + "?t=" + Date.now()
+        : out.dataUrl;
+      const rpc = await rawFetch(base + "/rest/v1/rpc/set_my_avatar", {
+        method: "POST",
+        headers: hdr(c, s, { "Content-Type": "application/json" }),
+        body: JSON.stringify({ new_url: finalUrl, new_hash: null })
+      });
+      if (!rpc.ok) {
+        const p = await rawFetch(base + "/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id), {
+          method: "PATCH",
+          headers: hdr(c, s, { "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify({ avatar_url: finalUrl })
+        });
+        if (!p.ok) throw new Error("HTTP " + p.status);
+      }
+      memoSave(s.user.id, finalUrl);
+      paintAva(finalUrl);
+      inp.value = "";
+      note(inp, "Аватарка сохранена", false);
+    } catch (err) {
+      inp.value = "";
+      note(inp, "Ошибка: " + (err && err.message ? err.message : err), true);
+    }
+  }, true);
+})();
