@@ -306,6 +306,58 @@
     applyProfileToCard(prof);
   }
 
+
+  function releaseVideos(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("video").forEach(function (v) {
+      try {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+      } catch (_) {}
+    });
+  }
+
+  if (global.document && global.document.addEventListener && !global.__varaModeCaptureBound) {
+    global.__varaModeCaptureBound = true;
+    global.document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var sc = global.document.getElementById("vCardShowcase");
+      if (!sc || !sc.contains(t)) return;
+
+      var modeBtn = t.closest("[data-va-mode]");
+      var tabBtn = t.closest("[data-va-tab]");
+      var navBtn = t.closest("[data-va-nav]");
+      if (!modeBtn && !tabBtn && !navBtn) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") {
+        e.stopImmediatePropagation();
+      }
+
+      releaseVideos(sc);
+
+      var prof = global.cachedProfile || readCache() || {};
+      var pList = Array.isArray(prof.showcase_photos) ? prof.showcase_photos : [];
+      var vList = Array.isArray(prof.showcase_videos) ? prof.showcase_videos : [];
+
+      if (modeBtn) {
+        state.mode = modeBtn.getAttribute("data-va-mode") === "single" ? "single" : "grid";
+        if (state.mode === "single") state.tab = "video";
+      } else if (tabBtn) {
+        state.tab = tabBtn.getAttribute("data-va-tab") === "video" ? "video" : "photo";
+      } else if (navBtn) {
+        state.videoIdx += Number(navBtn.getAttribute("data-va-nav")) || 0;
+      }
+
+      global.setTimeout(function () {
+        renderShowcase(sc.parentNode, pList, vList);
+      }, 0);
+    }, true);
+  }
+
   global.renderShowcase = renderShowcase;
   global.applyProfileToCard = applyProfileToCard;
   global.loadMyProfile = loadMyProfile;
