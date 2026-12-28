@@ -10,17 +10,20 @@
   let editOpened = false;
 
   function findEditBox() {
-    const direct = document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
-    if (direct && direct.textContent.trim().length > 20) return direct;
     const saveBtn = Array.from(document.querySelectorAll("button"))
       .find((b) => (b.textContent || "").includes("Сохранить профиль"));
     if (saveBtn) {
       let cur = saveBtn.parentElement;
+      let best = cur;
       while (cur && cur.parentElement && cur.parentElement !== document.body) {
         if ((cur.textContent || "").includes(":: О себе ::")) break;
-        if (cur.querySelector("input, textarea")) return cur;
+        if (cur.querySelectorAll("input, textarea").length >= 2) best = cur;
         cur = cur.parentElement;
       }
+      if (best) return best;
+    }
+    return document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
+  }
     }
     return direct;
   }
@@ -173,8 +176,12 @@
       setTimeout(() => {
         const box = findEditBox();
         editOpened = true;
+        if (box) {
+          box.hidden = false;
+          box.style.setProperty("display", "block", "important");
+        }
         mount(box, "Редактировать профиль", "edit");
-      }, 40);
+      }, 80);
     } else {
       const meta = MAP[btn.id];
       const el = meta && document.getElementById(meta.id);

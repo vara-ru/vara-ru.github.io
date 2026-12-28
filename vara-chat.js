@@ -1,4 +1,23 @@
 (() => {
+
+  window.__VARA_KILL_DIM = function () {
+    const keep = new Set(["varaTabStage", "varaChatsPage", "varaDiagBtn", "varaDiagBox"]);
+    document.querySelectorAll("*").forEach((el) => {
+      if (keep.has(el.id)) return;
+      const cs = getComputedStyle(el);
+      if (cs.position !== "fixed") return;
+      const z = parseInt(cs.zIndex, 10) || 0;
+      if (z < 100) return;
+      if (el.id === "varaDrawer") {
+        el.classList.remove("open");
+        return;
+      }
+      el.classList.remove("open", "show", "active");
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+      el.style.setProperty("opacity", "0", "important");
+    });
+  };
   const clean = (s) => String(s || "").replace(/^@/, "").trim();
   const roomKey = (a, b) => [clean(a).toLowerCase(), clean(b).toLowerCase()].sort().join("__");
 
@@ -121,7 +140,7 @@
       stopPoll();
       activePeer = "";
       page.style.display = "none";
-      clearOverlays();
+      clearOverlays(); if (window.__VARA_KILL_DIM) window.__VARA_KILL_DIM();
       if (window.__VARA_NAV_RESET) window.__VARA_NAV_RESET();
     };
 
@@ -199,7 +218,7 @@
       const nick = clean(target);
       if (!nick) return;
       stopPoll();
-      clearOverlays();
+      clearOverlays(); if (window.__VARA_KILL_DIM) window.__VARA_KILL_DIM();
       activePeer = nick;
       title.textContent = "@" + nick;
       backBtn.textContent = "← Чаты";
@@ -229,7 +248,7 @@
       await drawThread();
     };
 
-    window.openVaraChatsList = () => { stopPoll(); clearOverlays(); page.style.display = "block"; drawDialogs(); };
+    window.openVaraChatsList = () => { stopPoll(); clearOverlays(); if (window.__VARA_KILL_DIM) window.__VARA_KILL_DIM(); page.style.display = "block"; drawDialogs(); };
     window.openVaraChat = (target) => openThread(target);
     window.__VARA_CLOSE_CHATS = () => { stopPoll(); activePeer = ""; page.style.display = "none"; };
   }
