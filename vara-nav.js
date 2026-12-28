@@ -9,54 +9,36 @@
   let homeMark = null;
   let editOpened = false;
 
-  function getProfileEditBtn() {
-    const byId = getProfileEditBtn();
+  function getNativeEditBtn() {
+    const byId = document.getElementById("varaEditToggle");
     if (byId) return byId;
-    return Array.from(document.querySelectorAll("button, a")).find((el) => {
-      if (el.id === "vdEdit" || (el.closest && el.closest("#varaDrawer, #varaTabStage"))) return false;
-      return (el.textContent || "").trim() === "Редактировать профиль";
-    }) || null;
+    const all = document.querySelectorAll("button, a");
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el.id === "vdEdit") continue;
+      if (el.closest && el.closest("#varaDrawer, #varaTabStage")) continue;
+      if ((el.textContent || "").trim() === "Редактировать профиль") return el;
+    }
+    return null;
   }
 
-  function findEditBox() {
-    const saveBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => (b.textContent || "").includes("Сохранить профиль"));
-    if (saveBtn) {
-      let cur = saveBtn.parentElement;
+  function findEditFormContainer() {
+    const direct = document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
+    if (direct && direct.querySelectorAll("input, textarea").length >= 1) return direct;
+    const btns = document.querySelectorAll("button");
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      if ((b.textContent || "").indexOf("Сохранить профиль") === -1) continue;
+      let cur = b.parentElement;
       let best = cur;
       while (cur && cur.parentElement && cur.parentElement !== document.body) {
-        if ((cur.textContent || "").includes(":: О себе ::")) break;
+        if ((cur.textContent || "").indexOf(":: О себе ::") !== -1) break;
         if (cur.querySelectorAll("input, textarea").length >= 2) best = cur;
         cur = cur.parentElement;
       }
       if (best) return best;
     }
-    return document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
-  }
-    }
     return direct;
-  }
-
-  function hideSections() {
-    const tog = getProfileEditBtn();
-    if (tog) {
-      tog.hidden = true;
-      tog.style.setProperty("display", "none", "important");
-    }
-    if (!editOpened) {
-      const box = findEditBox();
-      if (box && box !== activeEl) {
-        box.hidden = true;
-        box.style.display = "none";
-      }
-    }
-    ["fb", "cb", "varaFeedBox"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el === activeEl) return;
-      el.hidden = true;
-      el.style.display = "none";
-      if (el.classList) el.classList.remove("open");
-    });
   }
 
   function syncState(name) {
@@ -70,6 +52,45 @@
         { label: "Редактировать профиль", hasSection: true, visible: editOpened }
       ]
     };
+  }
+
+  function hideOnProfile() {
+    const btn = getNativeEditBtn();
+    if (btn) {
+      btn.hidden = true;
+      btn.style.setProperty("display", "none", "important");
+    }
+    if (!editOpened) {
+      const form = findEditFormContainer();
+      if (form && form !== activeEl) {
+        form.hidden = true;
+        form.style.setProperty("display", "none", "important");
+      }
+    }
+    ["fb", "cb", "varaFeedBox"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el === activeEl) return;
+      el.hidden = true;
+      el.style.display = "none";
+      if (el.classList) el.classList.remove("open");
+    });
+  }
+
+  function clearBackdrop() {
+    const d = document.getElementById("varaDrawer");
+    const b = document.getElementById("varaDrawerBackdrop");
+    if (d) { d.classList.remove("open"); d.style.transform = ""; }
+    if (b) {
+      b.classList.remove("open");
+      b.style.setProperty("display", "none", "important");
+      b.style.setProperty("pointer-events", "none", "important");
+      b.style.setProperty("opacity", "0", "important");
+    }
+    if (document.body) {
+      document.body.classList.remove("drawer-open", "menu-open", "no-scroll");
+      document.body.style.overflow = "";
+    }
+    document.documentElement.style.overflow = "";
   }
 
   function ensureStage() {
@@ -99,27 +120,6 @@
     return stage;
   }
 
-  function clearBackdrop() {
-    const d = document.getElementById("varaDrawer");
-    const b = document.getElementById("varaDrawerBackdrop");
-    if (d) { d.classList.remove("open"); d.style.transform = ""; }
-    if (b) {
-      b.classList.remove("open");
-      b.style.setProperty("display", "none", "important");
-      b.style.setProperty("pointer-events", "none", "important");
-      b.style.setProperty("opacity", "0", "important");
-    }
-    if (document.body) {
-      document.body.classList.remove("drawer-open", "menu-open", "no-scroll");
-      document.body.style.overflow = "";
-    }
-    document.documentElement.style.overflow = "";
-    document.querySelectorAll("[class*=backdrop], [id*=Backdrop]").forEach((el) => {
-      el.classList.remove("open", "show", "active");
-      el.style.setProperty("display", "none", "important");
-    });
-  }
-
   function restore() {
     if (window.__VARA_CLOSE_CHATS) window.__VARA_CLOSE_CHATS();
     if (activeEl && homeMark && homeMark.parentNode) {
@@ -127,7 +127,7 @@
       homeMark.parentNode.removeChild(homeMark);
       if (editOpened) {
         activeEl.hidden = true;
-        activeEl.style.display = "none";
+        activeEl.style.setProperty("display", "none", "important");
       }
     }
     activeEl = null;
@@ -136,25 +136,31 @@
     const stage = document.getElementById("varaTabStage");
     if (stage) stage.style.display = "none";
     clearBackdrop();
-    hideSections();
+    hideOnProfile();
     syncState("profile");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function mount(el, titleText, key) {
+  function mount(el, titleText, stateKey) {
     if (!el) return;
     const stage = ensureStage();
     homeMark = document.createComment("vara-home");
     el.parentNode.insertBefore(homeMark, el);
     el.hidden = false;
-    el.style.display = "block";
+    el.style.setProperty("display", "block", "important");
     if (el.classList) el.classList.add("open");
     document.getElementById("varaTabStageSlot").appendChild(el);
     activeEl = el;
     document.getElementById("varaTabStageTitle").textContent = titleText;
     stage.style.display = "block";
     stage.scrollTop = 0;
-    syncState(key);
+    syncState(stateKey);
+  }
+
+  function isEditMenuBtn(el) {
+    if (!el) return false;
+    if (el.id === "vdEdit") return true;
+    return !!(el.closest && el.closest("#varaDrawer") && (el.textContent || "").trim() === "Редактировать профиль");
   }
 
   window.__VARA_NAV_RESET = restore;
@@ -172,33 +178,37 @@
       }
       return;
     }
-    const btn = t.closest && t.closest("#vdMyProf, #vdEdit, #vdFriends, #vdClans, #vdFeed");
+    const btn = t.closest && t.closest("button, a");
     if (!btn) return;
-    if (btn.id === "vdMyProf") {
-      setTimeout(restore, 20);
-    } else if (btn.id === "vdEdit") {
+    if (isEditMenuBtn(btn)) {
       e.preventDefault();
       e.stopImmediatePropagation();
       restore();
-      const tog = getProfileEditBtn();
-      if (tog) tog.click();
+      const nativeBtn = getNativeEditBtn();
+      if (nativeBtn) nativeBtn.click();
       setTimeout(() => {
-        const box = findEditBox();
+        const form = findEditFormContainer();
         editOpened = true;
-        if (box) {
-          box.hidden = false;
-          box.style.setProperty("display", "block", "important");
-        }
-        mount(box, "Редактировать профиль", "edit");
-      }, 80);
-    } else {
-      const meta = MAP[btn.id];
-      const el = meta && document.getElementById(meta.id);
+        mount(form, "Редактировать профиль", "edit");
+      }, 60);
+      return;
+    }
+    if (btn.id === "vdMyProf") {
+      setTimeout(restore, 20);
+      return;
+    }
+    const meta = MAP[btn.id];
+    if (meta) {
+      const el = document.getElementById(meta.id);
       if (el) setTimeout(() => { restore(); mount(el, meta.title, meta.id); }, 30);
     }
   }, true);
 
-  new MutationObserver(hideSections).observe(document.documentElement, { childList: true, subtree: true });
-  hideSections();
   syncState("profile");
+  new MutationObserver(hideOnProfile).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideOnProfile);
+  } else {
+    hideOnProfile();
+  }
 })();
