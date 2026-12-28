@@ -2361,16 +2361,20 @@ function getOrBuildBox(wrap){
     document.documentElement.style.overflowX = "hidden";
     document.body.style.overflowX = "hidden";
     collectImages().forEach((img) => {
+      if (img.dataset.vImgReady) return;
+      img.dataset.vImgReady = "1";
       img.style.pointerEvents = "auto";
       img.style.cursor = "zoom-in";
     });
     const vids = Array.from(document.querySelectorAll("video")).filter((v) => !v.closest("#vMediaModal"));
     vids.forEach((v, idx) => {
+      if (v.dataset.vVidReady === "1") return;
+      v.dataset.vVidReady = "1";
       v.controls = true;
       v.playsInline = true;
       v.setAttribute("playsinline", "");
       if (!v.getAttribute("preload")) v.preload = "metadata";
-      v.style.cssText = "width:100%;max-width:100%;height:auto;aspect-ratio:16/9;max-height:240px;background:#000;display:block;box-sizing:border-box;";
+      v.style.cssText = "width:100%;max-width:100%;height:200px;background:#000;display:block;box-sizing:border-box;object-fit:contain;";
       const anchor = v.parentElement && v.parentElement !== document.body ? v.parentElement : v;
       anchor.style.gridColumn = "1 / -1";
       anchor.style.width = "100%";
@@ -2378,22 +2382,22 @@ function getOrBuildBox(wrap){
       anchor.style.boxSizing = "border-box";
       anchor.style.overflow = "visible";
       const btnId = "vDelVidBtn_" + idx;
-      if (!document.getElementById(btnId)) {
-        const del = document.createElement("button");
-        del.id = btnId;
-        del.type = "button";
-        del.className = "v-del-media";
-        del.textContent = "Удалить видео #" + (idx + 1);
-        del.style.cssText =
-          "display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 4px;padding:8px 10px;" +
-          "font-size:13px;background:#3b1218;color:#ffe6e6;border:1px solid #8a333f;border-radius:6px;cursor:pointer;";
-        del.onclick = (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          removeVideo(idx, v.currentSrc || v.getAttribute("src") || "", del);
-        };
-        anchor.insertAdjacentElement("afterend", del);
-      }
+      const oldBtn = document.getElementById(btnId);
+      if (oldBtn) oldBtn.remove();
+      const del = document.createElement("button");
+      del.id = btnId;
+      del.type = "button";
+      del.className = "v-del-media";
+      del.textContent = "Удалить видео #" + (idx + 1);
+      del.style.cssText =
+        "display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 4px;padding:12px 10px;" +
+        "font-size:14px;background:#3b1218;color:#ffe6e6;border:1px solid #8a333f;border-radius:6px;cursor:pointer;touch-action:manipulation;";
+      del.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        removeVideo(idx, v.currentSrc || v.getAttribute("src") || "", del);
+      });
+      anchor.insertAdjacentElement("afterend", del);
     });
   }
 
@@ -2413,7 +2417,8 @@ function getOrBuildBox(wrap){
     }
   }, true);
 
-  setInterval(enhanceMedia, 600);
+  const mo = new MutationObserver(() => enhanceMedia());
+  mo.observe(document.body, { childList: true, subtree: true });
   enhanceMedia();
 })();
 </script>
