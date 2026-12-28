@@ -1675,7 +1675,26 @@ await sync();
     }
     applyProfileToCard(p);
   }
-  function setShowcaseProgress(msgEl, pct, label) {
+  async function compressShowcaseImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size < 350 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const maxSide = 1280;
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+  } catch (_) {
+    return file;
+  }
+}
+
+function setShowcaseProgress(msgEl, pct, label) {
   if (!msgEl) return;
   let wrap = msgEl.parentElement && msgEl.parentElement.querySelector("#vUploadProgWrap");
   if (pct === null) {
@@ -1796,19 +1815,42 @@ function getOrBuildBox(wrap){
       const photoFiles = Array.from((photoInput && photoInput.files) || []);
       const videoFiles = Array.from((videoInput && videoInput.files) || []);
       const fmtMb = (b) => (b / 1024 / 1024).toFixed(1);
+      const tStart = Date.now();
+      const fmtEta = (loaded, total) => {
+        const elapsed = (Date.now() - tStart) / 1000;
+        if (elapsed < 0.5 || loaded <= 0) return "";
+        const speed = loaded / elapsed;
+        const left = Math.max(0, Math.round((total - loaded) / speed));
+        return ` • ${fmtMb(speed)} МБ/с • ~${left}с`;
+      };
       try {
-        for (let i = 0; i < photoFiles.length; i++) {
-          setShowcaseProgress(msg, 2, `Загружаю фото ${i + 1}/${photoFiles.length}: 0% (0.0 / ${fmtMb(photoFiles[i].size)} МБ)`);
-          photos.push(await uploadShowcaseFile(cfg, uid, tok, photoFiles[i], "photos", (pct, loaded, total) => {
-            setShowcaseProgress(msg, pct, `Загружаю фото ${i + 1}/${photoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
-          }));
-        }
-        for (let i = 0; i < videoFiles.length; i++) {
-          setShowcaseProgress(msg, 2, `Загружаю видео ${i + 1}/${videoFiles.length}: 0% (0.0 / ${fmtMb(videoFiles[i].size)} МБ)`);
-          videos.push(await uploadShowcaseFile(cfg, uid, tok, videoFiles[i], "videos", (pct, loaded, total) => {
-            setShowcaseProgress(msg, pct, `Загружаю видео ${i + 1}/${videoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
-          }));
-        }
+        const readyPhotos = await Promise.all(photoFiles.map(compressShowcaseImage));
+        const tasks = [
+          ...readyPhotos.map((f) => ({ file: f, folder: "photos", target: photos })),
+          ...videoFiles.map((f) => ({ file: f, folder: "videos", target: videos }))
+        ];
+        const totalBytes = tasks.reduce((s, t) => s + t.file.size, 0) || 1;
+        const loadedMap = new Array(tasks.length).fill(0);
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < tasks.length) {
+            const idx = cursor++;
+            const task = tasks[idx];
+            const url = await uploadShowcaseFile(cfg, uid, tok, task.file, task.folder, (_pct, loaded) => {
+              loadedMap[idx] = loaded;
+              const sumLoaded = loadedMap.reduce((a, b) => a + b, 0);
+              const pct = Math.min(99, Math.round((sumLoaded / totalBytes) * 100));
+              setShowcaseProgress(
+                msg,
+                pct,
+                `Загрузка ${tasks.length} файл.: ${pct}% (${fmtMb(sumLoaded)} / ${fmtMb(totalBytes)} МБ)${fmtEta(sumLoaded, totalBytes)}`
+              );
+            });
+            loadedMap[idx] = task.file.size;
+            task.target.push(url);
+          }
+        };
+        await Promise.all([worker(), worker()]);
         if (photoInput) photoInput.value = "";
         if (videoInput) videoInput.value = "";
       } finally {
