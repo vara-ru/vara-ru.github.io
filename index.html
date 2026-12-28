@@ -1658,7 +1658,7 @@ await sync();
       if (cachedProfile.links) rows.push("<div><b>Площадки / контакты:</b> " + esc(cachedProfile.links) + "</div>");
       
       
-      renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []);
+      if (typeof isOwn === "undefined" || isOwn) { renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []); }
     }
   }
   async function loadMyProfile(box){
