@@ -1636,7 +1636,40 @@ await sync();
       b.onclick = function(){ curTab = b.dataset.t; renderShowcase(right, photos, videos); };
     });
   }
-  function applyProfileToCard(p){
+  window.__varaReadCachedProfile = function () {
+  try {
+    var raw = localStorage.getItem("vara_cached_profile_v1");
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+};
+window.__varaSaveCachedProfile = function (prof) {
+  try {
+    if (prof && typeof prof === "object") {
+      localStorage.setItem("vara_cached_profile_v1", JSON.stringify(prof));
+    }
+  } catch (_) {}
+};
+window.__isForeignProfilePage = function (prof) {
+  var bodyTxt = (document.body && document.body.innerText) || "";
+  var isVrazhePage = bodyTxt.indexOf("VRAZHE_TAPE") !== -1;
+  if (!isVrazhePage) return false;
+  var source = prof || (typeof cachedProfile !== "undefined" ? cachedProfile : null) || window.__varaReadCachedProfile() || {};
+  var name = String(source.display_name || source.username || "").trim().toLowerCase();
+  return name !== "vrazhesk1y" && name !== "vrazhe";
+};
+function applyProfileToCard(p){
+  if (window.__isForeignProfilePage(p)) {
+    var foreignSc = document.getElementById('vCardShowcase');
+    if (foreignSc) foreignSc.remove();
+    return;
+  }
+  if (!p || !Object.keys(p).length) {
+    p = window.__varaReadCachedProfile();
+  } else {
+    window.__varaSaveCachedProfile(p);
+  }
     if (!p) return;
     cachedProfile = Object.assign({}, p, { showcase_photos: Array.isArray(p.showcase_photos) ? p.showcase_photos : [], showcase_videos: Array.isArray(p.showcase_videos) ? p.showcase_videos : [] });
     var card = document.getElementById("varaRetroCard");
@@ -1968,7 +2001,7 @@ function getOrBuildBox(wrap){
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     getOrBuildBox(document.getElementById("vBottomEditWrap") || btn).classList.toggle("open");
   }, true);
-  setInterval(function(){ applyProfileToCard(cachedProfile); }, 500);
+  setInterval(function(){ if (!window.__isForeignProfilePage(cachedProfile) && cachedProfile && Object.keys(cachedProfile).length) applyProfileToCard(cachedProfile); }, 500);
   loadMyProfile(null);
 })();
 </script>
@@ -2785,41 +2818,6 @@ function getOrBuildBox(wrap){
 
   setTimeout(enhanceAdminShowcase, 300);
   document.addEventListener("click", () => setTimeout(enhanceAdminShowcase, 80), true);
-})();
-</script>
-
-<script id="vara-profile-bootstrap">
-(function () {
-  function runOwnBoot() {
-    try {
-      var bodyTxt = (document.body && document.body.innerText) || "";
-      if (bodyTxt.indexOf("VRAZHE_TAPE") !== -1) {
-        window.__varaProfileDebug = { skipped: "vrazhe_static_page" };
-        return;
-      }
-      if (typeof loadMyProfile === "function") {
-        var box = document.querySelector("#vUniBio")
-          ? document.querySelector("#vUniBio").closest("div, form, section")
-          : null;
-        loadMyProfile(box).then(function () {
-          window.__varaProfileDebug = {
-            ok: true,
-            hasShowcase: Boolean(document.getElementById("vCardShowcase")),
-            cached: typeof cachedProfile !== "undefined" ? cachedProfile : null
-          };
-        }).catch(function (err) {
-          window.__varaProfileDebug = { ok: false, error: String(err) };
-        });
-      }
-    } catch (e) {
-      window.__varaProfileDebug = { ok: false, syncError: String(e) };
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setTimeout(runOwnBoot, 150); }, { once: true });
-  } else {
-    setTimeout(runOwnBoot, 150);
-  }
 })();
 </script>
 
