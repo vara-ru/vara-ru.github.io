@@ -198,7 +198,8 @@
       if (poll) { clearInterval(poll); poll = null; }
     }
 
-    window.openVaraChat = (target) => {
+    window.openVaraChat = (target, direct = false) => {
+      peerRow.style.display = direct ? "none" : "flex";
       const c = cfg();
       const s = ses(c);
       const me = getMe(s);
@@ -254,7 +255,7 @@
         const target = findPeerNear(el, me);
         const b = mk("button", "background:#210d13;color:#efe5e8;border:1px solid #6b2434;padding:4px 8px;margin-left:6px;cursor:pointer;", "Написать");
         b.type = "button";
-        b.onclick = () => window.openVaraChat(target);
+        b.onclick = () => window.openVaraChat(target, true);
         el.insertAdjacentElement("afterend", b);
       }
       if (t === "Люди и друзья" && !el.dataset.vChatNav) {
@@ -263,7 +264,7 @@
         nav.textContent = "Сообщения";
         nav.onclick = (e) => {
           e.preventDefault();
-          window.openVaraChat(me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y");
+          window.openVaraChat(me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y", false);
         };
         el.insertAdjacentElement("afterend", nav);
       }
