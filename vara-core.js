@@ -126,7 +126,7 @@
       var bodyTxt = String(global.document.body.innerText || "");
       if (bodyTxt.indexOf("VRAZHE_TAPE") !== -1) return;
       if (bodyTxt.indexOf("Ник:") === -1) return;
-      if (global.document.getElementById("varaRetroCard")) return;
+      if (global.document.getElementById("vCardShowcase")) return;
       if (global.document.getElementById("varaAutoUserPanel")) return;
 
       var prof = null;
@@ -141,7 +141,7 @@
 
       var panel = global.document.createElement("section");
       panel.id = "varaAutoUserPanel";
-      panel.style.cssText = "margin:12px auto;padding:10px;border:1px solid #3a2323;background:#120b0b;color:#e6d8d8;font-size:13px;max-width:960px;";
+      panel.style.cssText = "margin:12px 0;padding:10px;border:1px solid #3a2323;background:#120b0b;color:#e6d8d8;font-size:13px;width:100%;box-sizing:border-box;";
 
       var val = function (x) {
         var s = String(x == null ? "" : x).trim();
@@ -186,8 +186,11 @@
           break;
         }
       }
+      var card = global.document.getElementById("varaRetroCard");
       if (anchorBtn && anchorBtn.parentNode) {
         anchorBtn.parentNode.insertBefore(panel, anchorBtn.nextSibling);
+      } else if (card) {
+        card.appendChild(panel);
       } else {
         global.document.body.appendChild(panel);
       }
@@ -196,11 +199,27 @@
 
   global.varaEnsureStandardProfileBlocks = ensureStandardProfileBlocks;
   if (global.document && global.addEventListener) {
-    var schedule = function () { setTimeout(ensureStandardProfileBlocks, 350); };
+    var pending = false;
+    var schedule = function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () {
+        pending = false;
+        ensureStandardProfileBlocks();
+      }, 150);
+    };
     if (global.document.readyState === "loading") {
       global.document.addEventListener("DOMContentLoaded", schedule, { once: true });
     } else {
       schedule();
+    }
+    if (global.MutationObserver) {
+      var attachMo = function () {
+        if (!global.document.body) return;
+        new global.MutationObserver(schedule).observe(global.document.body, { childList: true, subtree: true });
+      };
+      if (global.document.body) attachMo();
+      else global.document.addEventListener("DOMContentLoaded", attachMo, { once: true });
     }
   }
 })(typeof window !== "undefined" ? window : globalThis);
