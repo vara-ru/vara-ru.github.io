@@ -2031,7 +2031,19 @@ function getOrBuildBox(wrap){
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     getOrBuildBox(document.getElementById("vBottomEditWrap") || btn).classList.toggle("open");
   }, true);
-  setInterval(function(){ if (!window.__isForeignProfilePage(cachedProfile) && cachedProfile && Object.keys(cachedProfile).length) applyProfileToCard(cachedProfile); }, 500);
+  var __varaLastProfSig = "";
+setInterval(function () {
+  try {
+    if (typeof cachedProfile === "undefined" || !cachedProfile || !Object.keys(cachedProfile).length) return;
+    if (window.__isForeignProfilePage && window.__isForeignProfilePage(cachedProfile)) return;
+    var sig = JSON.stringify(cachedProfile);
+    if (sig === __varaLastProfSig) return;
+    __varaLastProfSig = sig;
+    applyProfileToCard(cachedProfile);
+  } catch (e) {
+    console.error("profile sync error:", e);
+  }
+}, 1000);
   loadMyProfile(null);
 })();
 </script>
