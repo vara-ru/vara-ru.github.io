@@ -1671,10 +1671,35 @@ await sync();
     }
     applyProfileToCard(p);
   }
-  async function uploadShowcaseFile(cfg, uid, tok, file, folder) {
+  function setShowcaseProgress(msgEl, pct, label) {
+  if (!msgEl) return;
+  let wrap = msgEl.parentElement && msgEl.parentElement.querySelector("#vUploadProgWrap");
+  if (pct === null) {
+    if (wrap) wrap.style.display = "none";
+    return;
+  }
+  if (!wrap && msgEl.parentElement) {
+    wrap = document.createElement("div");
+    wrap.id = "vUploadProgWrap";
+    wrap.style.cssText = "width:100%;height:6px;background:#2a1618;border:1px solid #4a1a1f;border-radius:3px;overflow:hidden;margin-top:6px;";
+    const bar = document.createElement("div");
+    bar.id = "vUploadProgBar";
+    bar.style.cssText = "height:100%;width:0%;background:#b84a56;transition:width 0.12s linear;";
+    wrap.appendChild(bar);
+    msgEl.insertAdjacentElement("afterend", wrap);
+  }
+  if (wrap) {
+    wrap.style.display = "block";
+    const bar = wrap.querySelector("#vUploadProgBar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  }
+  if (label !== undefined) msgEl.textContent = label;
+}
+
+function uploadShowcaseFile(cfg, uid, tok, file, folder, onProgress) {
   const maxBytes = folder === "videos" ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
   if (file.size > maxBytes) {
-    throw new Error(`Файл "${file.name}" больше ${Math.round(maxBytes / 1024 / 1024)} МБ`);
+    return Promise.reject(new Error(`Файл "${file.name}" больше ${Math.round(maxBytes / 1024 / 1024)} МБ`));
   }
   const cfgVals = cfg ? Object.values(cfg).filter(v => typeof v === "string") : [];
   const rawUrl = (cfg && (cfg.url || cfg.supabaseUrl || cfg.SUPABASE_URL))
@@ -1683,25 +1708,34 @@ await sync();
   const baseUrl = rawUrl.replace(/\/+$/, "");
   const anonKey = (cfg && (cfg.key || cfg.anonKey || cfg.SUPABASE_KEY)) || tok || "";
   if (!baseUrl || !tok || !uid) {
-    throw new Error("Не найден URL или токен сессии (cfg: " + Object.keys(cfg || {}).join(",") + ")");
+    return Promise.reject(new Error("Не найден URL или токен сессии (cfg: " + Object.keys(cfg || {}).join(",") + ")"));
   }
   const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `showcase/${uid}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const res = await fetch(`${baseUrl}/storage/v1/object/banners/${path}`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${tok}`,
-      "apikey": anonKey,
-      "Content-Type": file.type || (folder === "videos" ? "video/mp4" : "image/jpeg"),
-      "x-upsert": "true"
-    },
-    body: file
+  const endpoint = `${baseUrl}/storage/v1/object/banners/${path}`;
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.setRequestHeader("Authorization", `Bearer ${tok}`);
+    xhr.setRequestHeader("apikey", anonKey);
+    xhr.setRequestHeader("Content-Type", file.type || (folder === "videos" ? "video/mp4" : "image/jpeg"));
+    xhr.setRequestHeader("x-upsert", "true");
+    xhr.upload.onprogress = (ev) => {
+      if (onProgress && ev.lengthComputable && ev.total > 0) {
+        onProgress(Math.round((ev.loaded / ev.total) * 100), ev.loaded, ev.total);
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        if (onProgress) onProgress(100, file.size, file.size);
+        resolve(`${baseUrl}/storage/v1/object/public/banners/${path}`);
+      } else {
+        reject(new Error(`Ошибка Storage (${xhr.status}): ${(xhr.responseText || "").slice(0, 140)}`));
+      }
+    };
+    xhr.onerror = () => reject(new Error(`Сбой сети при загрузке "${file.name}"`));
+    xhr.send(file);
   });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Ошибка Storage (${res.status}): ${errText.slice(0, 140)}`);
-  }
-  return `${baseUrl}/storage/v1/object/public/banners/${path}`;
 }
 
 function getOrBuildBox(wrap){
@@ -1756,18 +1790,24 @@ function getOrBuildBox(wrap){
       const videoInput = box.querySelector("#vUniVideos");
       const photoFiles = Array.from((photoInput && photoInput.files) || []);
       const videoFiles = Array.from((videoInput && videoInput.files) || []);
+      const fmtMb = (b) => (b / 1024 / 1024).toFixed(1);
       try {
         for (let i = 0; i < photoFiles.length; i++) {
-          msg.textContent = `Загружаю фото ${i + 1}/${photoFiles.length}...`;
-          photos.push(await uploadShowcaseFile(cfg, uid, tok, photoFiles[i], "photos"));
+          setShowcaseProgress(msg, 0, `Загружаю фото ${i + 1}/${photoFiles.length}: 0%`);
+          photos.push(await uploadShowcaseFile(cfg, uid, tok, photoFiles[i], "photos", (pct, loaded, total) => {
+            setShowcaseProgress(msg, pct, `Загружаю фото ${i + 1}/${photoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
+          }));
         }
         for (let i = 0; i < videoFiles.length; i++) {
-          msg.textContent = `Загружаю видео ${i + 1}/${videoFiles.length}...`;
-          videos.push(await uploadShowcaseFile(cfg, uid, tok, videoFiles[i], "videos"));
+          setShowcaseProgress(msg, 0, `Загружаю видео ${i + 1}/${videoFiles.length}: 0%`);
+          videos.push(await uploadShowcaseFile(cfg, uid, tok, videoFiles[i], "videos", (pct, loaded, total) => {
+            setShowcaseProgress(msg, pct, `Загружаю видео ${i + 1}/${videoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
+          }));
         }
         if (photoInput) photoInput.value = "";
         if (videoInput) videoInput.value = "";
       } finally {
+        setShowcaseProgress(msg, null);
         if (saveBtn) saveBtn.disabled = false;
       }
         var patch = {
