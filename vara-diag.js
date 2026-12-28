@@ -217,7 +217,10 @@
     const copyBtn = mk("button", "background:#230d14;color:#efe5e8;border:1px solid #6b2434;padding:2px 6px;font:11px system-ui,sans-serif;cursor:pointer;", "Копировать");
     scanBtn.type = "button";
     copyBtn.type = "button";
-    btns.append(scanBtn, copyBtn);
+    const fixBtn = mk("button", "background:#230d14;color:#efe5e8;border:1px solid #6b2434;padding:2px 6px;font:11px system-ui,sans-serif;cursor:pointer;", "Фикс");
+    fixBtn.type = "button";
+    fixBtn.onclick = () => { errors.length = 0; if (window.__VARA_NAV_RESET) window.__VARA_NAV_RESET(); refresh(); };
+    btns.append(fixBtn, scanBtn, copyBtn);
     head.appendChild(btns);
 
     const verdict = mk("div", "padding:6px 8px;margin-bottom:6px;background:#1c0b11;border:1px solid #3a1620;font-size:11px;");
