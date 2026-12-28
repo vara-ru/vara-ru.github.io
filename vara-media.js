@@ -1,96 +1,140 @@
-(function (global) {
-  "use strict";
-
-  var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-  var MAX_VIDEO_BYTES = 45 * 1024 * 1024;
-  var ALLOWED_IMAGE = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  var ALLOWED_VIDEO = ["video/mp4", "video/webm", "video/quicktime"];
-  var LAST_SEEN_COOLDOWN_MS = 120000;
-  var lastSeenSentAt = 0;
-
-  function sanitizeFileName(name) {
-    var raw = String(name || "file").trim().toLowerCase();
-    var clean = raw.replace(/[^a-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
-    return (clean || "file").slice(0, 64);
+(() => {
+  function cfg() {
+    return window.__VARA_SB_CFG || null;
   }
 
-  function validateMediaFile(file, kind) {
-    if (!file || typeof file.size !== "number") {
-      return { ok: false, error: "Файл не выбран." };
-    }
-    var mime = String(file.type || "").toLowerCase();
-    var isVideo = kind === "video" || mime.indexOf("video/") === 0;
-    if (isVideo) {
-      if (ALLOWED_VIDEO.indexOf(mime) === -1) {
-        return { ok: false, error: "Поддерживаются видео MP4, WebM и MOV." };
-      }
-      if (file.size > MAX_VIDEO_BYTES) {
-        return { ok: false, error: "Видео больше 45 МБ. Сожми ролик перед загрузкой." };
-      }
-      return { ok: true, kind: "video" };
-    }
-    if (ALLOWED_IMAGE.indexOf(mime) === -1) {
-      return { ok: false, error: "Поддерживаются фото JPG, PNG, WebP и GIF." };
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      return { ok: false, error: "Изображение больше 8 МБ." };
-    }
-    return { ok: true, kind: "image" };
-  }
-
-  function buildStoragePath(userId, fileName, nowTs) {
-    var uid = String(userId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-    if (!uid) return "";
-    var ts = typeof nowTs === "number" ? nowTs : Date.now();
-    return uid + "/" + ts + "_" + sanitizeFileName(fileName);
-  }
-
-  async function pingLastSeen(nowTs) {
-    var now = typeof nowTs === "number" ? nowTs : Date.now();
-    if (global.document && global.document.hidden) return false;
-    if (now - lastSeenSentAt < LAST_SEEN_COOLDOWN_MS) return false;
-    if (typeof global.getCfg !== "function" || typeof global.getSession !== "function") return false;
-
-    var cfg = global.getCfg();
-    var ses = cfg && global.getSession(cfg);
-    var uid = ses && ses.user && ses.user.id;
-    if (!cfg || !uid || !ses.access_token) return false;
-
-    lastSeenSentAt = now;
+  function ses(c) {
+    if (!c || !c.url) return null;
+    const ref = c.ref || (c.url.match(/https:\/\/([a-z0-9-]+)\./i) || [])[1];
+    if (!ref) return null;
     try {
-      var res = await global.fetch(
-        cfg.url + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid),
-        {
-          method: "PATCH",
-          headers: {
-            "apikey": cfg.key,
-            "Authorization": "Bearer " + ses.access_token,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({ last_seen: new Date(now).toISOString() })
-        }
-      );
-      return Boolean(res && res.ok);
+      return JSON.parse(localStorage.getItem("sb-" + ref + "-auth-token") || "null");
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
-  global.varaMedia = {
-    validateMediaFile: validateMediaFile,
-    buildStoragePath: buildStoragePath,
-    sanitizeFileName: sanitizeFileName,
-    pingLastSeen: pingLastSeen
-  };
-
-  if (global.document && global.addEventListener) {
-    var trigger = function () { pingLastSeen(); };
-    if (global.document.readyState === "loading") {
-      global.document.addEventListener("DOMContentLoaded", trigger, { once: true });
-    } else {
-      trigger();
-    }
-    global.document.addEventListener("visibilitychange", trigger);
+  function hdr(c, s, extra) {
+    const tok = (s && s.access_token) || (c.key.startsWith("eyJ") ? c.key : "");
+    const h = Object.assign({ apikey: c.key }, extra || {});
+    if (tok) h.Authorization = "Bearer " + tok;
+    return h;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+
+  function detectKind(inp) {
+    if (!inp || inp.tagName !== "INPUT" || inp.type !== "file") return null;
+    const lab = inp.id ? document.querySelector('label[for="' + inp.id + '"]') : null;
+    const prev = inp.previousElementSibling;
+    const text = [
+      inp.id,
+      inp.name,
+      lab ? lab.textContent : "",
+      prev ? prev.textContent : "",
+      inp.parentElement ? inp.parentElement.textContent.slice(0, 60) : ""
+    ].join(" ").toLowerCase();
+    if (text.includes("витрина")) return null;
+    if (text.includes("баннер") || text.includes("banner")) return "banner";
+    if (text.includes("аватар") || text.includes("ava")) return "avatar";
+    return null;
+  }
+
+  async function shrink(file, maxW, maxH) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, maxW / (bmp.width || 1), maxH / (bmp.height || 1));
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(bmp.width * s));
+    cv.height = Math.max(1, Math.round(bmp.height * s));
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    if (bmp.close) bmp.close();
+    const dataUrl = cv.toDataURL("image/jpeg", 0.84);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.84));
+    return { dataUrl, blob };
+  }
+
+  function paint(kind, url) {
+    if (kind === "banner") {
+      const b = document.getElementById("top-banner");
+      if (b) b.style.backgroundImage = 'url("' + url + '")';
+      return;
+    }
+    document.querySelectorAll(".v-ava-box").forEach((box) => {
+      let im = box.querySelector("img");
+      if (!im) {
+        box.textContent = "";
+        im = document.createElement("img");
+        im.alt = "avatar";
+        box.appendChild(im);
+      }
+      im.src = url;
+    });
+    document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
+      im.src = url;
+    });
+  }
+
+  function status(inp, msg) {
+    let el = inp.parentElement && inp.parentElement.querySelector(".vara-media-note");
+    if (!el && inp.parentElement) {
+      el = document.createElement("div");
+      el.className = "vara-media-note";
+      el.style.cssText = "font-size:12px;color:#ffd6dc;margin-top:3px;";
+      inp.insertAdjacentElement("afterend", el);
+    }
+    if (el) el.textContent = msg;
+  }
+
+  window.addEventListener("change", async (e) => {
+    const inp = e.target;
+    const kind = detectKind(inp);
+    if (!kind || !inp.files || !inp.files[0]) return;
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+
+    const c = cfg();
+    const s = ses(c);
+    if (!c || !s || !s.user || !s.user.id) {
+      status(inp, "Нет сессии — перезайди");
+      return;
+    }
+
+    status(inp, "Загружаю...");
+    try {
+      const out = kind === "banner"
+        ? await shrink(inp.files[0], 1200, 420)
+        : await shrink(inp.files[0], 320, 320);
+      paint(kind, out.dataUrl);
+
+      const base = c.url.replace(/\/+$/, "");
+      const fname = encodeURIComponent(s.user.id) + (kind === "banner" ? "-banner.jpg" : ".jpg");
+      const up = await fetch(base + "/storage/v1/object/avatars/" + fname, {
+        method: "POST",
+        headers: hdr(c, s, { "Content-Type": "image/jpeg", "x-upsert": "true" }),
+        body: out.blob
+      });
+      const finalUrl = up.ok
+        ? base + "/storage/v1/object/public/avatars/" + fname + "?t=" + Date.now()
+        : out.dataUrl;
+
+      const field = kind === "banner" ? "banner_url" : "avatar_url";
+      const body = {};
+      body[field] = finalUrl;
+
+      const p = await fetch(base + "/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id), {
+        method: "PATCH",
+        headers: hdr(c, s, { "Content-Type": "application/json", Prefer: "return=representation" }),
+        body: JSON.stringify(body)
+      });
+      if (!p.ok && kind === "avatar") {
+        await fetch(base + "/rest/v1/rpc/set_my_avatar", {
+          method: "POST",
+          headers: hdr(c, s, { "Content-Type": "application/json" }),
+          body: JSON.stringify({ new_url: finalUrl, new_hash: null })
+        });
+      }
+      paint(kind, finalUrl);
+      status(inp, kind === "banner" ? "Баннер сохранён" : "Аватарка сохранена");
+    } catch (err) {
+      status(inp, "Ошибка: " + (err && err.message ? err.message : err));
+    }
+  }, true);
+})();
