@@ -210,14 +210,19 @@
       const lines = [];
       if (res.problems.length) lines.push("ПРОБЛЕМЫ: " + res.problems.join(" | "));
       if (lastClick) lines.push("Клик: " + lastClick);
-      res.items.forEach(([name, ok, val]) => {
+      const broken = res.items.filter((x) => !x[1]);
+      broken.forEach(([name, , val]) => {
         const row = mk("div", "display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid #240e15;");
         const left = mk("span");
-        left.append(mk("span", "margin-right:6px;color:" + (ok ? "#3ddc84" : "#ff5c77") + ";", "●"), document.createTextNode(name));
+        left.append(mk("span", "margin-right:6px;color:#ff5c77;", "●"), document.createTextNode(name));
         row.append(left, mk("span", "color:#9e828a;", val));
         list.appendChild(row);
-        lines.push((ok ? "OK " : "ERR ") + name + ": " + val);
+        lines.push("ERR " + name + ": " + val);
       });
+      if (!broken.length && !errors.length) {
+        lines.length = 0;
+        lines.push("OK: всё работает");
+      }
       errors.forEach((e) => lines.push("LOG: " + e));
       report = lines.join("\n");
     }
