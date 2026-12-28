@@ -70,11 +70,12 @@
   }
 
   function isAdmin(ses) {
-    const meta = (ses && ses.user && ses.user.user_metadata) || {};
-    const mail = (ses && ses.user && ses.user.email) || "";
-    const who = [meta.username, meta.login, meta.nick, mail].join(" ").toLowerCase();
-    if (who.indexOf("vrazhesk1y") !== -1 || who.indexOf("vrazhe") !== -1) return true;
-    return !!(document.body && document.body.textContent.indexOf("vrazhe | vrazhesk1y") !== -1);
+    if (!ses || !ses.user) return false;
+    const meta = ses.user.user_metadata || {};
+    const mailPrefix = String(ses.user.email || "").split("@")[0];
+    const candidates = [meta.username, meta.login, meta.nick, mailPrefix]
+      .map((v) => String(v || "").replace(/^@/, "").trim().toLowerCase());
+    return candidates.includes("vrazhesk1y");
   }
 
   function hdr(c, s, extra) {
