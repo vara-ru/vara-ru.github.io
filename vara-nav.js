@@ -1,60 +1,72 @@
 (() => {
-  const STYLE_ID = "varaRoleTabsCss";
+  const MAP = {
+    vdFriends: { id: "fb", title: "Люди и друзья" },
+    vdClans: { id: "cb", title: "Кланы" },
+    vdFeed: { id: "varaFeedBox", title: "Лента новостей" }
+  };
 
-  function injectStyle() {
-    if (document.getElementById(STYLE_ID)) return;
-    const st = document.createElement("style");
-    st.id = STYLE_ID;
-    st.textContent = [
-      'html[data-vtab="profile"] [data-vrole="friends"],',
-      'html[data-vtab="profile"] [data-vrole="clans"],',
-      'html[data-vtab="profile"] [data-vrole="feed"] { display: none !important; }',
-      'html[data-vtab="friends"] [data-vrole="profile"],',
-      'html[data-vtab="friends"] [data-vrole="clans"],',
-      'html[data-vtab="friends"] [data-vrole="feed"] { display: none !important; }',
-      'html[data-vtab="friends"] [data-vrole="friends"] { display: block !important; }',
-      'html[data-vtab="clans"] [data-vrole="profile"],',
-      'html[data-vtab="clans"] [data-vrole="friends"],',
-      'html[data-vtab="clans"] [data-vrole="feed"] { display: none !important; }',
-      'html[data-vtab="clans"] [data-vrole="clans"] { display: block !important; }',
-      'html[data-vtab="feed"] [data-vrole="profile"],',
-      'html[data-vtab="feed"] [data-vrole="friends"],',
-      'html[data-vtab="feed"] [data-vrole="clans"] { display: none !important; }',
-      'html[data-vtab="feed"] [data-vrole="feed"] { display: block !important; }',
-      '#varaDrawerBackdrop:not(.open) { display: none !important; pointer-events: none !important; opacity: 0 !important; }'
-    ].join("\n");
-    (document.head || document.documentElement).appendChild(st);
-  }
+  let activeEl = null;
+  let placeholder = null;
 
-  function tagAll() {
-    const fb = document.getElementById("fb");
-    const cb = document.getElementById("cb");
-    const feed = document.getElementById("varaFeedBox");
-    const pb = document.getElementById("pb");
-    const editTog = document.getElementById("varaEditToggle");
+  function ensureStage() {
+    let stage = document.getElementById("varaTabStage");
+    if (stage) return stage;
 
-    if (fb) fb.setAttribute("data-vrole", "friends");
-    if (cb) cb.setAttribute("data-vrole", "clans");
-    if (feed) feed.setAttribute("data-vrole", "feed");
-    if (pb) pb.setAttribute("data-vrole", "profile");
-    if (editTog) editTog.setAttribute("data-vrole", "profile");
+    stage = document.createElement("div");
+    stage.id = "varaTabStage";
+    stage.style.cssText = [
+      "position:fixed",
+      "inset:0",
+      "z-index:9000",
+      "background:#0c0608",
+      "color:#efe5e8",
+      "overflow-y:auto",
+      "padding:12px",
+      "display:none"
+    ].join(";");
 
-    const anchor = fb || cb || pb;
-    const host = anchor && anchor.parentElement;
-    if (!host) return;
+    const inner = document.createElement("div");
+    inner.id = "varaTabStageInner";
+    inner.style.cssText = "max-width:920px;margin:0 auto;";
 
-    Array.from(host.children).forEach((el) => {
-      if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "H1") return;
-      if (el === fb || el === cb || el === feed) return;
-      if (el.id === "status" || el.id === "top-banner" || el.id === "varaDrawer" || el.id === "varaDrawerBackdrop") return;
-      if (el.classList && el.classList.contains("actions")) return;
-      if (el.querySelector && el.querySelector("#fb, #cb, #varaFeedBox, #varaDrawer, #varaMenuBtn")) return;
-      el.setAttribute("data-vrole", "profile");
-    });
+    const bar = document.createElement("div");
+    bar.style.cssText = [
+      "display:flex",
+      "justify-content:space-between",
+      "align-items:center",
+      "gap:8px",
+      "padding:8px 10px",
+      "margin-bottom:12px",
+      "background:#14090c",
+      "border:1px solid #3a1620"
+    ].join(";");
 
-    if (feed && feed.parentElement && feed.parentElement !== host && feed.parentElement !== document.body) {
-      feed.setAttribute("data-vrole", "feed");
-    }
+    const back = document.createElement("button");
+    back.type = "button";
+    back.textContent = "← Мой профиль";
+    back.style.cssText = [
+      "background:#210d13",
+      "color:#efe5e8",
+      "border:1px solid #6b2434",
+      "padding:5px 10px",
+      "cursor:pointer",
+      "font:inherit"
+    ].join(";");
+    back.onclick = restore;
+
+    const heading = document.createElement("strong");
+    heading.id = "varaTabStageTitle";
+    heading.style.cssText = "color:#ffccd5;font-size:14px;";
+
+    bar.append(back, heading);
+
+    const slot = document.createElement("div");
+    slot.id = "varaTabStageSlot";
+
+    inner.append(bar, slot);
+    stage.appendChild(inner);
+    document.body.appendChild(stage);
+    return stage;
   }
 
   function closeDrawer() {
@@ -77,28 +89,46 @@
     document.documentElement.style.overflow = "";
   }
 
-  function switchTo(tab) {
-    injectStyle();
-    tagAll();
+  function restore() {
+    if (activeEl && placeholder && placeholder.parentNode) {
+      placeholder.parentNode.insertBefore(activeEl, placeholder);
+      placeholder.parentNode.removeChild(placeholder);
+    }
+    activeEl = null;
+    placeholder = null;
+    const stage = document.getElementById("varaTabStage");
+    if (stage) stage.style.display = "none";
     closeDrawer();
-    document.documentElement.setAttribute("data-vtab", tab);
-    const feed = document.getElementById("varaFeedBox");
-    if (feed && feed.classList) feed.classList.toggle("open", tab === "feed");
-    window.__VARA_NAV_STATE = {
-      active: tab,
-      items: ["profile", "feed", "friends", "clans"].map((k) => {
-        const el = document.querySelector('[data-vrole="' + k + '"]');
-        return {
-          label: k,
-          hasSection: !!el,
-          visible: !!(el && getComputedStyle(el).display !== "none")
-        };
-      })
-    };
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  window.__VARA_NAV_RESET = () => switchTo("profile");
+  function openSection(btnId) {
+    const meta = MAP[btnId];
+    if (!meta) return;
+    const el = document.getElementById(meta.id);
+    if (!el) return;
+
+    restore();
+    closeDrawer();
+
+    const stage = ensureStage();
+    const slot = document.getElementById("varaTabStageSlot");
+    const title = document.getElementById("varaTabStageTitle");
+
+    placeholder = document.createComment("vara-tab-home");
+    el.parentNode.insertBefore(placeholder, el);
+    el.hidden = false;
+    el.style.display = "block";
+    if (el.classList) el.classList.add("open");
+    slot.appendChild(el);
+    activeEl = el;
+
+    title.textContent = meta.title;
+    stage.style.display = "block";
+    stage.scrollTop = 0;
+  }
+
+  window.__VARA_NAV_RESET = restore;
 
   document.addEventListener("click", (e) => {
     const t = e.target;
@@ -116,25 +146,12 @@
       }
       return;
     }
-    const btn = t.closest && t.closest("#vdMyProf, #vdFeed, #vdFriends, #vdClans, #vdEdit");
+    const btn = t.closest && t.closest("#vdMyProf, #vdEdit, #vdFriends, #vdClans, #vdFeed");
     if (!btn) return;
-    const map = {
-      vdMyProf: "profile",
-      vdEdit: "profile",
-      vdFriends: "friends",
-      vdClans: "clans",
-      vdFeed: "feed"
-    };
-    const next = map[btn.id];
-    if (next) setTimeout(() => switchTo(next), 50);
+    if (btn.id === "vdMyProf" || btn.id === "vdEdit") {
+      setTimeout(restore, 30);
+    } else {
+      setTimeout(() => openSection(btn.id), 40);
+    }
   });
-
-  injectStyle();
-  document.documentElement.setAttribute("data-vtab", "profile");
-  new MutationObserver(tagAll).observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => switchTo("profile"));
-  } else {
-    tagAll();
-  }
 })();
