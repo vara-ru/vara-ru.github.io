@@ -1,8 +1,15 @@
 <!DOCTYPE html><html lang="ru"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0708">
+
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<script>if (location.search) history.replaceState(null, "", location.pathname + location.hash);</script><meta charset="UTF-8"><meta name="viewport" content="width=980"><title>VARA</title><style>
+<script>if (location.search) history.replaceState(null, "", location.pathname + location.hash);</script><meta charset="UTF-8"><title>VARA</title><style>
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -2179,28 +2186,6 @@ function getOrBuildBox(wrap){
 
 </script>
 <script>
-(function lockPlayingVideoDom() {
-  if (window.__vDomLockInstalled) return;
-  window.__vDomLockInstalled = true;
-  const desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-  if (!desc || !desc.set) return;
-  Object.defineProperty(Element.prototype, "innerHTML", {
-    configurable: true,
-    get() {
-      return desc.get.call(this);
-    },
-    set(val) {
-      const curVid = this.querySelector && this.querySelector("video");
-      if (curVid && typeof val === "string" && val.includes("<video")) {
-        const curSrc = curVid.getAttribute("src") || curVid.currentSrc || "";
-        if (curSrc && val.includes(curSrc)) {
-          return;
-        }
-      }
-      return desc.set.call(this, val);
-    }
-  });
-})();
 </script>
 
 <style id="vCleanMediaCss">
@@ -2447,6 +2432,7 @@ function getOrBuildBox(wrap){
     showList.forEach((u, idx) => {
       const card = document.createElement("div");
       card.className = "v-card-static";
+      card.dataset.url = u;
       const n = mode === "single" ? safePick + 1 : idx + 1;
       card.innerHTML = '<div class="v-card-play">▶</div><div>[' + String(n).padStart(2, "0") + ']</div>';
       card.onclick = (e) => {
@@ -2573,6 +2559,96 @@ function getOrBuildBox(wrap){
   });
   mo.observe(document.body, { childList: true, subtree: true });
   captureRawVideos();
+})();
+</script>
+<style id="vFinalLockCss">
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100dvh !important;
+    background: #0d0708 !important;
+    overflow-x: hidden !important;
+  }
+  #vVidGrid, #vVidGrid * , .v-card-static, .v-card-static * {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .v-card-static {
+    width: 100% !important;
+    height: 92px !important;
+    min-height: 92px !important;
+    max-height: 92px !important;
+    flex: 0 0 92px !important;
+    overflow: hidden !important;
+  }
+  #vVidGrid.m-single .v-card-static {
+    height: 168px !important;
+    min-height: 168px !important;
+    max-height: 168px !important;
+    flex: 0 0 168px !important;
+  }
+</style>
+<script id="vFinalLockJs">
+(function () {
+  if (window.__vFinalLock) return;
+  window.__vFinalLock = true;
+
+  // Переход в полноэкранный режим на первом касании (если не запущено как установленное PWA)
+  const tryFs = () => {
+    const isStandalone = window.matchMedia("(display-mode: fullscreen)").matches
+      || window.matchMedia("(display-mode: standalone)").matches
+      || window.navigator.standalone === true;
+    if (isStandalone || document.fullscreenElement) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(el)).catch(() => {});
+  };
+  document.addEventListener("pointerdown", tryFs, { once: true, passive: true });
+
+  // Гарантированное открытие видео по клику на любую карточку .v-card-static
+  function playDirect(url) {
+    if (!url) return;
+    let ov = document.getElementById("vCleanPlayer");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "vCleanPlayer";
+      ov.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;background:#050203;" +
+        "display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;";
+      ov.innerHTML =
+        '<video id="vCpVid" playsinline webkit-playsinline preload="auto" controls ' +
+        'style="width:100%;max-width:720px;height:260px;background:#000;border-radius:6px;object-fit:contain;"></video>' +
+        '<button id="vCpClose" type="button" style="margin-top:12px;padding:10px 20px;background:#3b1218;color:#fff;border:1px solid #8a333f;border-radius:6px;font-size:14px;">Закрыть</button>';
+      document.body.appendChild(ov);
+      const close = () => {
+        const v = ov.querySelector("#vCpVid");
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        ov.style.display = "none";
+      };
+      ov.querySelector("#vCpClose").onclick = close;
+      ov.onclick = (e) => { if (e.target === ov) close(); };
+    }
+    const v = ov.querySelector("#vCpVid");
+    ov.style.display = "flex";
+    v.src = url;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }
+
+  // Сохраняем URL в dataset.url на каждой карточке и открываем напрямую в capture-фазе
+  document.addEventListener("click", (e) => {
+    const card = e.target && e.target.closest ? e.target.closest(".v-card-static") : null;
+    if (!card) return;
+    const u = card.dataset.url || card.dataset.videoUrl || "";
+    if (!u) return;
+    e.preventDefault();
+    e.stopPropagation();
+    playDirect(u);
+  }, true);
 })();
 </script>
 </body></html>
