@@ -1658,7 +1658,58 @@ await sync();
       if (cachedProfile.links) rows.push("<div><b>Площадки / контакты:</b> " + esc(cachedProfile.links) + "</div>");
       
       
-      renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []);
+      (async function () {
+      var cfgV = getCfg(), sesV = cfgV && getSession(cfgV);
+      var myId = sesV && sesV.user && sesV.user.id;
+      var myMeta = (sesV && sesV.user && sesV.user.user_metadata) || {};
+      var myNames = [
+        cachedProfile && cachedProfile.display_name,
+        cachedProfile && cachedProfile.username,
+        myMeta.username,
+        myMeta.display_name,
+        sesV && sesV.user && sesV.user.email ? String(sesV.user.email).split("@")[0] : ""
+      ].filter(Boolean).map(function (x) { return String(x).trim().toLowerCase(); });
+
+      var q = new URLSearchParams(location.search);
+      var slug = (q.get("u") || q.get("user") || q.get("nick") || q.get("username") || q.get("profile") || "").trim();
+      if (!slug && location.hash) {
+        slug = location.hash.replace(/^#\/?/, "").replace(/^@/, "").split(/[/?&]/)[0].trim();
+      }
+      var titleEl = right && right.querySelector("h1, h2, .profile-name, .nick");
+      var shownName = (slug || (titleEl ? titleEl.textContent : "")).replace(/^@/, "").trim();
+      var shownLow = shownName.toLowerCase();
+
+      var isForeign = Boolean(shownLow && myNames.length && myNames.indexOf(shownLow) === -1);
+      if (!isForeign) {
+        renderShowcase(
+          right,
+          Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [],
+          Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []
+        );
+        return;
+      }
+
+      renderShowcase(right, [], []);
+      if (!cfgV || !shownName) return;
+      try {
+        var hdr = { "apikey": cfgV.key, "Authorization": "Bearer " + ((sesV && sesV.access_token) || cfgV.key) };
+        var isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(shownName);
+        var filter = isUuid
+          ? "id=eq." + encodeURIComponent(shownName)
+          : "or=(username.ilike." + encodeURIComponent(shownName) + ",display_name.ilike." + encodeURIComponent(shownName) + ")";
+        var resp = await fetch(cfgV.url + "/rest/v1/profiles?select=id,showcase_photos,showcase_videos&" + filter + "&limit=1", { headers: hdr });
+        if (!resp.ok) return;
+        var list = await resp.json();
+        var row = Array.isArray(list) ? list[0] : null;
+        if (row && String(row.id) !== String(myId)) {
+          renderShowcase(
+            right,
+            Array.isArray(row.showcase_photos) ? row.showcase_photos : [],
+            Array.isArray(row.showcase_videos) ? row.showcase_videos : []
+          );
+        }
+      } catch (_) {}
+    })();
     }
   }
   async function loadMyProfile(box){
