@@ -2665,35 +2665,31 @@ function getOrBuildBox(wrap){
   }
   .v-showcase-hdr-row {
     position: relative !important;
-    display: block !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     width: 100% !important;
     height: 24px !important;
-    min-height: 24px !important;
-    max-height: 24px !important;
     line-height: 24px !important;
     margin: 0 !important;
-    padding: 0 98px 0 0 !important;
-    overflow: visible !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
-    white-space: nowrap !important;
   }
   #vVidModeBar {
-    position: absolute;
-    right: 0;
-    top: 2px;
     display: none;
     align-items: center;
     gap: 3px;
     height: 20px;
-    line-height: 20px;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0;
-    z-index: 10;
+    flex-shrink: 0;
   }
   .v-mode-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 20px;
-    line-height: 18px;
+    line-height: 1;
     padding: 0 5px;
     margin: 0;
     font-size: 10px;
@@ -2704,7 +2700,6 @@ function getOrBuildBox(wrap){
     cursor: pointer;
     box-sizing: border-box;
     white-space: nowrap;
-    vertical-align: top;
   }
   .v-mode-btn.active {
     background: #592229;
@@ -2771,11 +2766,6 @@ function getOrBuildBox(wrap){
   if (window.__vVideoModesReady) return;
   window.__vVideoModesReady = true;
 
-  try {
-    localStorage.removeItem("v_showcase_vid_mode");
-    localStorage.removeItem("v_showcase_vid_pick");
-  } catch (_) {}
-
   let currentMode = "grid";
   let currentPick = 0;
   let videoItems = [];
@@ -2783,7 +2773,7 @@ function getOrBuildBox(wrap){
   let boundHdr = null;
   let barEl = null;
 
-  function ensureHeaderOnce() {
+  function ensureHeader() {
     if (boundHdr && boundHdr.isConnected && barEl && barEl.isConnected) return;
     const nodes = document.querySelectorAll("div, h2, h3, h4, p");
     for (const el of nodes) {
@@ -2806,7 +2796,7 @@ function getOrBuildBox(wrap){
               e.preventDefault();
               e.stopPropagation();
               currentMode = m;
-              updateToggleVisibility();
+              updateToggle();
               renderStage();
             };
             barEl.appendChild(b);
@@ -2818,12 +2808,12 @@ function getOrBuildBox(wrap){
     }
   }
 
-  function updateToggleVisibility() {
+  function updateToggle() {
     if (!barEl) return;
     const stage = document.getElementById("vVidStage");
     const vidVisible = Boolean(stage && stage.isConnected && stage.offsetParent !== null);
-    const nextDisplay = vidVisible ? "inline-flex" : "none";
-    if (barEl.style.display !== nextDisplay) barEl.style.display = nextDisplay;
+    const next = vidVisible ? "inline-flex" : "none";
+    if (barEl.style.display !== next) barEl.style.display = next;
     barEl.querySelectorAll(".v-mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === currentMode);
     });
@@ -2894,12 +2884,16 @@ function getOrBuildBox(wrap){
       };
       stage.appendChild(card);
     });
-    updateToggleVisibility();
+    updateToggle();
   }
 
-  document.addEventListener("click", () => {
-    setTimeout(() => {
-      ensureHeaderOnce();
+  let pending = false;
+  function scheduleScan() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      ensureHeader();
       const fresh = Array.from(document.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
       if (fresh.length) {
         hostEl = fresh[0].parentElement;
@@ -2914,14 +2908,22 @@ function getOrBuildBox(wrap){
           renderStage();
         }
       }
-      updateToggleVisibility();
-    }, 30);
-  }, true);
+      updateToggle();
+    });
+  }
 
-  setTimeout(() => {
-    ensureHeaderOnce();
-    updateToggleVisibility();
-  }, 150);
+  const mo = new MutationObserver((muts) => {
+    for (const mut of muts) {
+      for (const n of mut.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.id === "vVidModeBar" || n.id === "vVidStage" || n.id === "vVidPickerRow" || (n.dataset && n.dataset.vManaged)) continue;
+        scheduleScan();
+        return;
+      }
+    }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  scheduleScan();
 })();
 </script>
 
