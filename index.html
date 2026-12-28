@@ -2375,14 +2375,27 @@ function getOrBuildBox(wrap){
       v.playsInline = true;
       v.setAttribute("playsinline", "");
       v.setAttribute("webkit-playsinline", "");
-      v.preload = "auto";
-      v.addEventListener("stalled", () => {
-        if (!v.paused && !v.dataset.vRetried) {
-          v.dataset.vRetried = "1";
-          const t = v.currentTime || 0;
-          v.load();
-          v.currentTime = t;
+      v.preload = "metadata";
+      v.addEventListener("play", async () => {
+        if (v.dataset.vBlobDone || v.dataset.vBlobBusy) return;
+        const rawUrl = v.currentSrc || v.getAttribute("src") || "";
+        if (!/^https?:\/\//.test(rawUrl)) return;
+        v.dataset.vBlobBusy = "1";
+        try {
+          const r = await fetch(rawUrl);
+          if (!r.ok) return;
+          const b = await r.blob();
+          const objUrl = URL.createObjectURL(b);
+          const pos = v.currentTime || 0;
+          v.dataset.vBlobDone = "1";
+          v.src = objUrl;
+          v.currentTime = pos;
           v.play().catch(() => {});
+        } catch (_) {
+        } finally {
+          v.dataset.vBlobBusy = "";
+        }
+      });
         }
       });
       const anchor = v.parentElement && v.parentElement !== document.body ? v.parentElement : v;
