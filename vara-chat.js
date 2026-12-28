@@ -268,7 +268,7 @@
         b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.openVaraChat(target); };
         el.insertAdjacentElement("afterend", b);
       }
-      if (t === "Люди и друзья" && !el.dataset.vChatNav) {
+      if (t === "Люди и друзья" && !el.dataset.vChatNav && el.closest && el.closest("#varaDrawer")) {
         el.dataset.vChatNav = "1";
         const nav = el.cloneNode(true);
         nav.id = "vdMessages";

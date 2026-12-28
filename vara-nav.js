@@ -9,7 +9,7 @@
   let editOpened = false;
 
   function nativeEditBtn() {
-    const byId = document.getElementById("varaEditToggle");
+    const byId = document.getElementById("vBottomEditBtn") || document.getElementById("varaEditToggle");
     if (byId) return byId;
     const list = document.querySelectorAll("button, a");
     for (let i = 0; i < list.length; i++) {
@@ -26,7 +26,7 @@
     if (direct && direct.querySelectorAll("input, textarea").length > 0) return direct;
     const btns = document.querySelectorAll("button");
     for (let i = 0; i < btns.length; i++) {
-      if ((btns[i].textContent || "").indexOf("Сохранить профиль") === -1) continue;
+      if (btns[i].id !== "bs" && (btns[i].textContent || "").indexOf("Сохранить") === -1) continue;
       let cur = btns[i].parentElement;
       let best = cur;
       while (cur && cur.parentElement && cur.parentElement !== document.body) {
