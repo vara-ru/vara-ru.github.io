@@ -1671,22 +1671,37 @@ await sync();
     }
     applyProfileToCard(p);
   }
-  async function uploadShowcaseFile(uid, file, folder) {
+  async function uploadShowcaseFile(cfg, uid, tok, file, folder) {
   const maxBytes = folder === "videos" ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
   if (file.size > maxBytes) {
     throw new Error(`Файл "${file.name}" больше ${Math.round(maxBytes / 1024 / 1024)} МБ`);
   }
+  const cfgVals = cfg ? Object.values(cfg).filter(v => typeof v === "string") : [];
+  const rawUrl = (cfg && (cfg.url || cfg.supabaseUrl || cfg.SUPABASE_URL))
+    || cfgVals.find(v => /^https?:\/\//.test(v))
+    || "";
+  const baseUrl = rawUrl.replace(/\/+$/, "");
+  const anonKey = (cfg && (cfg.key || cfg.anonKey || cfg.SUPABASE_KEY)) || tok || "";
+  if (!baseUrl || !tok || !uid) {
+    throw new Error("Не найден URL или токен сессии (cfg: " + Object.keys(cfg || {}).join(",") + ")");
+  }
   const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `showcase/${uid}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await sb.storage.from("banners").upload(path, file, {
-    upsert: true,
-    contentType: file.type || (folder === "videos" ? "video/mp4" : "image/jpeg")
+  const res = await fetch(`${baseUrl}/storage/v1/object/banners/${path}`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${tok}`,
+      "apikey": anonKey,
+      "Content-Type": file.type || (folder === "videos" ? "video/mp4" : "image/jpeg"),
+      "x-upsert": "true"
+    },
+    body: file
   });
-  if (error) {
-    throw new Error(`Ошибка загрузки "${file.name}": ${error.message}`);
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Ошибка Storage (${res.status}): ${errText.slice(0, 140)}`);
   }
-  const { data } = sb.storage.from("banners").getPublicUrl(path);
-  return data.publicUrl;
+  return `${baseUrl}/storage/v1/object/public/banners/${path}`;
 }
 
 function getOrBuildBox(wrap){
@@ -1744,11 +1759,11 @@ function getOrBuildBox(wrap){
       try {
         for (let i = 0; i < photoFiles.length; i++) {
           msg.textContent = `Загружаю фото ${i + 1}/${photoFiles.length}...`;
-          photos.push(await uploadShowcaseFile(uid, photoFiles[i], "photos"));
+          photos.push(await uploadShowcaseFile(cfg, uid, tok, photoFiles[i], "photos"));
         }
         for (let i = 0; i < videoFiles.length; i++) {
           msg.textContent = `Загружаю видео ${i + 1}/${videoFiles.length}...`;
-          videos.push(await uploadShowcaseFile(uid, videoFiles[i], "videos"));
+          videos.push(await uploadShowcaseFile(cfg, uid, tok, videoFiles[i], "videos"));
         }
         if (photoInput) photoInput.value = "";
         if (videoInput) videoInput.value = "";
