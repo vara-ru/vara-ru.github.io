@@ -106,6 +106,8 @@
     sendBtn.type = "submit";
     form.append(inp, sendBtn);
 
+    dialogsBar.style.display = "none";
+    peerRow.style.display = "none";
     box.append(head, dialogsBar, peerRow, list, form);
     modal.appendChild(box);
     document.body.appendChild(modal);
@@ -199,7 +201,8 @@
     }
 
     window.openVaraChat = (target, direct = false) => {
-      peerRow.style.display = direct ? "none" : "flex";
+      peerRow.style.display = "none";
+      dialogsBar.style.display = "none";
       const c = cfg();
       const s = ses(c);
       const me = getMe(s);

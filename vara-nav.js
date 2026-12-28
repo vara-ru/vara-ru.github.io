@@ -12,11 +12,11 @@
     window.__VARA_NAV_STATE = {
       active: activeName || "profile",
       items: [
-        { label: "Мой профиль", hasSection: !!document.getElementById("pb"), visible: !activeEl },
-        { label: "Люди и друзья", hasSection: !!document.getElementById("fb"), visible: !!(activeEl && activeEl.id === "fb") },
-        { label: "Кланы", hasSection: !!document.getElementById("cb"), visible: !!(activeEl && activeEl.id === "cb") },
-        { label: "Лента новостей", hasSection: !!document.getElementById("varaFeedBox"), visible: !!(activeEl && activeEl.id === "varaFeedBox") },
-        { label: "Редактировать профиль", hasSection: !!document.getElementById("varaEditToggle"), visible: false }
+        { label: "Мой профиль", hasSection: true, visible: !activeEl },
+        { label: "Люди и друзья", hasSection: true, visible: !!(activeEl && activeEl.id === "fb") },
+        { label: "Кланы", hasSection: true, visible: !!(activeEl && activeEl.id === "cb") },
+        { label: "Лента новостей", hasSection: true, visible: !!(activeEl && activeEl.id === "varaFeedBox") },
+        { label: "Редактировать профиль", hasSection: true, visible: false }
       ]
     };
   }
