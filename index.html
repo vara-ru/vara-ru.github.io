@@ -1560,17 +1560,52 @@ await sync();
     var cfg = getCfg(), ses = cfg && getSession(cfg);
     if (!cfg || !ses || !ses.user || !ses.user.id) return;
     var f = inp.files[0];
-    var hash = await sha256(await f.arrayBuffer());
-    var dup = await rest(cfg, "/rest/v1/profiles?select=id&avatar_hash=eq." + encodeURIComponent(hash) + "&id=neq." + encodeURIComponent(ses.user.id) + "&limit=1", { method: "GET" });
-    if (dup.ok && Array.isArray(dup.data) && dup.data.length > 0) return;
-    var reader = new FileReader();
-    reader.onload = async function(){
-      await rest(cfg, "/rest/v1/profiles?id=eq." + encodeURIComponent(ses.user.id), {
-        method: "PATCH",
-        body: JSON.stringify({ avatar_url: String(reader.result), avatar_hash: hash })
+    var note = document.getElementById("vAvaNote");
+    if (!note && inp.parentElement) {
+      note = document.createElement("div");
+      note.id = "vAvaNote";
+      note.style.cssText = "font-size:12px;color:#ff9aa8;margin-top:4px;";
+      inp.insertAdjacentElement("afterend", note);
+    }
+    if (note) note.textContent = "Сжимаю фото...";
+    try {
+      var rawUrl = await new Promise(function(ok, fail){
+        var r = new FileReader();
+        r.onload = function(){ ok(String(r.result)); };
+        r.onerror = function(){ fail(new Error("Ошибка чтения файла")); };
+        r.readAsDataURL(f);
       });
-    };
-    reader.readAsDataURL(f);
+      var smallUrl = await new Promise(function(ok, fail){
+        var im = new Image();
+        im.onload = function(){
+          var s = Math.min(1, 320 / Math.max(im.width || 1, im.height || 1));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.width * s));
+          c.height = Math.max(1, Math.round(im.height * s));
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          ok(c.toDataURL("image/jpeg", 0.82));
+        };
+        im.onerror = function(){ fail(new Error("Формат фото не поддерживается")); };
+        im.src = rawUrl;
+      });
+      var hash = await sha256(new TextEncoder().encode(smallUrl));
+      if (note) note.textContent = "Сохраняю...";
+      var res = await rest(cfg, "/rest/v1/profiles?id=eq." + encodeURIComponent(ses.user.id), {
+        method: "PATCH",
+        body: JSON.stringify({ avatar_url: smallUrl, avatar_hash: hash })
+      });
+      if (res && res.ok === false) {
+        if (note) note.textContent = "Ошибка сохранения: " + (res.status || "");
+        return;
+      }
+      document.querySelectorAll(".v-ava-box img, .avatar-img").forEach(function(el){ el.src = smallUrl; });
+      if (typeof pullProfiles === "function") pullProfiles();
+      inp.value = "";
+      if (note) note.textContent = "Аватарка сохранена";
+    } catch (err) {
+      inp.value = "";
+      if (note) note.textContent = "Ошибка: " + (err && err.message ? err.message : err);
+    }
   }, true);
   pullProfiles();
 })();
