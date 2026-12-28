@@ -9,10 +9,16 @@
   const room = (a, b) => [clean(a).toLowerCase(), clean(b).toLowerCase()].sort().join('__');
 
   function getMe() {
-    const m = document.body.innerText.match(/Ник:\s*([A-Za-z0-9_]+)/);
-    if (m) return m[1];
-    const h = document.querySelector('h1, h2');
-    return clean(h ? h.textContent : 'Vrazhesk1y') || 'Vrazhesk1y';
+    const txt = document.body.textContent || '';
+    const m1 = txt.match(/Логин\s*@?([A-Za-z0-9_]+)/);
+    if (m1) return m1[1];
+    const m2 = txt.match(/Ник:\s*@?([A-Za-z0-9_]+)/);
+    if (m2) return m2[1];
+    for (const h of document.querySelectorAll('h1, h2, h3')) {
+      const t = (h.textContent || '').trim();
+      if (/^@?[A-Za-z0-9_]{3,24}$/.test(t)) return clean(t);
+    }
+    return 'Vrazhesk1y';
   }
 
   function findPeerNear(el) {
