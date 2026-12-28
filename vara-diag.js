@@ -23,12 +23,13 @@
   }
 
   function isAdmin(ses) {
-    const nick = (
-      (ses && ses.user && ses.user.user_metadata && (ses.user.user_metadata.username || ses.user.user_metadata.login)) ||
-      (document.body && (document.body.textContent.match(/Ник:\s*@?([A-Za-z0-9_]+)/) || [])[1]) ||
-      ""
-    ).toLowerCase();
-    return ADMINS.includes(nick);
+    var meta = (ses && ses.user && ses.user.user_metadata) || {};
+    var mail = (ses && ses.user && ses.user.email) || "";
+    var who = [meta.username, meta.login, meta.nick, mail].join(" ").toLowerCase();
+    if (who.indexOf("vrazhesk1y") !== -1 || who.indexOf("vrazhe") !== -1) return true;
+    var h = document.querySelector("h1, h2");
+    if (h && h.textContent.toLowerCase().indexOf("vrazhesk1y") !== -1) return true;
+    return (document.body && document.body.textContent.indexOf("vrazhe | vrazhesk1y") !== -1);
   }
 
   function hdr(c, s) {
