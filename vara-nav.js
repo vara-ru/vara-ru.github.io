@@ -6,47 +6,76 @@
     { btnId: "vdClans", secId: "cb", label: "Кланы" }
   ];
 
-  const KEEP = new Set([
-    "top-banner",
-    "varaDrawer",
-    "varaDrawerBackdrop",
-    "varaChatModal",
-    "varaDiagBtn",
-    "varaDiagBox"
-  ]);
-
   const TAB_IDS = new Set(["pb", "varaFeedBox", "fb", "cb"]);
+  const DARK_POSTER =
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      '<svg xmlns="http://w3.org" viewBox="0 0 320 180">' +
+      '<rect width="320" height="180" fill="#0d0508"/>' +
+      '<rect x="1" y="1" width="318" height="178" fill="none" stroke="#3a1620" stroke-width="2"/>' +
+      '<polygon points="146,68 146,112 184,90" fill="#b8324a"/>' +
+      '</svg>'
+    );
 
-  function collectSiblings(secEl) {
-    const list = [];
-    let cur = secEl;
+  function isProtected(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return true;
+    const id = el.id || "";
+    if (
+      id === "top-banner" ||
+      id === "varaDrawer" ||
+      id === "varaDrawerBackdrop" ||
+      id === "varaChatModal" ||
+      id === "varaDiagBtn" ||
+      id === "varaDiagBox"
+    ) return true;
+    if (
+      el.querySelector &&
+      el.querySelector("#top-banner, #varaDrawer, #varaChatModal, #varaDiagBtn, [aria-controls='varaDrawer']")
+    ) return true;
+    const txt = (el.textContent || "").trim();
+    if (txt.length < 40 && txt.indexOf("Меню") !== -1) return true;
+    return false;
+  }
+
+  function fixVideos() {
+    document.querySelectorAll("video").forEach((v) => {
+      if (!v.getAttribute("poster")) {
+        v.setAttribute("poster", DARK_POSTER);
+      }
+      v.style.background = "#0d0508";
+      v.style.objectFit = "cover";
+      v.style.maxHeight = "260px";
+    });
+  }
+
+  let hiddenNodes = [];
+
+  function restoreNodes() {
+    hiddenNodes.forEach((el) => {
+      el.hidden = false;
+      el.style.display = "";
+    });
+    hiddenNodes = [];
+  }
+
+  function hideSiblingsAround(sec) {
+    let cur = sec;
     while (cur && cur !== document.body) {
       const parent = cur.parentElement;
       if (!parent) break;
       Array.from(parent.children).forEach((sib) => {
-        if (sib === cur) return;
-        if (KEEP.has(sib.id)) return;
-        if (sib.tagName === "SCRIPT" || sib.tagName === "STYLE") return;
-        if (sib.querySelector("#top-banner, #varaDrawer, #varaChatModal, #varaDiagBtn")) return;
-        list.push(sib);
+        if (sib === cur || isProtected(sib)) return;
+        hiddenNodes.push(sib);
+        sib.hidden = true;
+        sib.style.display = "none";
       });
       cur = parent;
     }
-    return list;
-  }
-
-  let hiddenByTab = [];
-
-  function restoreAll() {
-    hiddenByTab.forEach((el) => {
-      el.hidden = false;
-      el.style.display = "";
-    });
-    hiddenByTab = [];
   }
 
   function openTab(btnId) {
-    restoreAll();
+    restoreNodes();
 
     if (btnId === "vdMyProf" || btnId === "vdEdit") {
       ["varaFeedBox", "fb", "cb"].forEach((id) => {
@@ -82,11 +111,7 @@
         });
         sec.hidden = false;
         sec.style.display = "block";
-        hiddenByTab = collectSiblings(sec);
-        hiddenByTab.forEach((el) => {
-          el.hidden = true;
-          el.style.display = "none";
-        });
+        hideSiblingsAround(sec);
       }
     }
 
@@ -95,6 +120,7 @@
     if (drawer) drawer.classList.remove("open");
     if (backdrop) backdrop.classList.remove("open");
 
+    fixVideos();
     window.__VARA_NAV_STATE = {
       active: btnId,
       items: TABS.map((t) => {
@@ -114,6 +140,24 @@
   window.addEventListener("click", (e) => {
     const btn = e.target && e.target.closest && e.target.closest("#vdMyProf, #vdFeed, #vdFriends, #vdClans, #vdEdit");
     if (!btn) return;
-    setTimeout(() => openTab(btn.id), 0);
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    openTab(btn.id);
   }, true);
+
+  function boot() {
+    if (!document.body) return;
+    fixVideos();
+    if (!window.__VARA_NAV_BOOTED) {
+      window.__VARA_NAV_BOOTED = true;
+      openTab("vdMyProf");
+    }
+  }
+
+  new MutationObserver(fixVideos).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();
