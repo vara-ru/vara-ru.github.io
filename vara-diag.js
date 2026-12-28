@@ -50,7 +50,7 @@
 
   const errors = [];
   window.addEventListener("error", (e) => {
-    if (e && e.message) errors.push(String(e.message).slice(0, 70));
+    if (e && e.message) errors.push(((e.filename || "").split("/").pop() + ":" + (e.lineno || 0) + " " + e.message).slice(0, 90));
   });
   window.addEventListener("unhandledrejection", (e) => {
     if (e && e.reason) errors.push(String(e.reason.message || e.reason).slice(0, 70));
