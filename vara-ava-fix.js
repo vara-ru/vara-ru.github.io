@@ -68,15 +68,18 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
-      await fetch(`${SB_URL}/rest/v1/profiles?${filter}`, {
+      const r = await fetch(`${SB_URL}/rest/v1/profiles?${filter}`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({ [col]: dataUrl }),
         signal: ctrl.signal
       });
+      if (!r.ok) {
+        const msg = await r.text();
+        throw new Error(`PATCH ${r.status} (${col}): ${msg.slice(0, 120)}`);
+      }
       prof[col] = dataUrl;
       localStorage.setItem('vara_cached_profile_v1', JSON.stringify(prof));
-    } catch (_) {
     } finally {
       clearTimeout(timer);
     }
