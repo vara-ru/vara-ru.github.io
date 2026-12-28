@@ -2902,6 +2902,18 @@ function getOrBuildBox(wrap){
     return null;
   }
 
+  let activeTab = "photo";
+  document.addEventListener("click", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
+    if (!el) return;
+    const t = (el.textContent || "").trim();
+    if (/^Фото\s*\(\d+\)$/.test(t)) activeTab = "photo";
+    else if (/^Видео\s*\(\d+\)$/.test(t)) activeTab = "video";
+    else return;
+    const bar = document.getElementById("vVidModeBar");
+    if (bar) bar.style.setProperty("display", activeTab === "video" ? "inline-flex" : "none", "important");
+  }, true);
+
   function syncBar(box) {
     const hdr = findUnifiedHeader(box);
     document.querySelectorAll("#vVidModeBar").forEach((b) => {
@@ -2928,13 +2940,7 @@ function getOrBuildBox(wrap){
       });
       hdr.appendChild(bar);
     }
-    const hasVisiblePhoto = Array.from(box.querySelectorAll("img")).some((im) => {
-      const r = im.getBoundingClientRect();
-      return r.width >= 30 && r.height >= 30;
-    });
-    const stage = box.querySelector("#vVidStage");
-    const active = !hasVisiblePhoto && Boolean(stage && stage.isConnected && stage.getBoundingClientRect().height > 0);
-    bar.classList.toggle("is-hidden", !active);
+    bar.style.setProperty("display", activeTab === "video" ? "inline-flex" : "none", "important");
     bar.querySelectorAll(".v-mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === currentMode);
     });
