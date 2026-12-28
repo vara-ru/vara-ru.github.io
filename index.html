@@ -2762,4 +2762,75 @@ function getOrBuildBox(wrap){
 })();
 </script>
 
+<script id="vara-profile-guard-v1">
+(function () {
+  "use strict";
+
+  function norm(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function detectPageOwner() {
+    const text = (document.body && document.body.innerText) || "";
+    if (text.indexOf("VRAZHE_TAPE") !== -1 || /\bVrazhesk1y\b/i.test(text)) {
+      return "vrazhesk1y";
+    }
+    const nickMatch = text.match(/Ник:\s*([^\n\r]+)/i);
+    if (nickMatch && nickMatch[1]) {
+      return norm(nickMatch[1].split("|")[0]);
+    }
+    return "";
+  }
+
+  function resetVideoElement(video) {
+    if (!video || video.tagName !== "VIDEO") return;
+    try {
+      video.pause();
+      video.currentTime = 0;
+    } catch (_) {}
+  }
+
+  let lastOwner = "";
+
+  function syncIsolation() {
+    const owner = detectPageOwner();
+    if (!owner) return;
+
+    if (lastOwner && lastOwner !== owner) {
+      document.querySelectorAll("video").forEach((v) => {
+        resetVideoElement(v);
+        if (v.dataset.varaOwner && v.dataset.varaOwner !== owner) {
+          v.removeAttribute("src");
+          v.load();
+        }
+      });
+    }
+
+    document.querySelectorAll("video").forEach((v) => {
+      if (!v.dataset.varaOwner || lastOwner !== owner) {
+        v.dataset.varaOwner = owner;
+      }
+    });
+
+    document.documentElement.dataset.varaPageOwner = owner;
+    lastOwner = owner;
+  }
+
+  window.VARA_PROFILE_GUARD = {
+    norm,
+    detectPageOwner,
+    syncIsolation,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncIsolation, { once: true });
+  } else {
+    syncIsolation();
+  }
+
+  const mo = new MutationObserver(syncIsolation);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body></html>
