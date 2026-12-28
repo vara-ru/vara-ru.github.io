@@ -1721,8 +1721,9 @@ function uploadShowcaseFile(cfg, uid, tok, file, folder, onProgress) {
     xhr.setRequestHeader("Content-Type", file.type || (folder === "videos" ? "video/mp4" : "image/jpeg"));
     xhr.setRequestHeader("x-upsert", "true");
     xhr.upload.onprogress = (ev) => {
-      if (onProgress && ev.lengthComputable && ev.total > 0) {
-        onProgress(Math.round((ev.loaded / ev.total) * 100), ev.loaded, ev.total);
+      const total = (ev.lengthComputable && ev.total > 0) ? ev.total : file.size;
+      if (onProgress && total > 0) {
+        onProgress(Math.min(99, Math.round((ev.loaded / total) * 100)), ev.loaded, total);
       }
     };
     xhr.onload = () => {
@@ -1793,13 +1794,13 @@ function getOrBuildBox(wrap){
       const fmtMb = (b) => (b / 1024 / 1024).toFixed(1);
       try {
         for (let i = 0; i < photoFiles.length; i++) {
-          setShowcaseProgress(msg, 0, `Загружаю фото ${i + 1}/${photoFiles.length}: 0%`);
+          setShowcaseProgress(msg, 2, `Загружаю фото ${i + 1}/${photoFiles.length}: 0% (0.0 / ${fmtMb(photoFiles[i].size)} МБ)`);
           photos.push(await uploadShowcaseFile(cfg, uid, tok, photoFiles[i], "photos", (pct, loaded, total) => {
             setShowcaseProgress(msg, pct, `Загружаю фото ${i + 1}/${photoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
           }));
         }
         for (let i = 0; i < videoFiles.length; i++) {
-          setShowcaseProgress(msg, 0, `Загружаю видео ${i + 1}/${videoFiles.length}: 0%`);
+          setShowcaseProgress(msg, 2, `Загружаю видео ${i + 1}/${videoFiles.length}: 0% (0.0 / ${fmtMb(videoFiles[i].size)} МБ)`);
           videos.push(await uploadShowcaseFile(cfg, uid, tok, videoFiles[i], "videos", (pct, loaded, total) => {
             setShowcaseProgress(msg, pct, `Загружаю видео ${i + 1}/${videoFiles.length}: ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} МБ)`);
           }));
