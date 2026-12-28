@@ -2516,8 +2516,10 @@ function getOrBuildBox(wrap){
 
 <style id="vCustomPlayerCss">
   .v-vid-card {
-    width: 100%;
-    height: 92px;
+    width: 100% !important;
+    height: 92px !important;
+    min-height: 92px !important;
+    max-height: 92px !important;
     background: #0d0708;
     border: 1px solid #592229;
     border-radius: 6px;
@@ -2525,11 +2527,13 @@ function getOrBuildBox(wrap){
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 4px;
     color: #f3dcdc;
     cursor: pointer;
     box-sizing: border-box;
     user-select: none;
+    transition: none !important;
+    animation: none !important;
   }
   .v-vid-card-play {
     width: 58px;
@@ -2995,6 +2999,10 @@ function getOrBuildBox(wrap){
       card.className = "v-vid-card";
       card.dataset.vManaged = "1";
       const label = "[" + String(currentMode === "single" ? safePick + 1 : pos + 1).padStart(2, "0") + "]";
+      const cardH = currentMode === "single" ? "168px" : "92px";
+      card.style.setProperty("height", cardH, "important");
+      card.style.setProperty("min-height", cardH, "important");
+      card.style.setProperty("max-height", cardH, "important");
       card.innerHTML = '<div class="v-vid-card-play">▶</div><div>' + label + '</div>';
       card.onclick = (e) => {
         e.preventDefault();
@@ -3013,7 +3021,8 @@ function getOrBuildBox(wrap){
   setInterval(() => {
     const box = findUnifiedBox();
     if (!box) return;
-    const fresh = Array.from(box.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
+    const alreadyStage = box.querySelector("#vVidStage .v-vid-card[data-v-managed='1']");
+    const fresh = alreadyStage ? [] : Array.from(box.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
     if (fresh.length) {
       hostEl = fresh[0].parentElement;
       if (hostEl && box.contains(hostEl)) {
@@ -3029,6 +3038,94 @@ function getOrBuildBox(wrap){
     }
     syncBar(box);
   }, 250);
+})();
+</script>
+
+
+<script id="vPhotoGalleryJs">
+(function () {
+  if (window.__vPhotoGalleryReady) return;
+  window.__vPhotoGalleryReady = true;
+
+  let items = [];
+  let index = 0;
+
+  function ensureViewer() {
+    let ov = document.getElementById("vPhotoOverlay");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "vPhotoOverlay";
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:2147483645;background:rgba(6,3,4,0.96);" +
+      "display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;touch-action:pan-y;";
+    ov.innerHTML =
+      '<div id="vPhCount" style="position:fixed;top:14px;left:14px;z-index:2147483646;color:#f3dcdc;font-size:13px;background:#1a0c0e;border:1px solid #6b2931;border-radius:6px;padding:6px 10px;"></div>' +
+      '<button id="vPhClose" type="button" style="position:fixed;top:12px;right:12px;z-index:2147483646;width:44px;height:44px;border-radius:8px;border:1px solid #6b2931;background:#1a0c0e;color:#fff;font-size:26px;line-height:1;cursor:pointer;">×</button>' +
+      '<button id="vPhPrev" type="button" style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:2147483646;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">‹</button>' +
+      '<button id="vPhNext" type="button" style="position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:2147483646;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">›</button>' +
+      '<img id="vPhImg" alt="" style="max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;display:block;user-select:none;">';
+    document.body.appendChild(ov);
+
+    const hide = () => {
+      ov.style.display = "none";
+      ov.querySelector("#vPhImg").removeAttribute("src");
+    };
+    const move = (d) => {
+      if (items.length < 2) return;
+      index = (index + d + items.length) % items.length;
+      draw();
+    };
+    ov.querySelector("#vPhClose").onclick = (e) => { e.stopPropagation(); hide(); };
+    ov.querySelector("#vPhPrev").onclick = (e) => { e.stopPropagation(); move(-1); };
+    ov.querySelector("#vPhNext").onclick = (e) => { e.stopPropagation(); move(1); };
+    ov.onclick = (e) => {
+      if (e.target.id === "vPhotoOverlay") hide();
+    };
+
+    let sx = 0, sy = 0;
+    ov.addEventListener("touchstart", (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) { sx = t.clientX; sy = t.clientY; }
+    }, { passive: true });
+    ov.addEventListener("touchend", (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+      else if (dy > 75 && Math.abs(dy) > Math.abs(dx)) hide();
+    }, { passive: true });
+    return ov;
+  }
+
+  function draw() {
+    const ov = ensureViewer();
+    ov.querySelector("#vPhImg").src = items[index] || "";
+    ov.querySelector("#vPhCount").textContent = (index + 1) + " / " + items.length;
+    const showNav = items.length > 1 ? "block" : "none";
+    ov.querySelector("#vPhPrev").style.display = showNav;
+    ov.querySelector("#vPhNext").style.display = showNav;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("#vPhotoOverlay, #vStandalonePlayer, button, input, textarea, select")) return;
+    const box = document.querySelector(".v-unified-box-lock") || document;
+    const img = e.target.closest ? e.target.closest("img") : null;
+    if (!img || !box.contains(img)) return;
+    const r = img.getBoundingClientRect();
+    const s = img.getAttribute("src") || img.currentSrc || "";
+    if (!s || r.width < 40 || r.height < 40) return;
+    const allImgs = Array.from(box.querySelectorAll("img")).filter((el) => {
+      const er = el.getBoundingClientRect();
+      return Boolean((el.getAttribute("src") || el.currentSrc) && er.width >= 40 && er.height >= 40);
+    });
+    items = allImgs.map((el) => el.getAttribute("src") || el.currentSrc || "");
+    index = Math.max(0, allImgs.indexOf(img));
+    e.preventDefault();
+    e.stopPropagation();
+    const ov = ensureViewer();
+    draw();
+    ov.style.display = "flex";
+  }, true);
 })();
 </script>
 
