@@ -145,9 +145,9 @@
       const h = hdr(cfg, ses);
       const pingTable = async (name, hint) => {
         try {
-          const r = await origFetch(base + "/rest/v1/" + name + "?select=id&limit=1&diag_probe=1", { headers: h, cache: "no-store" });
-          const explain = r.status === 401 ? "нужен вход (401)" : (r.status === 403 ? "нет прав RLS (403)" : (r.status === 404 ? "нет таблицы (404)" : "код " + r.status));
-          add("Таблица " + name, r.ok, String(r.status), hint + ": " + explain);
+          const r = await origFetch(base + "/rest/v1/" + name + "?select=*&limit=1", { headers: h, cache: "no-store" });
+          const body = r.ok ? "" : (" " + (await r.text()).slice(0, 80));
+          add("Таблица " + name, r.ok, String(r.status) + body, hint + ": код " + r.status + body);
         } catch (_) {
           add("Таблица " + name, false, "NET", hint + ": обрыв соединения");
         }
