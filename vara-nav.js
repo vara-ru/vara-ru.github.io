@@ -138,4 +138,5 @@
     hideSectionsOnProfile();
     updateNavState("profile");
   }
+  if (typeof updateNavState === "function") updateNavState("profile");
 })();
