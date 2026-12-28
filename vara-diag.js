@@ -64,7 +64,7 @@
   }
 
   function mount() {
-    if (document.getElementById("varaDiagBtn")) return;
+    if (!document.body || document.getElementById("varaDiagBtn")) return;
     const c = getCfg();
     const s = getSes(c);
     if (!isAdmin(s)) return;

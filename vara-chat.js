@@ -68,7 +68,7 @@
   let peer = "Do_doma";
 
   function mountModal() {
-    if (document.getElementById("varaChatModal")) return;
+    if (!document.body || document.getElementById("varaChatModal")) return;
     const modal = mk(
       "div",
       "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:12px;"
