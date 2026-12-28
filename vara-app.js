@@ -307,44 +307,8 @@
   }
 
 
-  function releaseVideos(root) {
-    if (!root || !root.querySelectorAll) return;
-    root.querySelectorAll("video").forEach(function (v) {
-      try {
-        v.pause();
-        v.removeAttribute("src");
-        v.load();
-      } catch (_) {}
-    });
-  }
-
-  function clearBlockingOverlays() {
-    var doc = global.document;
-    if (!doc || !doc.querySelectorAll) return;
-    doc.querySelectorAll("body > div").forEach(function (el) {
-      if (el.id === "varaRetroCard" || el.id === "vCardShowcase") return;
-      var st = global.getComputedStyle ? global.getComputedStyle(el) : el.style;
-      if (st && st.position === "fixed" && Number(st.zIndex || 0) >= 900) {
-        el.style.display = "none";
-        el.style.pointerEvents = "none";
-      }
-    });
-  }
-
   if (global.document && global.document.addEventListener && !global.__varaModeCaptureBound) {
     global.__varaModeCaptureBound = true;
-    ["pointerdown", "touchstart", "mousedown"].forEach(function (evtName) {
-      global.document.addEventListener(evtName, function (e) {
-        var t = e.target;
-        if (!t || !t.closest) return;
-        var sc = global.document.getElementById("vCardShowcase");
-        if (sc && sc.contains(t) && t.closest("[data-va-mode], [data-va-tab], [data-va-nav]")) {
-          e.stopPropagation();
-          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-        }
-      }, true);
-    });
-
     global.document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
@@ -359,9 +323,6 @@
       e.preventDefault();
       e.stopPropagation();
       if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-
-      clearBlockingOverlays();
-      releaseVideos(sc);
 
       var prof = global.cachedProfile || readCache() || {};
       var pList = Array.isArray(prof.showcase_photos) ? prof.showcase_photos : [];
