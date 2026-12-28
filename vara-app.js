@@ -3,7 +3,7 @@
 
   var state = {
     tab: "photo",
-    mode: "grid",
+    mode: "single",
     videoIdx: 0,
     lastSig: "",
     loading: false
@@ -71,11 +71,13 @@
       "#vCardShowcase .va-modes,#vCardShowcase .va-tabs{display:flex;gap:4px;}" +
       "#vCardShowcase .va-btn{background:#1b0a0d;border:1px solid #4a1f24;color:#c9a3a8;font-size:11px;padding:3px 7px;cursor:pointer;}" +
       "#vCardShowcase .va-btn.active{background:#3a1319;border-color:#9e3c4a;color:#fff;font-weight:700;}" +
-      "#vCardShowcase .va-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;}" +
-      "#vCardShowcase .va-grid img,#vCardShowcase .va-grid video{width:100%;height:84px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}" +
-      "#vCardShowcase .va-single{margin-top:6px;}" +
-      "#vCardShowcase .va-single video{width:100%;max-height:260px;display:block;background:#090405;border:1px solid #2b1215;}" +
-      "#vCardShowcase .va-nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#d4af37;}";
+      "#vCardShowcase .va-strip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 6px;}" +
+      "#vCardShowcase .va-num{min-width:34px;padding:3px 6px;background:#1b0a0d;border:1px solid #4a1f24;color:#c9a3a8;font-size:11px;cursor:pointer;flex:0 0 auto;}" +
+      "#vCardShowcase .va-num.active{background:#3a1319;border-color:#9e3c4a;color:#fff;font-weight:700;}" +
+      "#vCardShowcase .va-single{margin-top:4px;}" +
+      "#vCardShowcase .va-single video{width:100%;max-width:210px;aspect-ratio:9/16;max-height:320px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}" +
+      "#vCardShowcase .va-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;}" +
+      "#vCardShowcase .va-grid img,#vCardShowcase .va-grid video{width:100%;aspect-ratio:9/16;max-height:150px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}";
     doc.head.appendChild(st);
   }
 
@@ -110,31 +112,28 @@
       if (!vList.length) {
         bodyHtml = '<div style="font-size:12px;color:#b8a0a0;padding:6px 0;">Пусто</div>';
       } else if (state.mode === "single") {
-        if (state.videoIdx < 0) state.videoIdx = vList.length - 1;
-        if (state.videoIdx >= vList.length) state.videoIdx = 0;
-        var cur = vList[state.videoIdx];
+        var ordered = vList.slice().reverse();
+        if (state.videoIdx < 0) state.videoIdx = ordered.length - 1;
+        if (state.videoIdx >= ordered.length) state.videoIdx = 0;
+        var cur = ordered[state.videoIdx];
         var cap = mediaTitle(cur);
-        var nav = "";
-        if (vList.length > 1) {
-          var num = String(state.videoIdx + 1).padStart(2, "0");
-          var tot = String(vList.length).padStart(2, "0");
-          nav =
-            '<div class="va-nav">' +
-            '<button type="button" class="va-btn" data-va-nav="-1">‹</button>' +
-            "<span>[" + num + " / " + tot + "]</span>" +
-            '<button type="button" class="va-btn" data-va-nav="1">›</button>' +
-            "</div>";
-        }
+        var strip =
+          '<div class="va-strip">' +
+          ordered.map(function (_, idx) {
+            var label = "[" + String(idx + 1).padStart(2, "0") + "]";
+            return '<button type="button" class="va-num' + (idx === state.videoIdx ? " active" : "") + '" data-va-idx="' + idx + '">' + label + "</button>";
+          }).join("") +
+          "</div>";
         bodyHtml =
+          strip +
           '<div class="va-single">' +
           (cap ? '<div style="font-size:12px;color:#f0e3e5;margin-bottom:4px;">' + esc(cap) + "</div>" : "") +
           '<video controls playsinline preload="metadata" src="' + esc(safeMediaUrl(cur)) + '"></video>' +
-          nav +
           "</div>";
       } else {
         bodyHtml =
           '<div class="va-grid">' +
-          vList.map(function (item) {
+          vList.slice().reverse().map(function (item) {
             return '<video controls playsinline preload="none" src="' + esc(safeMediaUrl(item)) + '"></video>';
           }).join("") +
           "</div>";
@@ -317,8 +316,9 @@
 
       var modeBtn = t.closest("[data-va-mode]");
       var tabBtn = t.closest("[data-va-tab]");
+      var idxBtn = t.closest("[data-va-idx]");
       var navBtn = t.closest("[data-va-nav]");
-      if (!modeBtn && !tabBtn && !navBtn) return;
+      if (!modeBtn && !tabBtn && !idxBtn && !navBtn) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -330,9 +330,11 @@
 
       if (modeBtn) {
         state.mode = modeBtn.getAttribute("data-va-mode") === "single" ? "single" : "grid";
-        if (state.mode === "single") state.tab = "video";
+        if (state.mode === "single") { state.tab = "video"; state.videoIdx = 0; }
       } else if (tabBtn) {
         state.tab = tabBtn.getAttribute("data-va-tab") === "video" ? "video" : "photo";
+      } else if (idxBtn) {
+        state.videoIdx = Number(idxBtn.getAttribute("data-va-idx")) || 0;
       } else if (navBtn) {
         state.videoIdx += Number(navBtn.getAttribute("data-va-nav")) || 0;
       }
