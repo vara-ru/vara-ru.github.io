@@ -9,6 +9,15 @@
   let homeMark = null;
   let editOpened = false;
 
+  function getProfileEditBtn() {
+    const byId = getProfileEditBtn();
+    if (byId) return byId;
+    return Array.from(document.querySelectorAll("button, a")).find((el) => {
+      if (el.id === "vdEdit" || (el.closest && el.closest("#varaDrawer, #varaTabStage"))) return false;
+      return (el.textContent || "").trim() === "Редактировать профиль";
+    }) || null;
+  }
+
   function findEditBox() {
     const saveBtn = Array.from(document.querySelectorAll("button"))
       .find((b) => (b.textContent || "").includes("Сохранить профиль"));
@@ -29,7 +38,7 @@
   }
 
   function hideSections() {
-    const tog = document.getElementById("varaEditToggle");
+    const tog = getProfileEditBtn();
     if (tog) {
       tog.hidden = true;
       tog.style.setProperty("display", "none", "important");
@@ -171,7 +180,7 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       restore();
-      const tog = document.getElementById("varaEditToggle");
+      const tog = getProfileEditBtn();
       if (tog) tog.click();
       setTimeout(() => {
         const box = findEditBox();
