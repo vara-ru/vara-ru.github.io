@@ -1,6 +1,11 @@
 (() => {
   function getSes() {
-    const c = window.__VARA_SB_CFG;
+    let c = window.__VARA_SB_CFG;
+    if (!c || !c.url) {
+      const sc = document.getElementById("vauthFix");
+      const m = sc && sc.textContent.match(/var CFG = (\{[^\n]+\});/);
+      if (m) { try { c = JSON.parse(m[1]); } catch (_) {} }
+    }
     if (!c || !c.url) return null;
     const ref = c.ref || (c.url.match(/https:\/\/([a-z0-9-]+)\./i) || [])[1];
     if (!ref) return null;
