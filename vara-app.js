@@ -23,15 +23,11 @@
     if (typeof item === "string") {
       raw = item;
     } else if (item && typeof item === "object") {
-      raw = item.url || item.src || item.publicUrl || item.href || item.path || "";
+      raw = item.url || item.src || item.publicUrl || item.signedUrl || item.href || item.path || item.data || "";
     }
     var s = String(raw || "").trim();
-    if (!s) return "";
-    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s)) return s;
-    if (/^data:video\/(mp4|webm|quicktime);base64,/i.test(s)) return s;
-    if (typeof global.varaSafeUrl === "function") return global.varaSafeUrl(s);
-    if (s[0] === "/" || /^https?:\/\//i.test(s)) return s;
-    return "";
+    if (!s || /^\s*javascript:/i.test(s) || /^\s*data:text\/html/i.test(s)) return "";
+    return s;
   }
 
   function mediaTitle(item) {
