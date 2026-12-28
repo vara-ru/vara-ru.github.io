@@ -799,7 +799,7 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
       + '<div class="vr-right"><h3>' + esc(uname) + '</h3>'
       + (isOwner && ORIG_INFO
           ? '<div class="vr-info-orig">' + cleanHtml(ORIG_INFO) + '</div><div class="vr-kv"><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div></div>'
-          : '<div class="vr-kv"><div class="vr-k">Логин</div><div class="vr-v">@' + esc(uname) + '</div><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div><div class="vr-k">Режим</div><div class="vr-v">' + (own ? "пользователь" : "гость") + '</div></div>')
+          : '<div class="vr-kv"><div class="vr-k">Логин</div><div class="vr-v">@' + esc(uname) + '</div><div class="vr-k">Клан</div><div class="vr-v">' + esc(clanName) + '</div><div class="vr-k">Режим</div><div class="vr-v">' + (own ? "пользователь" : "пользователь") + '</div></div>')
       + (isOwner ? cleanHtml(ORIG_SHOWCASE) : "")
       + '<div id="varaWallSlot"></div></div></div>';
     const wallSlot = document.getElementById("varaWallSlot");
