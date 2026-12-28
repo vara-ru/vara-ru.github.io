@@ -676,81 +676,6 @@ html, body { min-width: 0 !important; overflow-x: hidden !important; }
 .v-sc-grid img,.v-sc-grid video{width:100%;max-height:160px;object-fit:cover;border:1px solid #3a1616;background:#000;display:block}
 </style><script src="./supabase.js?v=5"></script>
 <script>(function(){var c=false;document.addEventListener("compositionstart",function(){c=true},true);document.addEventListener("compositionend",function(){c=false},true);window.__vTyping=function(){var a=document.activeElement;return c||!!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.isContentEditable))};var _si=window.setInterval;window.setInterval=function(fn,ms){return _si(function(){if(window.__vTyping())return;return fn.apply(this,arguments)},ms)};})();</script><style>#varaRetroCard:has(.vr-info-orig) #vProfileLive{display:none!important}</style><style>#varaRetroCard:not(:has(.vr-info-orig)) #vProfileLive{display:block!important}</style><style id="vVitScroll">#vShowcaseGrid,#vUserShowcaseBox>div:last-child,.v-showcase-grid{max-height:220px!important;overflow-y:auto!important;padding-right:4px;scrollbar-width:thin;scrollbar-color:#6e262e #160609}#vShowcaseGrid::-webkit-scrollbar,#vUserShowcaseBox>div:last-child::-webkit-scrollbar,.v-showcase-grid::-webkit-scrollbar{width:6px}#vShowcaseGrid::-webkit-scrollbar-thumb,#vUserShowcaseBox>div:last-child::-webkit-scrollbar-thumb,.v-showcase-grid::-webkit-scrollbar-thumb{background:#6e262e;border-radius:3px}</style>
-<style id="vShowcaseSizeFix">
-  .v-uni-grid video,
-  [id*="Showcase"] video,
-  [id*="showcase"] video,
-  [class*="showcase"] video {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9 !important;
-    max-height: 260px !important;
-    object-fit: contain !important;
-    background: #000 !important;
-    border-radius: 4px !important;
-    display: block !important;
-  }
-  .v-uni-grid img,
-  [id*="Showcase"] img,
-  [id*="showcase"] img,
-  [class*="showcase"] img {
-    cursor: zoom-in !important;
-  }
-</style>
-
-
-<style id="vStableVideoCss">video{width:100%!important;max-width:100%!important;height:200px!important;background:#000!important;display:block!important;object-fit:contain!important;box-sizing:border-box!important;transform:translateZ(0);}</style>
-
-<style id="vPlayerZeroJumpCss">
-  #vStandalonePlayer {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    overflow: hidden !important;
-    justify-content: center !important;
-    align-items: center !important;
-  }
-  #vStandalonePlayer #vSpVideo {
-    width: 100% !important;
-    max-width: 720px !important;
-    height: 240px !important;
-    min-height: 240px !important;
-    max-height: 240px !important;
-    flex: 0 0 240px !important;
-    object-fit: contain !important;
-    background: #000 !important;
-    display: block !important;
-    transform: none !important;
-  }
-  #vStandalonePlayer #vSpBar {
-    width: 100% !important;
-    max-width: 720px !important;
-    height: 84px !important;
-    min-height: 84px !important;
-    max-height: 84px !important;
-    flex: 0 0 84px !important;
-    justify-content: space-between !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-  #vStandalonePlayer #vSpToggle {
-    min-width: 96px !important;
-    text-align: center !important;
-  }
-  #vStandalonePlayer #vSpMute {
-    min-width: 84px !important;
-    text-align: center !important;
-  }
-  #vStandalonePlayer #vSpTime {
-    font-variant-numeric: tabular-nums !important;
-    min-width: 78px !important;
-    text-align: right !important;
-    white-space: nowrap !important;
-  }
-</style>
-
 </head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
 const U="https://"+"hysonxcuylcjbwlmnjyt"+".supabase.co";
 const K="sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
@@ -2251,243 +2176,7 @@ function getOrBuildBox(wrap){
 </script>
 
 <script>(function(){function patch(el){if(!el||el.dataset.vCyrFix)return;el.dataset.vCyrFix="1";var comp="",before="",start=0,end=0;el.addEventListener("compositionstart",function(){comp="";before=el.value;start=el.selectionStart||0;end=el.selectionEnd||0},true);el.addEventListener("compositionupdate",function(e){if(e.data)comp=e.data},true);el.addEventListener("compositionend",function(e){var txt=e.data||comp;comp="";if(!txt)return;setTimeout(function(){if(el.value.indexOf(txt)===-1){el.value=before.slice(0,start)+txt+before.slice(end);try{el.setSelectionRange(start+txt.length,start+txt.length)}catch(_){}el.dispatchEvent(new Event("input",{bubbles:true}))}},0)},true);el.addEventListener("beforeinput",function(e){if(e.data&&/[а-яА-ЯёЁ]/.test(e.data)&&!e.isComposing){var v=el.value,a=el.selectionStart||0,b=el.selectionEnd||0;setTimeout(function(){if(el.value===v){el.value=v.slice(0,a)+e.data+v.slice(b);try{el.setSelectionRange(a+e.data.length,a+e.data.length)}catch(_){}el.dispatchEvent(new Event("input",{bubbles:true}))}},0)}},true)}setInterval(function(){document.querySelectorAll("textarea,input[type=text],input:not([type])").forEach(patch)},250);document.addEventListener("focusin",function(e){if(e.target&&(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))patch(e.target)},true)})();</script><script>(function(){function sync(){var c=document.getElementById("varaRetroCard");if(!c)return;var isAdm=!!c.querySelector(".vr-info-orig");var live=document.getElementById("vProfileLive");if(isAdm){if(live)live.style.display="none";return}if(live)live.style.display="block";var ava=document.getElementById("vAvaBox");var h3=c.querySelector(".vr-right h3");if(!ava||c.querySelector(".v-user-hero"))return;var bar=document.createElement("div");bar.className="v-user-hero";bar.style.cssText="display:flex;align-items:flex-end;gap:14px;margin:-52px 0 14px;position:relative;z-index:8;";ava.style.cssText="width:112px;height:112px;flex:0 0 112px;margin:0;border:2px solid #8a2c2c;border-radius:6px;background:#160609;overflow:hidden;";bar.appendChild(ava);if(h3){var nick=document.createElement("div");nick.textContent=h3.textContent.trim();nick.style.cssText="font-size:26px;font-weight:700;color:#fff;padding-bottom:6px;line-height:1.15;";bar.appendChild(nick);h3.style.display="none"}c.insertBefore(bar,c.firstChild)}document.addEventListener("DOMContentLoaded",function(){setTimeout(sync,600);setTimeout(sync,1500)});setTimeout(sync,600);setTimeout(sync,1500)})();</script><script>(function(){if(window.__VARA_CORE_READY__)return;window.__VARA_CORE_READY__=true;var ONLINE_MS=120000,KEY="v_seen_cache",cache={},sbRef=null,myName="",subDone=false;try{cache=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(_){}function save(){try{localStorage.setItem(KEY,JSON.stringify(cache))}catch(_){}}function typing(){var a=document.activeElement;return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.isContentEditable))}function getSb(){if(sbRef)return sbRef;if(window.sb&&typeof window.sb.from==="function")return sbRef=window.sb;for(var k in window){try{var v=window[k];if(v&&typeof v.from==="function"&&v.auth&&typeof v.auth.getUser==="function")return sbRef=v}catch(_){}}return null}function sub(cl){if(subDone||!cl||typeof cl.channel!=="function")return;subDone=true;try{cl.channel("vara-presence").on("postgres_changes",{event:"*",schema:"public",table:"profiles"},function(p){var r=p&&p.new;if(r&&r.username){cache[r.username.toLowerCase()]=r.last_seen||"";save();sync()}}).subscribe()}catch(_){}}async function preload(){var cl=getSb();if(!cl)return;sub(cl);try{var r=await cl.from("profiles").select("username,last_seen");(r&&r.data||[]).forEach(function(row){if(row&&row.username)cache[row.username.toLowerCase()]=row.last_seen||""});save();sync()}catch(_){}}async function ping(){var cl=getSb();if(!cl)return;try{var r=await cl.auth.getUser();var u=r&&r.data&&r.data.user;if(!u)return;var now=new Date().toISOString();await cl.from("profiles").update({last_seen:now}).eq("id",u.id);var p=await cl.from("profiles").select("username").eq("id",u.id).limit(1);var row=p&&p.data&&p.data[0];if(row&&row.username){myName=row.username.trim();cache[myName.toLowerCase()]=now;save();sync()}}catch(_){}}function curName(c){var t=c.textContent||"";if(/Анкета :: Vrazhesk1y/i.test(t))return"Vrazhesk1y";var h3=c.querySelector(".vr-right h3");if(h3&&h3.textContent.trim())return h3.textContent.trim();var m=t.match(/Ник:\s*([^\s\n]+)/i);if(m)return m[1].trim();var h3=c.querySelector(".vr-right h3");return h3?h3.textContent.trim():""}function sync(){if(typing())return;var c=document.getElementById("varaRetroCard");if(!c)return;var uname=curName(c);var isAdm=/^(vrazhesk1y|vrazheskiy)$/i.test(uname)||/Анкета :: Vrazhesk1y/i.test(c.textContent||"");var isOwn=(myName&&uname&&myName.toLowerCase()===uname.toLowerCase())||!!document.getElementById("vSaveAllBtn")||Array.from(c.querySelectorAll("button")).some(function(b){return /Редактировать профиль/i.test(b.textContent||"")});c.querySelectorAll("button,a").forEach(function(b){if(/^Изменить$/i.test((b.textContent||"").trim())){var want=(isOwn||isAdm)?"":"none";if(b.style.display!==want)b.style.display=want}});if(!uname)return;var ts=cache[uname.toLowerCase()];var on=(isOwn||/Редактировать профиль/i.test(c.textContent||""))?true:(!!ts&&(Date.now()-Date.parse(ts))<ONLINE_MS);var ava=document.getElementById("vAvaBox");if(ava){if(getComputedStyle(ava).position==="static")ava.style.position="relative";if(ava.style.overflow!=="visible")ava.style.overflow="visible";var dot=ava.querySelector(".v-ava-dot");if(!dot){dot=document.createElement("span");dot.className="v-ava-dot";dot.style.cssText="position:absolute;right:4px;bottom:4px;width:11px;height:11px;border-radius:50%;border:2px solid #160609;box-shadow:0 0 0 1px rgba(0,0,0,.6);z-index:12;";ava.appendChild(dot)}var bg=on?"rgb(57, 211, 83)":"rgb(229, 83, 75)";if(dot.style.backgroundColor!==bg)dot.style.backgroundColor=bg}c.querySelectorAll("div,td,span,p").forEach(function(el){if(el.children.length>2)return;var tx=(el.textContent||"").trim();if(/^Статус:\s*(онлайн|в сети|online|офлайн|не в сети|offline)$/i.test(tx)){var next="Статус: "+(on?"онлайн":"не в сети");if(el.textContent!==next)el.textContent=next}})}window.__VARA_CORE__={sync:sync,preload:preload,ping:ping,cache:cache};document.addEventListener("visibilitychange",function(){if(!document.hidden){ping();preload()}});setInterval(sync,250);setInterval(preload,15000);setInterval(ping,45000);preload();ping()})();</script><script>(function(){if(window.__VARA_LINKS_READY__)return;window.__VARA_LINKS_READY__=true;function esc(v){return String(v).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]})}function render(){var c=document.getElementById("varaRetroCard");if(!c)return;var isAdm=/Анкета :: Vrazhesk1y/i.test(c.textContent||"");var old=document.getElementById("vUserLinksBox");if(isAdm){if(old)old.remove();return}var live=document.getElementById("vProfileLive");if(!live)return;var raw="";live.querySelectorAll("tr").forEach(function(tr){var td=tr.querySelectorAll("td");if(td.length>=2&&/Контакты/i.test(td[0].textContent||"")){var t=(td[1].textContent||"").trim();if(t&&!/^не указано$/i.test(t))raw=t}});var items=raw?raw.split(/[\n,;]+/).map(function(x){return x.trim()}).filter(Boolean):[];if(!items.length){if(old)old.remove();return}var sig=items.join("|");if(old&&old.dataset.sig===sig)return;var box=old||document.createElement("div");box.id="vUserLinksBox";box.dataset.sig=sig;box.style.cssText="margin-top:10px;border:1px solid #4a1a1f;background:#160609;padding:8px 10px;font-size:12px;";var html="<div style=\"font-weight:700;margin-bottom:6px;color:#e6c7c9;\">:: Где найти ::</div>";items.forEach(function(it){html+="<div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px solid rgba(255,255,255,.06);\"><span>"+esc(it)+"</span><button type=\"button\" data-copy=\""+esc(it)+"\" style=\"background:#2a0e12;color:#f2d7d9;border:1px solid #6e262e;padding:2px 7px;font-size:11px;cursor:pointer;\">копировать</button></div>"});box.innerHTML=html;if(!old)live.insertAdjacentElement("afterend",box)}document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#vUserLinksBox button[data-copy]"):null;if(!b)return;var val=b.getAttribute("data-copy")||"";if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(val).catch(function(){})}var prev=b.textContent;b.textContent="готово";setTimeout(function(){b.textContent=prev},1000)});setInterval(render,600);render()})();</script><script>(function(){if(window.__VARA_SHOWCASE_READY__)return;window.__VARA_SHOWCASE_READY__=true;var sbRef=null,cache={},lastKey="";function esc(v){return String(v).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]})}function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""}function getSb(){if(sbRef)return sbRef;if(window.sb&&typeof window.sb.from==="function")return sbRef=window.sb;for(var k in window){try{var v=window[k];if(v&&typeof v.from==="function"&&v.auth&&typeof v.auth.getUser==="function")return sbRef=v}catch(_){}}return null}function curName(c){var t=c.textContent||"";if(/Анкета :: Vrazhesk1y/i.test(t))return"Vrazhesk1y";var h3=c.querySelector(".vr-right h3");if(h3&&h3.textContent.trim())return h3.textContent.trim();var m=t.match(/Ник:\s*([^\s\n]+)/i);if(m)return m[1].trim();var h3=c.querySelector(".vr-right h3");return h3?h3.textContent.trim():""}function pickItems(row){if(!row)return[];var out=[];Object.keys(row).forEach(function(k){if(!/showcase|gallery|media|photo|video|vitrina/i.test(k))return;var val=row[k];if(!val)return;var list=Array.isArray(val)?val:String(val).split(/[\n,;]+/);list.forEach(function(x){var u=safeUrl(typeof x==="string"?x:(x&&x.url));if(u&&out.indexOf(u)===-1)out.push(u)})});return out.slice(0,6)}async function loadUser(uname){var cl=getSb();if(!cl||!uname)return;try{var r=await cl.from("profiles").select("*").ilike("username",uname).limit(1);var row=r&&r.data&&r.data[0];cache[uname.toLowerCase()]=pickItems(row);paint()}catch(_){}}function paint(){var c=document.getElementById("varaRetroCard");if(!c)return;var uname=curName(c);var isAdm=/^(vrazhesk1y|vrazheskiy)$/i.test(uname)||/Анкета :: Vrazhesk1y/i.test(c.textContent||"");var old=document.getElementById("vUserShowcaseBox");if(isAdm||!uname){if(old)old.remove();return}var key=uname.toLowerCase();if(key!==lastKey){lastKey=key;if(!(key in cache))loadUser(uname)}var items=cache[key]||[];if(!items.length){if(old)old.remove();return}var sig=key+":"+items.join("|");if(old&&old.dataset.sig===sig)return;var box=old||document.createElement("div");box.id="vUserShowcaseBox";box.dataset.sig=sig;box.style.cssText="margin-top:10px;border:1px solid #4a1a1f;background:#160609;padding:8px 10px;font-size:12px;";var html="<div style=\"font-weight:700;margin-bottom:6px;color:#e6c7c9;\">:: Витрина ::</div><div style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;\">";items.forEach(function(u){var su=esc(u);if(/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)){html+="<a href=\""+su+"\" target=\"_blank\" rel=\"noopener\"><img src=\""+su+"\" style=\"width:100%;height:96px;object-fit:cover;border:1px solid #4a1a1f;display:block;\"></a>"}else if(/\.(mp4|webm|mov)(\?|$)/i.test(u)){html+="<video src=\""+su+"\" controls playsinline style=\"width:100%;height:96px;object-fit:cover;border:1px solid #4a1a1f;background:#000;\"></video>"}else{html+="<a href=\""+su+"\" target=\"_blank\" rel=\"noopener\" style=\"display:flex;align-items:center;justify-content:center;height:96px;border:1px solid #6e262e;background:#2a0e12;color:#f2d7d9;text-decoration:none;padding:6px;text-align:center;\">открыть видео</a>"}});html+="</div>";box.innerHTML=html;var anchor=document.getElementById("vUserLinksBox")||document.getElementById("vProfileLive");if(anchor&&!old)anchor.insertAdjacentElement("afterend",box)}setInterval(paint,600);paint()})();</script><script>(function(){if(window.__VARA_VIT_SCROLL__)return;window.__VARA_VIT_SCROLL__=true;setInterval(function(){document.querySelectorAll("div,section").forEach(function(box){var fc=box.firstElementChild;if(!fc||!/^::\s*Витрина\s*::$/i.test((fc.textContent||"").trim()))return;box.querySelectorAll("div").forEach(function(g){var items=Array.from(g.children).filter(function(ch){return ch.querySelector&&ch.querySelector("img,video,a")});if(items.length>=2){g.style.overflowY="auto";g.style.overflowX="hidden";g.style.paddingRight="4px";g.style.scrollbarWidth="thin";g.style.scrollbarColor="#6e262e #160609";if(items.length>4){var r0=items[0].getBoundingClientRect().top;var r4=items[4].getBoundingClientRect().top;var h=Math.round(r4-r0);if(h>80)g.style.maxHeight=h+"px"}else{g.style.maxHeight=""}}})})},500)})();</script><script>
-(function initShowcaseLightbox() {
-  let gallery = [];
-  let curIdx = 0;
 
-  function readAuthFromStorage(mediaUrl) {
-    let token = "", uid = "", apikey = "", baseUrl = "";
-    if (mediaUrl) {
-      const um = String(mediaUrl).match(/^(https?:\/\/[^/]+)\/storage\/v1\//);
-      if (um) baseUrl = um[1];
-    }
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const raw = localStorage.getItem(localStorage.key(i));
-        if (!raw) continue;
-        if (!baseUrl) {
-          const bm = raw.match(/https?:\/\/[a-z0-9-]+\.supabase\.co/i);
-          if (bm) baseUrl = bm[0];
-        }
-        if (raw[0] !== "{") continue;
-        let obj;
-        try { obj = JSON.parse(raw); } catch (_) { continue; }
-        const cand = obj.access_token
-          || (obj.currentSession && obj.currentSession.access_token)
-          || (obj.session && obj.session.access_token)
-          || (obj.data && obj.data.session && obj.data.session.access_token)
-          || "";
-        if (typeof cand === "string" && cand.split(".").length === 3) {
-          try {
-            const payload = JSON.parse(atob(cand.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-            if (payload.role === "authenticated" && payload.sub) {
-              token = cand;
-              uid = payload.sub;
-            }
-          } catch (_) {}
-        }
-        if (!apikey && typeof obj.key === "string" && obj.key.length > 20) apikey = obj.key;
-        if (!apikey && typeof obj.anonKey === "string" && obj.anonKey.length > 20) apikey = obj.anonKey;
-      }
-    } catch (_) {}
-    return { token, uid, apikey: "sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr", baseUrl };
-  }
-  function ensureModal() {
-    let modal = document.getElementById("vMediaModal");
-    if (modal) return modal;
-    modal = document.createElement("div");
-    modal.id = "vMediaModal";
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:999999;background:rgba(8,4,5,0.96);" +
-      "display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;touch-action:pan-y;";
-    modal.innerHTML =
-      '<div id="vMediaCounter" style="position:fixed;top:16px;left:16px;z-index:1000001;color:#f3dcdc;font-size:14px;background:rgba(29,13,16,0.88);padding:6px 12px;border-radius:6px;border:1px solid #6b2931;"></div>' +
-      '<button id="vMediaClose" type="button" style="position:fixed;top:12px;right:12px;z-index:1000001;width:48px;height:48px;border:1px solid #6b2931;border-radius:8px;background:rgba(29,13,16,0.92);color:#f3dcdc;font-size:28px;line-height:1;cursor:pointer;">×</button>' +
-      '<button id="vMediaPrev" type="button" style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:1000001;width:46px;height:72px;border:1px solid #6b2931;border-radius:8px;background:rgba(29,13,16,0.78);color:#f3dcdc;font-size:32px;line-height:1;cursor:pointer;">‹</button>' +
-      '<button id="vMediaNext" type="button" style="position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:1000001;width:46px;height:72px;border:1px solid #6b2931;border-radius:8px;background:rgba(29,13,16,0.78);color:#f3dcdc;font-size:32px;line-height:1;cursor:pointer;">›</button>' +
-      '<div id="vMediaBody" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>';
-    document.body.appendChild(modal);
-
-    const close = () => {
-      modal.style.display = "none";
-      const body = modal.querySelector("#vMediaBody");
-      if (body) body.innerHTML = "";
-    };
-    const step = (delta) => {
-      if (gallery.length < 2) return;
-      curIdx = (curIdx + delta + gallery.length) % gallery.length;
-      renderSlide();
-    };
-    modal.querySelector("#vMediaClose").onclick = (e) => { e.stopPropagation(); close(); };
-    modal.querySelector("#vMediaPrev").onclick = (e) => { e.stopPropagation(); step(-1); };
-    modal.querySelector("#vMediaNext").onclick = (e) => { e.stopPropagation(); step(1); };
-    modal.addEventListener("click", (e) => {
-      if (e.target.tagName !== "IMG" && !e.target.closest("button")) close();
-    });
-    let sx = 0, sy = 0;
-    modal.addEventListener("touchstart", (e) => {
-      const t = e.changedTouches && e.changedTouches[0];
-      if (t) { sx = t.clientX; sy = t.clientY; }
-    }, { passive: true });
-    modal.addEventListener("touchend", (e) => {
-      const t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-      else if (dy > 75 && Math.abs(dy) > Math.abs(dx)) close();
-    }, { passive: true });
-    document.addEventListener("keydown", (e) => {
-      if (modal.style.display !== "flex") return;
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowLeft") step(-1);
-      if (e.key === "ArrowRight") step(1);
-    });
-    return modal;
-  }
-
-  function renderSlide() {
-    const modal = ensureModal();
-    const body = modal.querySelector("#vMediaBody");
-    body.innerHTML = "";
-    const img = document.createElement("img");
-    img.src = gallery[curIdx] || "";
-    img.style.cssText = "max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;display:block;user-select:none;";
-    body.appendChild(img);
-    modal.querySelector("#vMediaCounter").textContent = `${curIdx + 1} / ${gallery.length}`;
-    const multi = gallery.length > 1 ? "block" : "none";
-    modal.querySelector("#vMediaPrev").style.display = multi;
-    modal.querySelector("#vMediaNext").style.display = multi;
-  }
-
-  function collectImages() {
-    return Array.from(document.querySelectorAll("img")).filter((img) => {
-      if (img.closest("#vMediaModal")) return false;
-      const r = img.getBoundingClientRect();
-      return Boolean((img.getAttribute("src") || img.currentSrc) && r.width >= 40 && r.height >= 40);
-    });
-  }
-
-  function openGalleryAt(clickedImg) {
-    const imgs = collectImages();
-    gallery = imgs.map((el) => el.getAttribute("src") || el.currentSrc || "");
-    curIdx = Math.max(0, imgs.indexOf(clickedImg));
-    const modal = ensureModal();
-    renderSlide();
-    modal.style.display = "flex";
-  }
-  async function removeVideo(idx, mediaUrl, btn) {
-    const BASE = 'https:';
-    const KEY = 'sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
-    try {
-      const auth = readAuthFromStorage(mediaUrl);
-      const uid = auth.uid;
-      const tok = auth.token || KEY;
-      if (!uid) throw new Error("Не найден uid пользователя в localStorage");
-      if (btn) { btn.disabled = true; btn.textContent = "Удаляю..."; }
-      const hdrs = { apikey: KEY, Authorization: "Bearer " + tok };
-      const gRes = await fetch(BASE + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid) + "&select=showcase_videos", {
-        headers: hdrs
-      });
-      if (!gRes.ok) {
-        throw new Error("GET " + gRes.status + " [key=" + KEY.slice(0, 14) + "]: " + (await gRes.text()).slice(0, 100));
-      }
-      const rows = await gRes.json();
-      const arr = Array.isArray(rows && rows[0] && rows[0].showcase_videos) ? rows[0].showcase_videos.slice() : [];
-      const byUrl = mediaUrl ? arr.findIndex((u) => u === mediaUrl) : -1;
-      arr.splice(byUrl >= 0 ? byUrl : idx, 1);
-      const pRes = await fetch(BASE + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid), {
-        method: "PATCH",
-        headers: Object.assign({}, hdrs, { "Content-Type": "application/json", Prefer: "return=minimal" }),
-        body: JSON.stringify({ showcase_videos: arr })
-      });
-      if (!pRes.ok) {
-        throw new Error("PATCH " + pRes.status + ": " + (await pRes.text()).slice(0, 100));
-      }
-      location.reload();
-    } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = "Удалить видео #" + (idx + 1); }
-      alert("Ошибка удаления: " + (err && err.message ? err.message : err));
-    }
-  }
-
-  function enhanceMedia() {
-    collectImages().forEach((img) => {
-      if (img.dataset.vImgReady) return;
-      img.dataset.vImgReady = "1";
-      img.style.pointerEvents = "auto";
-      img.style.cursor = "zoom-in";
-    });
-    const vids = Array.from(document.querySelectorAll("video")).filter((v) => !v.closest("#vMediaModal"));
-    vids.forEach((v, idx) => {
-      if (v.dataset.vVidReady === "1") return;
-      v.dataset.vVidReady = "1";
-      v.controls = true;
-      v.playsInline = true;
-      v.setAttribute("playsinline", "");
-      v.setAttribute("webkit-playsinline", "");
-      v.preload = "auto";
-        } catch (_) {
-        } finally {
-          v.dataset.vBlobBusy = "";
-        }
-      });
-        }
-      });
-      const anchor = v.parentElement && v.parentElement !== document.body ? v.parentElement : v;
-      anchor.style.gridColumn = "1 / -1";
-      anchor.style.width = "100%";
-      anchor.style.maxWidth = "100%";
-      anchor.style.boxSizing = "border-box";
-      anchor.style.overflow = "visible";
-      const btnId = "vDelVidBtn_" + idx;
-      if (!document.getElementById(btnId)) {
-        const del = document.createElement("button");
-        del.id = btnId;
-        del.type = "button";
-        del.className = "v-del-media";
-        del.textContent = "Удалить видео #" + (idx + 1);
-        del.style.cssText =
-          "display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 4px;padding:12px 10px;" +
-          "font-size:14px;background:#3b1218;color:#ffe6e6;border:1px solid #8a333f;border-radius:6px;cursor:pointer;touch-action:manipulation;";
-        del.addEventListener("click", (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          removeVideo(idx, v.currentSrc || v.getAttribute("src") || "", del);
-        });
-        anchor.insertAdjacentElement("afterend", del);
-      }
-    });
-  }
-
-  document.addEventListener("click", (e) => {
-    if (e.target.closest && e.target.closest("#vMediaModal, .v-del-media, button, input, textarea, select, video")) return;
-    let img = e.target.closest && e.target.closest("img");
-    if (!img && e.target.querySelectorAll) {
-      const inner = e.target.querySelectorAll("img");
-      if (inner.length === 1) img = inner[0];
-    }
-    if (!img) return;
-    const r = img.getBoundingClientRect();
-    if ((img.getAttribute("src") || img.currentSrc) && r.width >= 40 && r.height >= 40) {
-      e.preventDefault();
-      e.stopPropagation();
-      openGalleryAt(img);
-    }
-  }, true);
-
-  const mo = new MutationObserver((muts) => {
-    for (const mut of muts) {
-      for (const n of mut.addedNodes) {
-        if (n.nodeType === 1 && (n.tagName === "VIDEO" || n.tagName === "IMG" || (n.querySelector && n.querySelector("video,img")))) {
-          enhanceMedia();
-          return;
-        }
-      }
-    }
-  });
-  mo.observe(document.body, { childList: true, subtree: true });
-  enhanceMedia();
-})();
 </script>
 <script>
 (function lockPlayingVideoDom() {
@@ -2514,207 +2203,9 @@ function getOrBuildBox(wrap){
 })();
 </script>
 
-<style id="vCustomPlayerCss">
-  .v-vid-card {
-    width: 100% !important;
-    height: 92px !important;
-    min-height: 92px !important;
-    max-height: 92px !important;
-    background: #0d0708;
-    border: 1px solid #592229;
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: #f3dcdc;
-    cursor: pointer;
-    box-sizing: border-box;
-    user-select: none;
-    transition: none !important;
-    animation: none !important;
-  }
-  .v-vid-card-play {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: #6b2931;
-    border: 2px solid #d48a93;
-    color: #fff;
-    font-size: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-left: 4px;
-    box-sizing: border-box;
-  }
-  #vStandalonePlayer {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483640;
-    background: rgba(6, 3, 4, 0.97);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    box-sizing: border-box;
-  }
-  #vStandalonePlayer video {
-    width: 100% !important;
-    max-width: 720px !important;
-    height: auto !important;
-    max-height: 68vh !important;
-    background: #000 !important;
-    border-radius: 6px !important;
-    object-fit: contain !important;
-  }
-  #vSpBar {
-    width: 100%;
-    max-width: 720px;
-    margin-top: 12px;
-    padding: 10px 12px;
-    background: #1a0c0e;
-    border: 1px solid #592229;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-sizing: border-box;
-    color: #f3dcdc;
-    font-size: 13px;
-  }
-  .v-sp-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .v-sp-btn {
-    background: #3b1218;
-    color: #ffe6e6;
-    border: 1px solid #8a333f;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 13px;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-</style>
-<script id="vCustomPlayerJs">
-(function () {
-  if (window.__vStandaloneReady) return;
-  window.__vStandaloneReady = true;
-
-  const fmt = (s) => {
-    s = Math.max(0, Math.floor(s || 0));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  };
-
-  function getOverlay() {
-    let ov = document.getElementById("vStandalonePlayer");
-    if (ov) return ov;
-    ov = document.createElement("div");
-    ov.id = "vStandalonePlayer";
-    ov.innerHTML =
-      '<video id="vSpVideo" playsinline webkit-playsinline preload="auto"></video>' +
-      '<div id="vSpBar">' +
-        '<input id="vSpSeek" type="range" min="0" max="1000" value="0" style="width:100%;accent-color:#b84a56;">' +
-        '<div class="v-sp-row">' +
-          '<button id="vSpToggle" type="button" class="v-sp-btn">Пауза</button>' +
-          '<button id="vSpMute" type="button" class="v-sp-btn">Звук</button>' +
-          '<span id="vSpTime" style="margin-left:auto;">0:00 / 0:00</span>' +
-          '<button id="vSpClose" type="button" class="v-sp-btn">Закрыть</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(ov);
-
-    const vid = ov.querySelector("#vSpVideo");
-    const seek = ov.querySelector("#vSpSeek");
-    const toggle = ov.querySelector("#vSpToggle");
-    const mute = ov.querySelector("#vSpMute");
-    const time = ov.querySelector("#vSpTime");
-    const close = ov.querySelector("#vSpClose");
-    let dragging = false;
-
-    const closePlayer = () => {
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-      ov.style.display = "none";
-    };
-
-    toggle.onclick = () => {
-      if (vid.paused) vid.play().catch(() => {});
-      else vid.pause();
-    };
-    vid.onclick = () => toggle.onclick();
-    vid.onplay = () => { toggle.textContent = "Пауза"; };
-    vid.onpause = () => { toggle.textContent = "Играть"; };
-    mute.onclick = () => {
-      vid.muted = !vid.muted;
-      mute.textContent = vid.muted ? "Без звука" : "Звук";
-    };
-    seek.oninput = () => { dragging = true; };
-    seek.onchange = () => {
-      if (vid.duration > 0) vid.currentTime = (Number(seek.value) / 1000) * vid.duration;
-      dragging = false;
-    };
-    vid.ontimeupdate = () => {
-      const dur = vid.duration || 0;
-      time.textContent = fmt(vid.currentTime) + " / " + fmt(dur);
-      if (!dragging && dur > 0) seek.value = String(Math.round((vid.currentTime / dur) * 1000));
-    };
-    close.onclick = closePlayer;
-    ov.onclick = (e) => { if (e.target === ov) closePlayer(); };
-    return ov;
-  }
-
-  function openStandalone(url) {
-    if (!url) return;
-    const ov = getOverlay();
-    const vid = ov.querySelector("#vSpVideo");
-    const toggle = ov.querySelector("#vSpToggle");
-    ov.style.display = "flex";
-    vid.src = url;
-    vid.currentTime = 0;
-    vid.muted = false;
-    toggle.textContent = "Загрузка...";
-    vid.play().catch(() => {
-      vid.muted = true;
-      vid.play().catch(() => { toggle.textContent = "Играть"; });
-    });
-  }
-
-  function replaceRawVideos() {
-    document.querySelectorAll("video").forEach((v) => {
-      if (v.closest("#vStandalonePlayer") || v.classList.contains("v-inline-single")) return;
-      const url = v.currentSrc || v.getAttribute("src") || (v.querySelector("source") && v.querySelector("source").src) || "";
-      if (!url) return;
-      v.pause();
-      const card = document.createElement("div");
-      card.className = "v-vid-card";
-      card.dataset.videoUrl = url;
-      card.innerHTML = '<div class="v-vid-card-play">▶</div><div>Открыть видео</div>';
-      card.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openStandalone(url);
-      };
-      v.replaceWith(card);
-    });
-  }
-
-  const mo = new MutationObserver(replaceRawVideos);
-  mo.observe(document.body, { childList: true, subtree: true });
-  replaceRawVideos();
-})();
-</script>
-
-
-<style id="vVideoModesCss">
+<style id="vCleanMediaCss">
   html { overflow-y: scroll !important; scrollbar-gutter: stable; }
-  .v-unified-box-lock {
+  .v-box-static {
     height: 336px !important;
     min-height: 336px !important;
     max-height: 336px !important;
@@ -2722,91 +2213,29 @@ function getOrBuildBox(wrap){
     overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
-  .v-showcase-hdr-row {
+  .v-hdr-static {
     display: flex !important;
-    flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
-    width: 100% !important;
     height: 24px !important;
-    min-height: 24px !important;
-    max-height: 24px !important;
-    margin: 0 0 6px 0 !important;
+    margin: 0 0 6px !important;
     padding: 0 !important;
     box-sizing: border-box !important;
   }
-  .v-showcase-hdr-txt {
-    display: inline-flex !important;
-    align-items: center !important;
-    height: 20px !important;
-    line-height: 20px !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-  }
-  #vVidModeBar {
-    display: inline-flex;
-    align-items: center !important;
-    gap: 4px !important;
-    height: 20px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    flex-shrink: 0 !important;
-  }
-  #vVidModeBar.is-hidden {
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .v-mode-btn {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    height: 20px !important;
-    min-height: 20px !important;
-    padding: 0 6px !important;
-    margin: 0 !important;
-    font-family: inherit !important;
-    font-size: 10px !important;
-    font-weight: 400 !important;
-    line-height: 1 !important;
-    border-radius: 3px !important;
-    border: 1px solid #592229 !important;
-    background: #1a0c0e !important;
-    color: #d8bcbc !important;
-    cursor: pointer !important;
-    box-sizing: border-box !important;
-    white-space: nowrap !important;
-  }
-  .v-mode-btn.active {
-    background: #592229 !important;
-    border-color: #c4737e !important;
-    color: #fff !important;
-  }
-  #vVidPickerRow {
-    grid-column: 1 / -1;
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 0 6px;
+  #vModeBar { display: none; align-items: center; gap: 4px; height: 20px; }
+  .v-m-btn {
     height: 20px;
-    align-items: center;
+    padding: 0 6px;
+    font-size: 10px;
+    line-height: 1;
+    border-radius: 3px;
+    border: 1px solid #592229;
+    background: #1a0c0e;
+    color: #d8bcbc;
+    cursor: pointer;
   }
-  .v-pick-btn {
-    padding: 0 4px !important;
-    font-size: 11px !important;
-    font-family: inherit !important;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 1px solid transparent !important;
-    color: #9e7e82 !important;
-    cursor: pointer !important;
-  }
-  .v-pick-btn.active {
-    color: #fff !important;
-    border-bottom-color: #c4737e !important;
-  }
-  #vVidStage.mode-grid {
+  .v-m-btn.active { background: #592229; border-color: #c4737e; color: #fff; }
+  #vVidGrid.m-grid {
     grid-column: 1 / -1;
     width: 100%;
     height: 194px;
@@ -2817,316 +2246,333 @@ function getOrBuildBox(wrap){
     overflow-y: auto;
     box-sizing: border-box;
   }
-  #vVidStage.mode-grid .v-vid-card {
-    height: 92px !important;
-    gap: 4px !important;
-    font-size: 11px !important;
-    padding: 4px !important;
-    text-align: center !important;
-  }
-  #vVidStage.mode-grid .v-vid-card-play {
-    width: 34px !important;
-    height: 34px !important;
-    font-size: 14px !important;
-    padding-left: 2px !important;
-  }
-  #vVidStage.mode-single {
+  #vVidGrid.m-single {
     grid-column: 1 / -1;
     width: 100%;
-    height: 194px !important;
-    min-height: 194px !important;
-    max-height: 194px !important;
+    height: 194px;
     display: block;
     box-sizing: border-box;
   }
-  #vVidStage.mode-single .v-vid-card {
-    height: 168px !important;
-    min-height: 168px !important;
-    max-height: 168px !important;
-    font-size: 14px !important;
+  .v-card-static {
+    width: 100%;
+    height: 92px;
+    background: #0d0708;
+    border: 1px solid #592229;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #f3dcdc;
+    font-size: 11px;
+    cursor: pointer;
+    box-sizing: border-box;
+    user-select: none;
   }
+  #vVidGrid.m-single .v-card-static { height: 168px; font-size: 13px; }
+  .v-card-play {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #6b2931;
+    border: 1px solid #d48a93;
+    color: #fff;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2px;
+    box-sizing: border-box;
+  }
+  #vPickRow {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    height: 20px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .v-p-btn {
+    background: none;
+    border: none;
+    border-bottom: 1px solid transparent;
+    color: #9e7e82;
+    font-size: 11px;
+    padding: 0 3px;
+    cursor: pointer;
+  }
+  .v-p-btn.active { color: #fff; border-bottom-color: #c4737e; }
+  .v-box-static img { cursor: zoom-in !important; pointer-events: auto !important; }
 </style>
-<script id="vVideoModesJs">
+<script id="vCleanMediaJs">
 (function () {
-  if (window.__vVideoModesReady) return;
-  window.__vVideoModesReady = true;
+  if (window.__vCleanMediaInit) return;
+  window.__vCleanMediaInit = true;
 
-  let currentMode = "grid";
-  let currentPick = 0;
-  let videoItems = [];
-  let hostEl = null;
+  let mode = "grid";
+  let pick = 0;
+  let activeTab = "photo";
+  let urls = [];
+  let host = null;
+  let renderedSig = "";
 
-  function openStandaloneUrl(url) {
-    const ov = document.getElementById("vStandalonePlayer");
-    if (!ov) return;
-    const vid = ov.querySelector("#vSpVideo");
-    const toggle = ov.querySelector("#vSpToggle");
-    if (!vid) return;
-    ov.style.display = "flex";
-    vid.src = url;
-    vid.currentTime = 0;
-    vid.muted = false;
-    if (toggle) toggle.textContent = "Загрузка...";
-    vid.play().catch(() => {
-      vid.muted = true;
-      vid.play().catch(() => { if (toggle) toggle.textContent = "Играть"; });
-    });
-  }
-
-  function findUnifiedBox() {
-    const all = Array.from(document.querySelectorAll("button, a, div, span"));
-    const vidTab = all.find((el) => el.children.length === 0 && /^Видео\s*\(\d+\)$/.test((el.textContent || "").trim()));
-    const phoTab = all.find((el) => el.children.length === 0 && /^Фото\s*\(\d+\)$/.test((el.textContent || "").trim()));
-    if (!vidTab || !phoTab) return null;
-    let node = vidTab.parentElement;
-    while (node && node !== document.body) {
-      if (node.contains(phoTab)) {
-        const box = node.parentElement && node.parentElement !== document.body ? node.parentElement : node;
-        box.classList.add("v-unified-box-lock");
+  function findBox() {
+    const els = Array.from(document.querySelectorAll("button, a, div, span"));
+    const vTab = els.find((e) => e.children.length === 0 && /^Видео\s*\(\d+\)$/.test((e.textContent || "").trim()));
+    const pTab = els.find((e) => e.children.length === 0 && /^Фото\s*\(\d+\)$/.test((e.textContent || "").trim()));
+    if (!vTab || !pTab) return null;
+    let cur = vTab.parentElement;
+    while (cur && cur !== document.body) {
+      if (cur.contains(pTab)) {
+        const box = cur.parentElement && cur.parentElement !== document.body ? cur.parentElement : cur;
+        box.classList.add("v-box-static");
         return box;
       }
-      node = node.parentElement;
+      cur = cur.parentElement;
     }
     return null;
   }
 
-  function findUnifiedHeader(box) {
-    if (!box) return null;
-    const ready = box.querySelector(".v-showcase-hdr-row");
-    if (ready) return ready;
-    for (const el of box.querySelectorAll("div, h2, h3, h4, p, span")) {
-      if (el.children.length > 0) continue;
-      const txt = (el.textContent || "").trim();
-      if (txt === ":: Витрина ::" || txt === "Витрина") {
-        el.classList.add("v-showcase-hdr-row");
-        el.textContent = "";
-        const span = document.createElement("span");
-        span.className = "v-showcase-hdr-txt";
-        span.textContent = txt;
-        el.appendChild(span);
-        return el;
+  function updateBar(box) {
+    if (!box) return;
+    let hdr = box.querySelector(".v-hdr-static");
+    if (!hdr) {
+      for (const el of box.querySelectorAll("div, h2, h3, h4, p, span")) {
+        if (el.children.length > 0) continue;
+        const t = (el.textContent || "").trim();
+        if (t === ":: Витрина ::" || t === "Витрина") {
+          el.classList.add("v-hdr-static");
+          el.textContent = "";
+          const lbl = document.createElement("span");
+          lbl.textContent = t;
+          el.appendChild(lbl);
+          hdr = el;
+          break;
+        }
       }
     }
-    return null;
-  }
-
-  let activeTab = "photo";
-  document.addEventListener("click", (e) => {
-    const el = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
-    if (!el) return;
-    const t = (el.textContent || "").trim();
-    if (/^Фото\s*\(\d+\)$/.test(t)) activeTab = "photo";
-    else if (/^Видео\s*\(\d+\)$/.test(t)) activeTab = "video";
-    else return;
-    const bar = document.getElementById("vVidModeBar");
-    if (bar) bar.style.setProperty("display", activeTab === "video" ? "inline-flex" : "none", "important");
-  }, true);
-
-  function syncBar(box) {
-    const hdr = findUnifiedHeader(box);
-    document.querySelectorAll("#vVidModeBar").forEach((b) => {
-      if (!hdr || b.parentElement !== hdr) b.remove();
-    });
     if (!hdr) return;
-    let bar = hdr.querySelector("#vVidModeBar");
+    let bar = hdr.querySelector("#vModeBar");
     if (!bar) {
       bar = document.createElement("span");
-      bar.id = "vVidModeBar";
+      bar.id = "vModeBar";
       [["grid", "3×2"], ["single", "1 видео"]].forEach(([m, label]) => {
         const b = document.createElement("button");
         b.type = "button";
+        b.className = "v-m-btn";
         b.dataset.mode = m;
-        b.className = "v-mode-btn";
         b.textContent = label;
-        b.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          currentMode = m;
-          renderStage(box);
+        b.onclick = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          mode = m;
+          renderedSig = "";
+          drawVideos(box);
         };
         bar.appendChild(b);
       });
       hdr.appendChild(bar);
     }
-    bar.style.setProperty("display", activeTab === "video" ? "inline-flex" : "none", "important");
-    bar.querySelectorAll(".v-mode-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === currentMode);
-    });
+    bar.style.display = activeTab === "video" ? "inline-flex" : "none";
+    bar.querySelectorAll(".v-m-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
   }
 
-  let lastRenderSig = '';
-  function renderStage(box) {
-    if (!hostEl || !hostEl.isConnected || !videoItems.length) return;
-    const sig = currentMode + '|' + currentPick + '|' + videoItems.map((x) => x.url).join(',');
-    const existingStage = hostEl.querySelector('#vVidStage');
-    if (existingStage && sig === lastRenderSig) { syncBar(box); return; }
-    lastRenderSig = sig;
-    const ordered = videoItems.slice().reverse();
-    const safePick = Math.min(currentPick, ordered.length - 1);
-
-    const oldPicker = hostEl.querySelector("#vVidPickerRow");
-    if (oldPicker) oldPicker.remove();
-
-    let stage = hostEl.querySelector("#vVidStage");
-    if (!stage) {
-      stage = document.createElement("div");
-      stage.id = "vVidStage";
-      hostEl.appendChild(stage);
+  function openVideoPlayer(url) {
+    let ov = document.getElementById("vCleanPlayer");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "vCleanPlayer";
+      ov.style.cssText =
+        "position:fixed;inset:0;z-index:2147483645;background:rgba(6,3,4,0.97);" +
+        "display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;";
+      ov.innerHTML =
+        '<video id="vCpVid" playsinline webkit-playsinline preload="auto" controls ' +
+        'style="width:100%;max-width:720px;height:260px;background:#000;border-radius:6px;object-fit:contain;"></video>' +
+        '<button id="vCpClose" type="button" style="margin-top:12px;padding:8px 18px;background:#3b1218;color:#fff;border:1px solid #8a333f;border-radius:6px;cursor:pointer;">Закрыть</button>';
+      document.body.appendChild(ov);
+      const close = () => {
+        const v = ov.querySelector("#vCpVid");
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        ov.style.display = "none";
+      };
+      ov.querySelector("#vCpClose").onclick = close;
+      ov.onclick = (e) => { if (e.target === ov) close(); };
     }
-    stage.textContent = "";
+    const v = ov.querySelector("#vCpVid");
+    ov.style.display = "flex";
+    v.src = url;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }
+  function drawVideos(box) {
+    if (!host || !host.isConnected || !urls.length) return;
+    const ordered = urls.slice().reverse();
+    const safePick = Math.min(pick, ordered.length - 1);
+    const sig = mode + "|" + safePick + "|" + ordered.join(",");
+    if (sig === renderedSig && host.querySelector("#vVidGrid")) {
+      updateBar(box);
+      return;
+    }
+    renderedSig = sig;
+    host.style.gridColumn = "1 / -1";
+    host.style.width = "100%";
+    host.textContent = "";
 
-    if (currentMode === "single") {
-      const picker = document.createElement("div");
-      picker.id = "vVidPickerRow";
-      ordered.forEach((_, idx) => {
+    if (mode === "single") {
+      const pr = document.createElement("div");
+      pr.id = "vPickRow";
+      ordered.forEach((_, i) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "v-pick-btn" + (idx === safePick ? " active" : "");
-        b.textContent = "[" + String(idx + 1).padStart(2, "0") + "]";
+        b.className = "v-p-btn" + (i === safePick ? " active" : "");
+        b.textContent = "[" + String(i + 1).padStart(2, "0") + "]";
         b.onclick = () => {
-          currentPick = idx;
-          renderStage(box);
+          pick = i;
+          renderedSig = "";
+          drawVideos(box);
         };
-        picker.appendChild(b);
+        pr.appendChild(b);
       });
-      stage.before(picker);
+      host.appendChild(pr);
     }
 
-    stage.className = currentMode === "single" ? "mode-single" : "mode-grid";
-    const list = currentMode === "single" ? [ordered[safePick]] : ordered;
-    list.forEach((item, pos) => {
+    const grid = document.createElement("div");
+    grid.id = "vVidGrid";
+    grid.className = mode === "single" ? "m-single" : "m-grid";
+    const showList = mode === "single" ? [ordered[safePick]] : ordered;
+    showList.forEach((u, idx) => {
       const card = document.createElement("div");
-      card.className = "v-vid-card";
-      card.dataset.vManaged = "1";
-      const label = "[" + String(currentMode === "single" ? safePick + 1 : pos + 1).padStart(2, "0") + "]";
-      const cardH = currentMode === "single" ? "168px" : "92px";
-      card.style.setProperty("height", cardH, "important");
-      card.style.setProperty("min-height", cardH, "important");
-      card.style.setProperty("max-height", cardH, "important");
-      card.innerHTML = '<div class="v-vid-card-play">▶</div><div>' + label + '</div>';
+      card.className = "v-card-static";
+      const n = mode === "single" ? safePick + 1 : idx + 1;
+      card.innerHTML = '<div class="v-card-play">▶</div><div>[' + String(n).padStart(2, "0") + ']</div>';
       card.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openStandaloneUrl(item.url);
+        openVideoPlayer(u);
       };
-      stage.appendChild(card);
+      grid.appendChild(card);
     });
-    syncBar(box);
+    host.appendChild(grid);
+    updateBar(box);
   }
 
-  document.addEventListener("click", () => {
-    setTimeout(() => { const b = findUnifiedBox(); if (b) syncBar(b); }, 0);
-    setTimeout(() => { const b = findUnifiedBox(); if (b) syncBar(b); }, 60);
-  }, true);
-  setInterval(() => {
-    const box = findUnifiedBox();
+  function captureRawVideos() {
+    const box = findBox();
     if (!box) return;
-    const alreadyStage = box.querySelector("#vVidStage .v-vid-card[data-v-managed='1']");
-    const fresh = alreadyStage ? [] : Array.from(box.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
-    if (fresh.length) {
-      hostEl = fresh[0].parentElement;
-      if (hostEl && box.contains(hostEl)) {
-        hostEl.style.gridColumn = "1 / -1";
-        hostEl.style.width = "100%";
-        videoItems = fresh.map((card, i) => {
-          const u = card.dataset.videoUrl || "";
-          card.remove();
-          return { url: u, dbIndex: i };
-        });
-        renderStage(box);
-      }
+    const rawVids = Array.from(box.querySelectorAll("video")).filter((v) => !v.closest("#vCleanPlayer"));
+    if (rawVids.length) {
+      host = rawVids[0].parentElement;
+      urls = rawVids.map((v) => v.currentSrc || v.getAttribute("src") || (v.querySelector("source") && v.querySelector("source").src) || "").filter(Boolean);
+      rawVids.forEach((v) => { v.pause(); v.remove(); });
+      renderedSig = "";
+      drawVideos(box);
     }
-    syncBar(box);
-  }, 250);
-})();
-</script>
-
-
-<script id="vPhotoGalleryJs">
-(function () {
-  if (window.__vPhotoGalleryReady) return;
-  window.__vPhotoGalleryReady = true;
-
-  let items = [];
-  let index = 0;
-
-  function ensureViewer() {
-    let ov = document.getElementById("vPhotoOverlay");
-    if (ov) return ov;
-    ov = document.createElement("div");
-    ov.id = "vPhotoOverlay";
-    ov.style.cssText =
-      "position:fixed;inset:0;z-index:2147483645;background:rgba(6,3,4,0.96);" +
-      "display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;touch-action:pan-y;";
-    ov.innerHTML =
-      '<div id="vPhCount" style="position:fixed;top:14px;left:14px;z-index:2147483646;color:#f3dcdc;font-size:13px;background:#1a0c0e;border:1px solid #6b2931;border-radius:6px;padding:6px 10px;"></div>' +
-      '<button id="vPhClose" type="button" style="position:fixed;top:12px;right:12px;z-index:2147483646;width:44px;height:44px;border-radius:8px;border:1px solid #6b2931;background:#1a0c0e;color:#fff;font-size:26px;line-height:1;cursor:pointer;">×</button>' +
-      '<button id="vPhPrev" type="button" style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:2147483646;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">‹</button>' +
-      '<button id="vPhNext" type="button" style="position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:2147483646;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">›</button>' +
-      '<img id="vPhImg" alt="" style="max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;display:block;user-select:none;">';
-    document.body.appendChild(ov);
-
-    const hide = () => {
-      ov.style.display = "none";
-      ov.querySelector("#vPhImg").removeAttribute("src");
-    };
-    const move = (d) => {
-      if (items.length < 2) return;
-      index = (index + d + items.length) % items.length;
-      draw();
-    };
-    ov.querySelector("#vPhClose").onclick = (e) => { e.stopPropagation(); hide(); };
-    ov.querySelector("#vPhPrev").onclick = (e) => { e.stopPropagation(); move(-1); };
-    ov.querySelector("#vPhNext").onclick = (e) => { e.stopPropagation(); move(1); };
-    ov.onclick = (e) => {
-      if (e.target.id === "vPhotoOverlay") hide();
-    };
-
-    let sx = 0, sy = 0;
-    ov.addEventListener("touchstart", (e) => {
-      const t = e.changedTouches && e.changedTouches[0];
-      if (t) { sx = t.clientX; sy = t.clientY; }
-    }, { passive: true });
-    ov.addEventListener("touchend", (e) => {
-      const t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
-      else if (dy > 75 && Math.abs(dy) > Math.abs(dx)) hide();
-    }, { passive: true });
-    return ov;
+    updateBar(box);
   }
+  let phList = [];
+  let phIdx = 0;
 
-  function draw() {
-    const ov = ensureViewer();
-    ov.querySelector("#vPhImg").src = items[index] || "";
-    ov.querySelector("#vPhCount").textContent = (index + 1) + " / " + items.length;
-    const showNav = items.length > 1 ? "block" : "none";
-    ov.querySelector("#vPhPrev").style.display = showNav;
-    ov.querySelector("#vPhNext").style.display = showNav;
+  function openPhoto(list, startIdx) {
+    phList = list;
+    phIdx = startIdx;
+    let ov = document.getElementById("vCleanPhoto");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "vCleanPhoto";
+      ov.style.cssText =
+        "position:fixed;inset:0;z-index:2147483646;background:rgba(6,3,4,0.96);" +
+        "display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;touch-action:pan-y;";
+      ov.innerHTML =
+        '<div id="vCpCnt" style="position:fixed;top:14px;left:14px;z-index:2147483647;color:#f3dcdc;font-size:13px;background:#1a0c0e;border:1px solid #6b2931;border-radius:6px;padding:6px 10px;"></div>' +
+        '<button id="vCpPhClose" type="button" style="position:fixed;top:12px;right:12px;z-index:2147483647;width:44px;height:44px;border-radius:8px;border:1px solid #6b2931;background:#1a0c0e;color:#fff;font-size:26px;line-height:1;cursor:pointer;">×</button>' +
+        '<button id="vCpPrev" type="button" style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:2147483647;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">‹</button>' +
+        '<button id="vCpNext" type="button" style="position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:2147483647;width:44px;height:68px;border-radius:8px;border:1px solid #6b2931;background:rgba(26,12,14,0.8);color:#fff;font-size:30px;line-height:1;cursor:pointer;">›</button>' +
+        '<img id="vCpImg" alt="" style="max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;display:block;user-select:none;">';
+      document.body.appendChild(ov);
+      const step = (d) => {
+        if (phList.length < 2) return;
+        phIdx = (phIdx + d + phList.length) % phList.length;
+        renderPh();
+      };
+      const close = () => {
+        ov.style.display = "none";
+        ov.querySelector("#vCpImg").removeAttribute("src");
+      };
+      ov.querySelector("#vCpPhClose").onclick = (e) => { e.stopPropagation(); close(); };
+      ov.querySelector("#vCpPrev").onclick = (e) => { e.stopPropagation(); step(-1); };
+      ov.querySelector("#vCpNext").onclick = (e) => { e.stopPropagation(); step(1); };
+      ov.onclick = (e) => { if (e.target === ov) close(); };
+      let sx = 0, sy = 0;
+      ov.addEventListener("touchstart", (e) => {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (t) { sx = t.clientX; sy = t.clientY; }
+      }, { passive: true });
+      ov.addEventListener("touchend", (e) => {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+        else if (dy > 75 && Math.abs(dy) > Math.abs(dx)) close();
+      }, { passive: true });
+    }
+    function renderPh() {
+      ov.querySelector("#vCpImg").src = phList[phIdx] || "";
+      ov.querySelector("#vCpCnt").textContent = (phIdx + 1) + " / " + phList.length;
+      const show = phList.length > 1 ? "block" : "none";
+      ov.querySelector("#vCpPrev").style.display = show;
+      ov.querySelector("#vCpNext").style.display = show;
+    }
+    renderPh();
+    ov.style.display = "flex";
   }
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest && e.target.closest("#vPhotoOverlay, #vStandalonePlayer, button, input, textarea, select")) return;
-    const box = document.querySelector(".v-unified-box-lock") || document;
+    const tEl = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
+    if (tEl && tEl.children.length === 0) {
+      const txt = (tEl.textContent || "").trim();
+      if (/^Фото\s*\(\d+\)$/.test(txt)) {
+        activeTab = "photo";
+        updateBar(findBox());
+        return;
+      }
+      if (/^Видео\s*\(\d+\)$/.test(txt)) {
+        activeTab = "video";
+        setTimeout(captureRawVideos, 0);
+        return;
+      }
+    }
+    if (e.target.closest && e.target.closest("#vCleanPhoto, #vCleanPlayer, button, input, textarea, select")) return;
     const img = e.target.closest ? e.target.closest("img") : null;
-    if (!img || !box.contains(img)) return;
+    if (!img) return;
     const r = img.getBoundingClientRect();
     const s = img.getAttribute("src") || img.currentSrc || "";
     if (!s || r.width < 40 || r.height < 40) return;
-    const allImgs = Array.from(box.querySelectorAll("img")).filter((el) => {
-      const er = el.getBoundingClientRect();
-      return Boolean((el.getAttribute("src") || el.currentSrc) && er.width >= 40 && er.height >= 40);
+    const scope = img.closest(".v-box-static") || document;
+    const all = Array.from(scope.querySelectorAll("img")).filter((im) => {
+      const ir = im.getBoundingClientRect();
+      return Boolean((im.getAttribute("src") || im.currentSrc) && ir.width >= 40 && ir.height >= 40);
     });
-    items = allImgs.map((el) => el.getAttribute("src") || el.currentSrc || "");
-    index = Math.max(0, allImgs.indexOf(img));
     e.preventDefault();
     e.stopPropagation();
-    const ov = ensureViewer();
-    draw();
-    ov.style.display = "flex";
+    openPhoto(all.map((im) => im.getAttribute("src") || im.currentSrc || ""), Math.max(0, all.indexOf(img)));
   }, true);
+
+  const mo = new MutationObserver((muts) => {
+    for (const m of muts) {
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && (n.tagName === "VIDEO" || (n.querySelector && n.querySelector("video")))) {
+          captureRawVideos();
+          return;
+        }
+      }
+    }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  captureRawVideos();
 })();
 </script>
-
 </body></html>
