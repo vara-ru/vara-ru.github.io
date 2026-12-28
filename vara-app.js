@@ -26,7 +26,8 @@
       raw = item.url || item.src || item.publicUrl || item.signedUrl || item.href || item.path || item.data || "";
     }
     var s = String(raw || "").trim();
-    if (!s || /^\s*javascript:/i.test(s) || /^\s*data:text\/html/i.test(s)) return "";
+    if (!s) return "";
+    if (/^javascript:/i.test(s) || /^data:text\/html/i.test(s)) return "";
     return s;
   }
 
