@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VARA — Чаты и люди</title>
+  <style>
+    :root {
+      --bg: #0c0608;
+      --surface: #14090c;
+      --border: #3a1620;
+      --accent: #b8324a;
+      --text: #efe5e8;
+      --muted: #9e828a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, sans-serif;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #12070a;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a { color: var(--text); text-decoration: none; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+    h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+    button, select, input {
+      background: #210d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      font: inherit;
+    }
+    button { cursor: pointer; }
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid #261016;
+    }
+    .user-row.active strong { color: var(--accent); }
+    .msgs {
+      height: 340px;
+      overflow-y: auto;
+      background: #090406;
+      border: 1px solid var(--border);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .msg { margin-bottom: 8px; }
+    .msg.me { text-align: right; }
+    .bubble {
+      display: inline-block;
+      max-width: 82%;
+      padding: 6px 10px;
+      background: #1c0b10;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .msg.me .bubble { border-color: var(--accent); }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .send-row { display: flex; gap: 8px; }
+    .send-row input { flex: 1; }
+    @media (max-width: 680px) {
+      .wrap { grid-template-columns: 1fr; }
+      .msgs { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Профиль</a>
+    <label>Я:
+      <select id="me-select"></select>
+    </label>
+    <strong>VARA</strong>
+  </div>
+
+  <main class="wrap">
+    <aside class="card">
+      <h2>:: Люди и друзья ::</h2>
+      <div id="users-list"></div>
+    </aside>
+
+    <section class="card">
+      <h2 id="dialog-title">:: Диалог ::</h2>
+      <div id="msgs" class="msgs"></div>
+      <form id="send-form" class="send-row">
+        <input id="msg-input" placeholder="Написать сообщение..." autocomplete="off">
+        <button type="submit">Отправить</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const USERS = ['Vrazhesk1y', 'Do_doma'];
+    const KEY_MSGS = 'vara_messages_v1';
+    const KEY_FRIENDS = 'vara_friends_v1';
+
+    let me = new URLSearchParams(location.search).get('me') || 'Vrazhesk1y';
+    if (!USERS.includes(me)) me = USERS[0];
+    let peer = USERS.find(u => u !== me) || me;
+
+    const loadJson = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k)) || fallback; }
+      catch { return fallback; }
+    };
+    const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const roomKey = (a, b) => [a, b].sort().join('__');
+
+    function isFriend(a, b) {
+      const f = loadJson(KEY_FRIENDS, []);
+      return f.includes(roomKey(a, b));
+    }
+
+    function toggleFriend(target) {
+      const f = loadJson(KEY_FRIENDS, []);
+      const rk = roomKey(me, target);
+      const next = f.includes(rk) ? f.filter(x => x !== rk) : [...f, rk];
+      saveJson(KEY_FRIENDS, next);
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const box = document.getElementById('users-list');
+      box.innerHTML = '';
+      USERS.filter(u => u !== me).forEach(u => {
+        const row = document.createElement('div');
+        row.className = 'user-row' + (u === peer ? ' active' : '');
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.textContent = u;
+        openBtn.onclick = () => { peer = u; renderAll(); };
+
+        const frBtn = document.createElement('button');
+        frBtn.type = 'button';
+        frBtn.textContent = isFriend(me, u) ? 'В друзьях' : '+ Друг';
+        frBtn.onclick = () => toggleFriend(u);
+
+        row.append(openBtn, frBtn);
+        box.appendChild(row);
+      });
+    }
+
+    function renderDialog() {
+      document.getElementById('dialog-title').textContent = `:: Чат с ${peer} ::`;
+      const box = document.getElementById('msgs');
+      const all = loadJson(KEY_MSGS, {});
+      const list = all[roomKey(me, peer)] || [];
+      box.innerHTML = '';
+      list.forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'msg' + (m.from === me ? ' me' : '');
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        b.textContent = m.text;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${m.from} · ${m.time}`;
+        item.append(b, meta);
+        box.appendChild(item);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAll() {
+      renderUsers();
+      renderDialog();
+    }
+
+    const sel = document.getElementById('me-select');
+    USERS.forEach(u => {
+      const o = document.createElement('option');
+      o.value = u;
+      o.textContent = u;
+      o.selected = u === me;
+      sel.appendChild(o);
+    });
+    sel.onchange = () => {
+      me = sel.value;
+      peer = USERS.find(u => u !== me) || me;
+      renderAll();
+    };
+
+    document.getElementById('send-form').onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const all = loadJson(KEY_MSGS, {});
+      const rk = roomKey(me, peer);
+      all[rk] = all[rk] || [];
+      const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      all[rk].push({ from: me, text, time: now });
+      saveJson(KEY_MSGS, all);
+      input.value = '';
+      renderDialog();
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
