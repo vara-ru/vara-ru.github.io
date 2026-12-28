@@ -2711,7 +2711,11 @@ function getOrBuildBox(wrap){
 <style id="vVideoModesCss">
   html { overflow-y: scroll !important; scrollbar-gutter: stable; }
   .v-unified-box-lock {
-    min-height: 256px !important;
+    height: 336px !important;
+    min-height: 336px !important;
+    max-height: 336px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
   .v-showcase-hdr-row {
@@ -2924,8 +2928,12 @@ function getOrBuildBox(wrap){
       });
       hdr.appendChild(bar);
     }
+    const hasVisiblePhoto = Array.from(box.querySelectorAll("img")).some((im) => {
+      const r = im.getBoundingClientRect();
+      return r.width >= 30 && r.height >= 30;
+    });
     const stage = box.querySelector("#vVidStage");
-    const active = Boolean(stage && stage.isConnected && stage.getClientRects().length > 0);
+    const active = !hasVisiblePhoto && Boolean(stage && stage.isConnected && stage.getBoundingClientRect().height > 0);
     bar.classList.toggle("is-hidden", !active);
     bar.querySelectorAll(".v-mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === currentMode);
@@ -2983,6 +2991,10 @@ function getOrBuildBox(wrap){
     syncBar(box);
   }
 
+  document.addEventListener("click", () => {
+    setTimeout(() => { const b = findUnifiedBox(); if (b) syncBar(b); }, 0);
+    setTimeout(() => { const b = findUnifiedBox(); if (b) syncBar(b); }, 60);
+  }, true);
   setInterval(() => {
     const box = findUnifiedBox();
     if (!box) return;
