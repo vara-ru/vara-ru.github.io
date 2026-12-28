@@ -94,13 +94,14 @@
   document.body.appendChild(modal);
 
   let activePeer = 'Vrazhesk1y';
+  let netStatus = '...';
   const listEl = modal.querySelector('#vara-dm-list');
   const titleEl = modal.querySelector('#vara-dm-title');
   const inputEl = modal.querySelector('#vara-dm-input');
 
   function draw() {
     const me = getMe();
-    titleEl.textContent = `Чат: @${clean(activePeer)} (вы: @${me})`;
+    titleEl.textContent = `Чат: @${clean(activePeer)} (${me}) [${netStatus}]`;
     const rows = read()[room(me, activePeer)] || [];
     listEl.innerHTML = '';
     if (!rows.length) {
