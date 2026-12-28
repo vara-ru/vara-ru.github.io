@@ -109,13 +109,14 @@
         ["Конфиг Supabase", !!(cfg && cfg.url && cfg.key), cfg ? "ok" : "нет"],
         ["Сессия юзера", !!(ses && ses.user && ses.user.id), ses ? "ok" : "вышел"],
         ["Модуль аватарок", !!document.querySelector('script[src*="vara-media.js"]'), "vara-media"],
+        ["Модуль чатов", !!document.querySelector('script[src*="vara-chat.js"]'), "vara-chat"],
         ["Ошибки JS", errors.length === 0, errors.length ? errors[errors.length - 1] : "0"]
       ];
 
       if (base) {
         const pProf = await ping(base + "/rest/v1/profiles?select=id&limit=1", h);
         const pMsg = await ping(base + "/rest/v1/messages?select=id&limit=1", h);
-        const pAva = await ping(base + "/storage/v1/object/list/avatars", h);
+        let pAva = { ok: false, code: "NET" }; try { const ar = await fetch(base + "/storage/v1/object/list/avatars", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, h), body: JSON.stringify({ prefix: "", limit: 1 }) }); pAva = { ok: ar.ok, code: ar.status }; } catch (_) {}
         checks.push(["Таблица profiles", pProf.ok, String(pProf.code)]);
         checks.push(["Таблица messages", pMsg.ok, String(pMsg.code)]);
         checks.push(["Бакет avatars", pAva.ok, String(pAva.code)]);
