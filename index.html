@@ -2640,6 +2640,7 @@ function getOrBuildBox(wrap){
       v.pause();
       const card = document.createElement("div");
       card.className = "v-vid-card";
+      card.dataset.videoUrl = url;
       card.innerHTML = '<div class="v-vid-card-play">▶</div><div>Открыть видео</div>';
       card.onclick = (e) => {
         e.preventDefault();
@@ -2653,6 +2654,225 @@ function getOrBuildBox(wrap){
   const mo = new MutationObserver(replaceRawVideos);
   mo.observe(document.body, { childList: true, subtree: true });
   replaceRawVideos();
+})();
+</script>
+
+
+<style id="vVideoModesCss">
+  #vVidModeBar {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 8px;
+    box-sizing: border-box;
+  }
+  .v-mode-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    border: 1px solid #592229;
+    background: #1a0c0e;
+    color: #d8bcbc;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .v-mode-btn.active {
+    background: #592229;
+    border-color: #c4737e;
+    color: #fff;
+  }
+  #vVidPickerRow {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .v-pick-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 4px;
+    border: 1px solid #4d1e24;
+    background: #14090b;
+    color: #d8bcbc;
+    cursor: pointer;
+  }
+  .v-pick-btn.active {
+    background: #4d1e24;
+    border-color: #c4737e;
+    color: #fff;
+  }
+  #vVidStage.mode-grid {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 194px;
+    overflow-y: auto;
+    padding-right: 2px;
+    box-sizing: border-box;
+  }
+  #vVidStage.mode-grid .v-vid-card {
+    height: 92px;
+    gap: 4px;
+    font-size: 11px;
+    padding: 4px;
+    text-align: center;
+  }
+  #vVidStage.mode-grid .v-vid-card-play {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    padding-left: 2px;
+  }
+  #vVidStage.mode-single {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+  }
+  #vVidStage.mode-single .v-vid-card {
+    height: 200px;
+    font-size: 14px;
+  }
+</style>
+<script id="vVideoModesJs">
+(function () {
+  if (window.__vVideoModesReady) return;
+  window.__vVideoModesReady = true;
+
+  const MODE_KEY = "v_showcase_vid_mode";
+  const PICK_KEY = "v_showcase_vid_pick";
+  const getMode = () => (localStorage.getItem(MODE_KEY) === "single" ? "single" : "grid");
+  const getPick = () => Math.max(0, parseInt(localStorage.getItem(PICK_KEY) || "0", 10) || 0);
+
+  let videoItems = [];
+  let hostEl = null;
+
+  function openUrl(url) {
+    const ov = document.getElementById("vStandalonePlayer");
+    const cards = document.querySelectorAll(".v-vid-card");
+    if (ov) {
+      const vid = ov.querySelector("#vSpVideo");
+      const toggle = ov.querySelector("#vSpToggle");
+      if (vid) {
+        ov.style.display = "flex";
+        vid.src = url;
+        vid.currentTime = 0;
+        vid.muted = false;
+        if (toggle) toggle.textContent = "Загрузка...";
+        vid.play().catch(() => {
+          vid.muted = true;
+          vid.play().catch(() => { if (toggle) toggle.textContent = "Играть"; });
+        });
+        return;
+      }
+    }
+    if (cards[0] && typeof cards[0].onclick === "function") {
+      cards[0].onclick(new Event("click"));
+    }
+  }
+
+  function renderStage() {
+    if (!hostEl || !videoItems.length) return;
+    const mode = getMode();
+    // Последнее загруженное всегда сверху
+    const ordered = videoItems.slice().reverse();
+    const safePick = Math.min(getPick(), ordered.length - 1);
+
+    let bar = document.getElementById("vVidModeBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "vVidModeBar";
+      hostEl.prepend(bar);
+    }
+    bar.innerHTML =
+      '<button type="button" class="v-mode-btn ' + (mode === "grid" ? "active" : "") + '" data-mode="grid">Сетка 3×2</button>' +
+      '<button type="button" class="v-mode-btn ' + (mode === "single" ? "active" : "") + '" data-mode="single">Одно видео</button>';
+
+    if (mode === "single" && ordered.length > 1) {
+      const picker = document.createElement("div");
+      picker.id = "vVidPickerRow";
+      ordered.forEach((_, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "v-pick-btn " + (idx === safePick ? "active" : "");
+        b.textContent = idx === 0 ? "#1 (новое)" : "#" + (idx + 1);
+        b.onclick = () => {
+          localStorage.setItem(PICK_KEY, String(idx));
+          renderStage();
+        };
+        picker.appendChild(b);
+      });
+      bar.appendChild(picker);
+    }
+
+    bar.querySelectorAll(".v-mode-btn").forEach((btn) => {
+      btn.onclick = () => {
+        localStorage.setItem(MODE_KEY, btn.dataset.mode);
+        renderStage();
+      };
+    });
+
+    let stage = document.getElementById("vVidStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "vVidStage";
+      bar.insertAdjacentElement("afterend", stage);
+    }
+    stage.className = mode === "single" ? "mode-single" : "mode-grid";
+    stage.innerHTML = "";
+
+    const listToShow = mode === "single" ? [ordered[safePick]] : ordered;
+    listToShow.forEach((item, pos) => {
+      const card = document.createElement("div");
+      card.className = "v-vid-card";
+      card.dataset.vManaged = "1";
+      const label = mode === "single"
+        ? "Открыть видео #" + (safePick + 1)
+        : (pos === 0 ? "Новое" : "Видео #" + (pos + 1));
+      card.innerHTML = '<div class="v-vid-card-play">▶</div><div>' + label + '</div>';
+      card.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openUrl(item.url);
+      };
+      stage.appendChild(card);
+    });
+  }
+
+  function collectCards() {
+    const fresh = Array.from(document.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
+    if (!fresh.length) return;
+    const parent = fresh[0].parentElement;
+    if (!parent) return;
+    hostEl = parent;
+    hostEl.style.gridColumn = "1 / -1";
+    hostEl.style.width = "100%";
+    videoItems = fresh.map((card, i) => {
+      let capturedUrl = "";
+      const origClick = card.onclick;
+      if (typeof origClick === "function") {
+        const mUrl = origClick.toString().match(/openStandalone\(([^)]+)\)/);
+        if (mUrl) capturedUrl = mUrl[1];
+      }
+      card.remove();
+      return { url: card.dataset.videoUrl || capturedUrl, dbIndex: i };
+    });
+    renderStage();
+  }
+
+  const origReplace = document.querySelectorAll;
+  document.addEventListener("DOMContentLoaded", collectCards);
+  const mo = new MutationObserver(() => {
+    const raw = Array.from(document.querySelectorAll(".v-vid-card")).filter((c) => !c.dataset.vManaged);
+    if (raw.length) collectCards();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 
