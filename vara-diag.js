@@ -219,7 +219,29 @@
     copyBtn.type = "button";
     const fixBtn = mk("button", "background:#230d14;color:#efe5e8;border:1px solid #6b2434;padding:2px 6px;font:11px system-ui,sans-serif;cursor:pointer;", "Фикс");
     fixBtn.type = "button";
-    fixBtn.onclick = () => { errors.length = 0; if (window.__VARA_NAV_RESET) window.__VARA_NAV_RESET(); refresh(); };
+    fixBtn.onclick = async () => {
+      errors.length = 0;
+      const c = getCfg();
+      if (c && !window.sb && window.supabase && window.supabase.createClient) {
+        try { window.sb = window.supabase.createClient(c.url, c.key); } catch (_) {}
+      }
+      if (window.sb && window.sb.auth && window.sb.auth.refreshSession) {
+        try { await window.sb.auth.refreshSession(); } catch (_) {}
+      }
+      if (storageKb() > 3000) {
+        ["vara_ava_memo_v1", "vara_cached_profile_v1", "vara_dm_v1", "vara_dm_v2"].forEach((k) => {
+          try { localStorage.removeItem(k); } catch (_) {}
+        });
+      }
+      document.querySelectorAll("img").forEach((im) => {
+        const s = im.getAttribute("src") || "";
+        if (s && im.complete && im.naturalWidth === 0 && !s.startsWith("data:")) {
+          im.src = s.split("?")[0] + "?t=" + Date.now();
+        }
+      });
+      if (window.__VARA_NAV_RESET) window.__VARA_NAV_RESET();
+      await refresh();
+    };
     btns.append(fixBtn, scanBtn, copyBtn);
     head.appendChild(btns);
 
