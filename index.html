@@ -2666,35 +2666,45 @@ function getOrBuildBox(wrap){
   .v-showcase-hdr-row {
     position: relative !important;
     display: block !important;
+    width: 100% !important;
     height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
     line-height: 24px !important;
     margin: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
+    padding: 0 98px 0 0 !important;
+    overflow: visible !important;
     box-sizing: border-box !important;
+    white-space: nowrap !important;
   }
   #vVidModeBar {
     position: absolute;
     right: 0;
-    top: 1px;
+    top: 2px;
     display: none;
     align-items: center;
-    gap: 4px;
-    height: 22px;
+    gap: 3px;
+    height: 20px;
+    line-height: 20px;
+    margin: 0;
+    padding: 0;
     z-index: 10;
   }
   .v-mode-btn {
-    height: 22px;
-    padding: 0 7px;
-    font-size: 11px;
-    line-height: 20px;
-    border-radius: 4px;
+    display: inline-block;
+    height: 20px;
+    line-height: 18px;
+    padding: 0 5px;
+    margin: 0;
+    font-size: 10px;
+    border-radius: 3px;
     border: 1px solid #592229;
     background: #1a0c0e;
     color: #d8bcbc;
     cursor: pointer;
     box-sizing: border-box;
     white-space: nowrap;
+    vertical-align: top;
   }
   .v-mode-btn.active {
     background: #592229;
@@ -2761,11 +2771,13 @@ function getOrBuildBox(wrap){
   if (window.__vVideoModesReady) return;
   window.__vVideoModesReady = true;
 
-  const MODE_KEY = "v_showcase_vid_mode";
-  const PICK_KEY = "v_showcase_vid_pick";
-  const getMode = () => (localStorage.getItem(MODE_KEY) === "single" ? "single" : "grid");
-  const getPick = () => Math.max(0, parseInt(localStorage.getItem(PICK_KEY) || "0", 10) || 0);
+  try {
+    localStorage.removeItem("v_showcase_vid_mode");
+    localStorage.removeItem("v_showcase_vid_pick");
+  } catch (_) {}
 
+  let currentMode = "grid";
+  let currentPick = 0;
   let videoItems = [];
   let hostEl = null;
   let boundHdr = null;
@@ -2793,7 +2805,7 @@ function getOrBuildBox(wrap){
             b.onclick = (e) => {
               e.preventDefault();
               e.stopPropagation();
-              localStorage.setItem(MODE_KEY, m);
+              currentMode = m;
               updateToggleVisibility();
               renderStage();
             };
@@ -2812,9 +2824,8 @@ function getOrBuildBox(wrap){
     const vidVisible = Boolean(stage && stage.isConnected && stage.offsetParent !== null);
     const nextDisplay = vidVisible ? "inline-flex" : "none";
     if (barEl.style.display !== nextDisplay) barEl.style.display = nextDisplay;
-    const mode = getMode();
     barEl.querySelectorAll(".v-mode-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === mode);
+      b.classList.toggle("active", b.dataset.mode === currentMode);
     });
   }
 
@@ -2837,9 +2848,8 @@ function getOrBuildBox(wrap){
 
   function renderStage() {
     if (!hostEl || !hostEl.isConnected || !videoItems.length) return;
-    const mode = getMode();
     const ordered = videoItems.slice().reverse();
-    const safePick = Math.min(getPick(), ordered.length - 1);
+    const safePick = Math.min(currentPick, ordered.length - 1);
 
     const oldPicker = document.getElementById("vVidPickerRow");
     if (oldPicker) oldPicker.remove();
@@ -2852,7 +2862,7 @@ function getOrBuildBox(wrap){
     }
     stage.textContent = "";
 
-    if (mode === "single") {
+    if (currentMode === "single") {
       const picker = document.createElement("div");
       picker.id = "vVidPickerRow";
       ordered.forEach((_, idx) => {
@@ -2861,7 +2871,7 @@ function getOrBuildBox(wrap){
         b.className = "v-pick-btn" + (idx === safePick ? " active" : "");
         b.textContent = "[" + String(idx + 1).padStart(2, "0") + "]";
         b.onclick = () => {
-          localStorage.setItem(PICK_KEY, String(idx));
+          currentPick = idx;
           renderStage();
         };
         picker.appendChild(b);
@@ -2869,13 +2879,13 @@ function getOrBuildBox(wrap){
       stage.before(picker);
     }
 
-    stage.className = mode === "single" ? "mode-single" : "mode-grid";
-    const list = mode === "single" ? [ordered[safePick]] : ordered;
+    stage.className = currentMode === "single" ? "mode-single" : "mode-grid";
+    const list = currentMode === "single" ? [ordered[safePick]] : ordered;
     list.forEach((item, pos) => {
       const card = document.createElement("div");
       card.className = "v-vid-card";
       card.dataset.vManaged = "1";
-      const label = "[" + String(mode === "single" ? safePick + 1 : pos + 1).padStart(2, "0") + "]";
+      const label = "[" + String(currentMode === "single" ? safePick + 1 : pos + 1).padStart(2, "0") + "]";
       card.innerHTML = '<div class="v-vid-card-play">▶</div><div>' + label + '</div>';
       card.onclick = (e) => {
         e.preventDefault();
