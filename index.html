@@ -2463,4 +2463,197 @@ function getOrBuildBox(wrap){
   });
 })();
 </script>
+
+<style id="vCustomPlayerCss">
+  .v-vid-card {
+    width: 100%;
+    height: 200px;
+    background: #0d0708;
+    border: 1px solid #592229;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #f3dcdc;
+    cursor: pointer;
+    box-sizing: border-box;
+    user-select: none;
+  }
+  .v-vid-card-play {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #6b2931;
+    border: 2px solid #d48a93;
+    color: #fff;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 4px;
+    box-sizing: border-box;
+  }
+  #vStandalonePlayer {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483640;
+    background: rgba(6, 3, 4, 0.97);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  #vStandalonePlayer video {
+    width: 100% !important;
+    max-width: 720px !important;
+    height: auto !important;
+    max-height: 68vh !important;
+    background: #000 !important;
+    border-radius: 6px !important;
+    object-fit: contain !important;
+  }
+  #vSpBar {
+    width: 100%;
+    max-width: 720px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #1a0c0e;
+    border: 1px solid #592229;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    color: #f3dcdc;
+    font-size: 13px;
+  }
+  .v-sp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v-sp-btn {
+    background: #3b1218;
+    color: #ffe6e6;
+    border: 1px solid #8a333f;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+</style>
+<script id="vCustomPlayerJs">
+(function () {
+  if (window.__vStandaloneReady) return;
+  window.__vStandaloneReady = true;
+
+  const fmt = (s) => {
+    s = Math.max(0, Math.floor(s || 0));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+
+  function getOverlay() {
+    let ov = document.getElementById("vStandalonePlayer");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "vStandalonePlayer";
+    ov.innerHTML =
+      '<video id="vSpVideo" playsinline webkit-playsinline preload="auto"></video>' +
+      '<div id="vSpBar">' +
+        '<input id="vSpSeek" type="range" min="0" max="1000" value="0" style="width:100%;accent-color:#b84a56;">' +
+        '<div class="v-sp-row">' +
+          '<button id="vSpToggle" type="button" class="v-sp-btn">Пауза</button>' +
+          '<button id="vSpMute" type="button" class="v-sp-btn">Звук</button>' +
+          '<span id="vSpTime" style="margin-left:auto;">0:00 / 0:00</span>' +
+          '<button id="vSpClose" type="button" class="v-sp-btn">Закрыть</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    const vid = ov.querySelector("#vSpVideo");
+    const seek = ov.querySelector("#vSpSeek");
+    const toggle = ov.querySelector("#vSpToggle");
+    const mute = ov.querySelector("#vSpMute");
+    const time = ov.querySelector("#vSpTime");
+    const close = ov.querySelector("#vSpClose");
+    let dragging = false;
+
+    const closePlayer = () => {
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      ov.style.display = "none";
+    };
+
+    toggle.onclick = () => {
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    };
+    vid.onclick = () => toggle.onclick();
+    vid.onplay = () => { toggle.textContent = "Пауза"; };
+    vid.onpause = () => { toggle.textContent = "Играть"; };
+    mute.onclick = () => {
+      vid.muted = !vid.muted;
+      mute.textContent = vid.muted ? "Без звука" : "Звук";
+    };
+    seek.oninput = () => { dragging = true; };
+    seek.onchange = () => {
+      if (vid.duration > 0) vid.currentTime = (Number(seek.value) / 1000) * vid.duration;
+      dragging = false;
+    };
+    vid.ontimeupdate = () => {
+      const dur = vid.duration || 0;
+      time.textContent = fmt(vid.currentTime) + " / " + fmt(dur);
+      if (!dragging && dur > 0) seek.value = String(Math.round((vid.currentTime / dur) * 1000));
+    };
+    close.onclick = closePlayer;
+    ov.onclick = (e) => { if (e.target === ov) closePlayer(); };
+    return ov;
+  }
+
+  function openStandalone(url) {
+    if (!url) return;
+    const ov = getOverlay();
+    const vid = ov.querySelector("#vSpVideo");
+    const toggle = ov.querySelector("#vSpToggle");
+    ov.style.display = "flex";
+    vid.src = url;
+    vid.currentTime = 0;
+    vid.muted = false;
+    toggle.textContent = "Загрузка...";
+    vid.play().catch(() => {
+      vid.muted = true;
+      vid.play().catch(() => { toggle.textContent = "Играть"; });
+    });
+  }
+
+  function replaceRawVideos() {
+    document.querySelectorAll("video").forEach((v) => {
+      if (v.closest("#vStandalonePlayer")) return;
+      const url = v.currentSrc || v.getAttribute("src") || (v.querySelector("source") && v.querySelector("source").src) || "";
+      if (!url) return;
+      v.pause();
+      const card = document.createElement("div");
+      card.className = "v-vid-card";
+      card.innerHTML = '<div class="v-vid-card-play">▶</div><div>Открыть видео</div>';
+      card.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openStandalone(url);
+      };
+      v.replaceWith(card);
+    });
+  }
+
+  const mo = new MutationObserver(replaceRawVideos);
+  mo.observe(document.body, { childList: true, subtree: true });
+  replaceRawVideos();
+})();
+</script>
+
 </body></html>
