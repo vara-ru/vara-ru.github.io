@@ -2302,6 +2302,23 @@ function getOrBuildBox(wrap){
   let urls = [];
   let host = null;
   let renderedSig = "";
+  let currentProfileKey = "";
+  function getProfileKey() {
+    const h = document.querySelector("h1, h2");
+    return location.pathname + location.search + location.hash + "|" + (h ? h.textContent.trim() : "");
+  }
+  function resetOnProfileChange() {
+    const k = getProfileKey();
+    if (k === currentProfileKey) return;
+    currentProfileKey = k;
+    mode = "grid";
+    pick = 0;
+    activeTab = "photo";
+    urls = [];
+    host = null;
+    renderedSig = "";
+    document.querySelectorAll("#vVidGrid, #vPickRow").forEach((el) => el.remove());
+  }
 
   function findBox() {
     const els = Array.from(document.querySelectorAll("button, a, div, span"));
@@ -2394,6 +2411,7 @@ function getOrBuildBox(wrap){
     v.play().catch(() => {});
   }
   function drawVideos(box) {
+    resetOnProfileChange();
     if (!host || !host.isConnected || !urls.length) return;
     const ordered = urls.slice().reverse();
     const safePick = Math.min(pick, ordered.length - 1);
@@ -2447,6 +2465,7 @@ function getOrBuildBox(wrap){
   }
 
   function captureRawVideos() {
+    resetOnProfileChange();
     const box = findBox();
     if (!box) return;
     const rawVids = Array.from(box.querySelectorAll("video")).filter((v) => !v.closest("#vCleanPlayer"));
@@ -2517,6 +2536,7 @@ function getOrBuildBox(wrap){
   }
 
   document.addEventListener("click", (e) => {
+    resetOnProfileChange();
     const tEl = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
     if (tEl && tEl.children.length === 0) {
       const txt = (tEl.textContent || "").trim();
