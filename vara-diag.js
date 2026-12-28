@@ -35,7 +35,7 @@
     const url = typeof u === "string" ? u : (u && u.url) || "";
     try {
       const r = await origFetch(u, init);
-      if (!r.ok && url.includes("supabase.co") && !url.includes("diag_probe=1")) {
+      if (!r.ok && url.includes("supabase.co") && !url.includes("diag_probe=1") && !url.includes("wall_posts")) {
         const tail = url.split("?")[0].split("/").slice(-2).join("/");
         pushErr("HTTP " + r.status + " на " + tail);
       }
