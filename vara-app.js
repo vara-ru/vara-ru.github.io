@@ -75,7 +75,7 @@
       "#vCardShowcase .va-num{min-width:34px;padding:3px 6px;background:#1b0a0d;border:1px solid #4a1f24;color:#c9a3a8;font-size:11px;cursor:pointer;flex:0 0 auto;}" +
       "#vCardShowcase .va-num.active{background:#3a1319;border-color:#9e3c4a;color:#fff;font-weight:700;}" +
       "#vCardShowcase .va-single{margin-top:4px;}" +
-      "#vCardShowcase .va-single video{width:100%;max-width:210px;aspect-ratio:9/16;max-height:320px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}" +
+      "#vCardShowcase .va-single video{width:100%;max-width:190px;aspect-ratio:9/16;max-height:300px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}" +
       "#vCardShowcase .va-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;}" +
       "#vCardShowcase .va-grid img,#vCardShowcase .va-grid video{width:100%;aspect-ratio:9/16;max-height:150px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}";
     doc.head.appendChild(st);
