@@ -177,6 +177,24 @@
       }
     }
 
+    const nav = window.__VARA_NAV_STATE;
+    const navItems = (nav && Array.isArray(nav.items)) ? nav.items : [];
+    const missingTabs = navItems.filter((x) => !x.hasSection).map((x) => x.label);
+    const openTabs = navItems.filter((x) => x.visible).map((x) => x.label);
+    const navOk = navItems.length > 0 && missingTabs.length === 0 && openTabs.length <= 1;
+    let navDetail = "ok";
+    let navHint = "";
+    if (!navItems.length) {
+      navDetail = "#106 (нет меню)";
+      navHint = "Навигация: #106 кнопки меню не найдены";
+    } else if (missingTabs.length) {
+      navDetail = "#106 (" + missingTabs.join(", ") + ")";
+      navHint = "Навигация: #106 нет блока для " + missingTabs.join(", ");
+    } else if (openTabs.length > 1) {
+      navDetail = "#106 (открыто " + openTabs.length + ")";
+      navHint = "Навигация: #106 открыты сразу " + openTabs.join(" + ");
+    }
+    add("Навигация", navOk, navDetail, navHint);
     add("Ошибки (последние)", errors.length === 0, String(errors.length), errors.length ? "Последний сбой: " + errors[errors.length - 1] : "");
     return { items, problems };
   }
