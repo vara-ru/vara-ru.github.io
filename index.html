@@ -1638,7 +1638,7 @@ await sync();
   }
   function applyProfileToCard(p){
     if (!p) return;
-    cachedProfile = Object.assign({}, cachedProfile, p);
+    cachedProfile = Object.assign({}, p, { showcase_photos: Array.isArray(p.showcase_photos) ? p.showcase_photos : [], showcase_videos: Array.isArray(p.showcase_videos) ? p.showcase_videos : [] });
     var card = document.getElementById("varaRetroCard");
     if (!card) return;
     var left = card.querySelector(".vr-left");
@@ -1658,7 +1658,7 @@ await sync();
       if (cachedProfile.links) rows.push("<div><b>Площадки / контакты:</b> " + esc(cachedProfile.links) + "</div>");
       
       
-      if (typeof isOwn === "undefined" || isOwn) { renderShowcase(right, Array.isArray(cachedProfile.showcase_photos) ? cachedProfile.showcase_photos : [], Array.isArray(cachedProfile.showcase_videos) ? cachedProfile.showcase_videos : []); }
+      renderShowcase(right, Array.isArray(p.showcase_photos) ? p.showcase_photos : [], Array.isArray(p.showcase_videos) ? p.showcase_videos : []);
     }
   }
   async function loadMyProfile(box){
