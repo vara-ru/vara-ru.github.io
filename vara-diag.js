@@ -49,13 +49,29 @@
   }
 
   const errors = [];
+  window.addEventListener("error", (e) => {
+    const t = e && e.target;
+    if (t && (t.tagName === "IMG" || t.tagName === "VIDEO")) {
+      errors.push("MEDIA " + t.tagName + " " + String(t.currentSrc || t.src || "").slice(0, 48));
+    }
+  }, true);
+  let lastClick = "";
+  window.addEventListener("click", (e) => {
+    const el = e.target && e.target.closest && e.target.closest("button, a");
+    if (el) lastClick = (el.id || el.textContent || "").trim().slice(0, 28);
+  }, true);
   const _origFetch = window.fetch.bind(window);
   window.fetch = async (u, init) => {
-    const r = await _origFetch(u, init);
-    if (!r.ok && String(u).includes("supabase.co")) {
-      errors.push("HTTP " + r.status + " " + String(u).split("?")[0].split("/").slice(-2).join("/"));
+    try {
+      const r = await _origFetch(u, init);
+      if (!r.ok && String(u).includes("supabase.co")) {
+        errors.push("HTTP " + r.status + " " + String(u).split("?")[0].split("/").slice(-2).join("/"));
+      }
+      return r;
+    } catch (err) {
+      errors.push("NET " + String(u).split("?")[0].split("/").slice(-2).join("/"));
+      throw err;
     }
-    return r;
   };
   window.addEventListener("error", (e) => {
     if (e && e.message) errors.push(((e.filename || "").split("/").pop() + ":" + (e.lineno || 0) + " " + e.message).slice(0, 90));
@@ -119,6 +135,7 @@
         ["Сессия юзера", !!(ses && ses.user && ses.user.id), ses ? "ok" : "вышел"],
         ["Модуль аватарок", !!document.querySelector('script[src*="vara-media.js"]'), "vara-media"],
         ["Модуль чатов", !!document.querySelector('script[src*="vara-chat.js"]'), "vara-chat"],
+        ["Баннер", !!(document.getElementById("top-banner") && getComputedStyle(document.getElementById("top-banner")).backgroundImage !== "none"), lastClick || "фон"],
         ["Ошибки JS", errors.length === 0, errors.length ? errors[errors.length - 1] : "0"]
       ];
 
