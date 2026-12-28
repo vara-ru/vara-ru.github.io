@@ -74,12 +74,12 @@
       "#vCardShowcase .va-tabs{display:flex;gap:6px;}" +
       "#vCardShowcase .va-btn{background:#180a0c;border:1px solid #3a1616;color:#9d7b80;font-size:11px;padding:3px 8px;cursor:pointer;}" +
       "#vCardShowcase .va-btn.active{background:#2d1015;border-color:#7c2f3b;color:#f5e8ea;font-weight:700;}" +
-      "#vCardShowcase .va-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;border-bottom:1px solid #2b1215;margin-bottom:8px;}" +
+      "#vCardShowcase .va-strip{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 6px;border-bottom:1px solid #2b1215;margin-bottom:8px;}" +
       "#vCardShowcase button.va-num{display:inline-block!important;visibility:visible!important;opacity:1!important;background:#180a0c!important;border:1px solid #4a1f24!important;border-bottom:2px solid transparent!important;padding:4px 8px!important;min-width:38px!important;color:#c9a3a8!important;font-size:12px!important;line-height:1.2!important;cursor:pointer!important;flex:0 0 auto!important;font-family:monospace!important;}" +
       "#vCardShowcase button.va-num.active{background:#2d1015!important;border-color:#9e3c4a!important;border-bottom-color:#d4af37!important;color:#fff!important;font-weight:700!important;}" +
       "#vCardShowcase .va-caption{font-size:12px;color:#f0e3e5;margin:0 0 8px;line-height:1.35;}" +
       "#vCardShowcase .va-player{border:1px solid #2b1215;background:#070304;overflow:hidden;}" +
-      "#vCardShowcase .va-player video{width:100%;max-height:220px;display:block;background:#070304;object-fit:contain;}" +
+      "#vCardShowcase .va-player video{width:100%;max-height:240px;min-height:180px;display:block;background:#070304;object-fit:contain;}" +
       "#vCardShowcase .va-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;}" +
       "#vCardShowcase .va-grid img{width:100%;aspect-ratio:9/16;max-height:150px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}";
     doc.head.appendChild(st);
