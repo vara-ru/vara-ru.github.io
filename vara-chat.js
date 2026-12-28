@@ -253,7 +253,15 @@
     window.__VARA_CLOSE_CHATS = () => { stopPoll(); activePeer = ""; page.style.display = "none"; };
   }
 
+
+  function removeDuplicateMessages() {
+    document.querySelectorAll("#vdMessages").forEach((el) => {
+      if (!el.closest || !el.closest("#varaDrawer")) el.remove();
+    });
+  }
+
   function wire() {
+    removeDuplicateMessages();
     if (!document.body) return;
     ensurePage();
     const me = getMe(ses(cfg()));

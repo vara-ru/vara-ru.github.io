@@ -9,31 +9,23 @@
   let editOpened = false;
 
   function nativeEditBtn() {
-    const byId = document.getElementById("vBottomEditBtn") || document.getElementById("varaEditToggle");
-    if (byId) return byId;
-    const list = document.querySelectorAll("button, a");
-    for (let i = 0; i < list.length; i++) {
-      const el = list[i];
-      if (el.id === "vdEdit") continue;
-      if (el.closest && el.closest("#varaDrawer, #varaTabStage")) continue;
-      if ((el.textContent || "").trim() === "Редактировать профиль") return el;
-    }
+    return document.getElementById("vBottomEditBtn") || document.getElementById("varaEditToggle");
+  }
     return null;
   }
 
   function editFormBox() {
-    const direct = document.getElementById("varaEditBox") || document.getElementById("varaEditRow");
-    if (direct && direct.querySelectorAll("input, textarea").length > 0) return direct;
-    const btns = document.querySelectorAll("button");
-    for (let i = 0; i < btns.length; i++) {
-      if (btns[i].id !== "bs" && (btns[i].textContent || "").indexOf("Сохранить") === -1) continue;
-      let cur = btns[i].parentElement;
-      let best = cur;
-      while (cur && cur.parentElement && cur.parentElement !== document.body) {
-        if ((cur.textContent || "").indexOf(":: О себе ::") !== -1) break;
-        if (cur.querySelectorAll("input, textarea").length >= 2) best = cur;
-        cur = cur.parentElement;
-      }
+    const save = document.getElementById("vSaveAllBtn");
+    if (!save) return null;
+    let cur = save.parentElement;
+    let best = cur;
+    while (cur && cur.parentElement && cur.parentElement !== document.body) {
+      if ((cur.textContent || "").indexOf(":: О себе ::") !== -1) break;
+      if (cur.querySelectorAll("input, textarea").length >= 2) best = cur;
+      cur = cur.parentElement;
+    }
+    return best;
+  }
       return best;
     }
     return direct;
