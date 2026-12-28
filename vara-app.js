@@ -65,19 +65,20 @@
     var st = doc.createElement("style");
     st.id = "vara-app-style";
     st.textContent =
-      "#vCardShowcase{margin-top:10px;padding:8px;border:1px solid #3a1616;background:#120608;color:#e8d8da;}" +
-      "#vCardShowcase .va-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;}" +
-      "#vCardShowcase .va-heading{font-size:12px;color:#d4af37;font-weight:700;}" +
-      "#vCardShowcase .va-modes,#vCardShowcase .va-tabs{display:flex;gap:4px;}" +
-      "#vCardShowcase .va-btn{background:#1b0a0d;border:1px solid #4a1f24;color:#c9a3a8;font-size:11px;padding:3px 7px;cursor:pointer;}" +
-      "#vCardShowcase .va-btn.active{background:#3a1319;border-color:#9e3c4a;color:#fff;font-weight:700;}" +
-      "#vCardShowcase .va-strip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 6px;}" +
-      "#vCardShowcase .va-num{min-width:34px;padding:3px 6px;background:#1b0a0d;border:1px solid #4a1f24;color:#c9a3a8;font-size:11px;cursor:pointer;flex:0 0 auto;}" +
-      "#vCardShowcase .va-num.active{background:#3a1319;border-color:#9e3c4a;color:#fff;font-weight:700;}" +
-      "#vCardShowcase .va-single{margin-top:4px;}" +
-      "#vCardShowcase .va-single video{width:100%;max-width:190px;aspect-ratio:9/16;max-height:300px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}" +
+      "#vCardShowcase{margin-top:10px;padding:10px;border:1px solid #3a1616;background:#100607;color:#e8d8da;}" +
+      "#vCardShowcase .va-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;}" +
+      "#vCardShowcase .va-heading{font-size:13px;color:#f3e6e8;font-weight:700;letter-spacing:.2px;}" +
+      "#vCardShowcase .va-tabs{display:flex;gap:6px;}" +
+      "#vCardShowcase .va-btn{background:#180a0c;border:1px solid #3a1616;color:#9d7b80;font-size:11px;padding:3px 8px;cursor:pointer;}" +
+      "#vCardShowcase .va-btn.active{background:#2d1015;border-color:#7c2f3b;color:#f5e8ea;font-weight:700;}" +
+      "#vCardShowcase .va-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;border-bottom:1px solid #2b1215;margin-bottom:8px;}" +
+      "#vCardShowcase .va-num{background:none;border:none;border-bottom:2px solid transparent;padding:2px 2px 4px;color:#8e6b70;font-size:11px;cursor:pointer;flex:0 0 auto;font-family:monospace;}" +
+      "#vCardShowcase .va-num.active{color:#f5e8ea;border-bottom-color:#9e3c4a;font-weight:700;}" +
+      "#vCardShowcase .va-caption{font-size:12px;color:#f0e3e5;margin:0 0 8px;line-height:1.35;}" +
+      "#vCardShowcase .va-player{border:1px solid #2b1215;background:#070304;overflow:hidden;}" +
+      "#vCardShowcase .va-player video{width:100%;max-height:220px;display:block;background:#070304;object-fit:contain;}" +
       "#vCardShowcase .va-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;}" +
-      "#vCardShowcase .va-grid img,#vCardShowcase .va-grid video{width:100%;aspect-ratio:9/16;max-height:150px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}";
+      "#vCardShowcase .va-grid img{width:100%;aspect-ratio:9/16;max-height:150px;object-fit:cover;display:block;background:#090405;border:1px solid #2b1215;}";
     doc.head.appendChild(st);
   }
 
@@ -111,7 +112,7 @@
     if (state.tab === "video") {
       if (!vList.length) {
         bodyHtml = '<div style="font-size:12px;color:#b8a0a0;padding:6px 0;">Пусто</div>';
-      } else if (state.mode === "single") {
+      } else {
         var ordered = vList.slice().reverse();
         if (state.videoIdx < 0) state.videoIdx = ordered.length - 1;
         if (state.videoIdx >= ordered.length) state.videoIdx = 0;
@@ -126,16 +127,9 @@
           "</div>";
         bodyHtml =
           strip +
-          '<div class="va-single">' +
-          (cap ? '<div style="font-size:12px;color:#f0e3e5;margin-bottom:4px;">' + esc(cap) + "</div>" : "") +
+          (cap ? '<div class="va-caption">' + esc(cap) + "</div>" : "") +
+          '<div class="va-player">' +
           '<video controls playsinline preload="metadata" src="' + esc(safeMediaUrl(cur)) + '"></video>' +
-          "</div>";
-      } else {
-        bodyHtml =
-          '<div class="va-grid">' +
-          vList.slice().reverse().map(function (item) {
-            return '<video controls playsinline preload="none" src="' + esc(safeMediaUrl(item)) + '"></video>';
-          }).join("") +
           "</div>";
       }
     } else if (!pList.length) {
@@ -152,38 +146,12 @@
     sc.innerHTML =
       '<div class="va-top">' +
       '<span class="va-heading">:: Витрина ::</span>' +
-      '<div class="va-modes">' +
-      '<button type="button" class="va-btn' + (state.mode === "grid" ? " active" : "") + '" data-va-mode="grid">3х2</button>' +
-      '<button type="button" class="va-btn' + (state.mode === "single" ? " active" : "") + '" data-va-mode="single">1 видео</button>' +
-      "</div>" +
-      "</div>" +
       '<div class="va-tabs">' +
       '<button type="button" class="va-btn' + (state.tab === "photo" ? " active" : "") + '" data-va-tab="photo">Фото (' + pList.length + ")</button>" +
       '<button type="button" class="va-btn' + (state.tab === "video" ? " active" : "") + '" data-va-tab="video">Видео (' + vList.length + ")</button>" +
       "</div>" +
+      "</div>" +
       bodyHtml;
-
-    if (!sc.querySelectorAll) return;
-    sc.querySelectorAll("[data-va-tab]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.tab = btn.getAttribute("data-va-tab") === "video" ? "video" : "photo";
-        renderShowcase(host, pList, vList);
-      };
-    });
-    sc.querySelectorAll("[data-va-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        var nextMode = btn.getAttribute("data-va-mode") === "single" ? "single" : "grid";
-        state.mode = nextMode;
-        if (nextMode === "single") state.tab = "video";
-        renderShowcase(host, pList, vList);
-      };
-    });
-    sc.querySelectorAll("[data-va-nav]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.videoIdx += Number(btn.getAttribute("data-va-nav")) || 0;
-        renderShowcase(host, pList, vList);
-      };
-    });
   }
 
   function applyProfileToCard(p) {
