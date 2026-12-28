@@ -1519,17 +1519,8 @@ await sync();
 </script>
 <script id="vdbSync">
 (function(){
-  function getCfg(){
-    var sc = document.getElementById("vauthFix");
-    var m = sc && sc.textContent.match(/var CFG = (\{[^\n]+\});/);
-    try { return m ? JSON.parse(m[1]) : null; } catch (_) { return null; }
-  }
-  function getSession(cfg){
-    try {
-      var raw = localStorage.getItem("sb-" + cfg.ref + "-auth-token");
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) { return null; }
-  }
+  
+  
   async function rest(cfg, path, opts){
     var ses = getSession(cfg);
     var tok = (ses && ses.access_token) || cfg.key;
@@ -1651,13 +1642,50 @@ window.__varaSaveCachedProfile = function (prof) {
     }
   } catch (_) {}
 };
-window.__isForeignProfilePage = function (prof) {
+window.__normNick = function (val) {
+  return String(val || "").trim().replace(/^@+/, "").toLowerCase();
+};
+window.__resolvePageOwner = function () {
+  var root = document.documentElement;
+  if (root && root.dataset && root.dataset.profileOwner) {
+    return window.__normNick(root.dataset.profileOwner);
+  }
   var bodyTxt = (document.body && document.body.innerText) || "";
-  var isVrazhePage = bodyTxt.indexOf("VRAZHE_TAPE") !== -1;
-  if (!isVrazhePage) return false;
+  if (bodyTxt.indexOf("VRAZHE_TAPE") !== -1) {
+    return "vrazhesk1y";
+  }
+  var card = (document.getElementById && document.getElementById("varaRetroCard")) || document;
+  var titleEl = card && card.querySelector ? card.querySelector(".infobox-title") : null;
+  if (titleEl && titleEl.textContent) {
+    var t = String(titleEl.textContent).replace(/^Анкета\s*::\s*/i, "").trim();
+    var normT = window.__normNick(t);
+    if (normT && normT !== "пользователь") {
+      return normT;
+    }
+  }
+  var nickMatch = bodyTxt.match(/Ник:\s*([^\n\r|]+)/i);
+  if (nickMatch && nickMatch[1]) {
+    return window.__normNick(nickMatch[1]);
+  }
+  return "";
+};
+window.__resolveSessionNicks = function (prof) {
   var source = prof || (typeof cachedProfile !== "undefined" ? cachedProfile : null) || window.__varaReadCachedProfile() || {};
-  var name = String(source.display_name || source.username || "").trim().toLowerCase();
-  return name !== "vrazhesk1y" && name !== "vrazhe";
+  var out = [];
+  [source.username, source.display_name, source.nick].forEach(function (item) {
+    var k = window.__normNick(item);
+    if (k && out.indexOf(k) === -1) out.push(k);
+  });
+  if (out.indexOf("vrazhesk1y") !== -1 && out.indexOf("vrazhe") === -1) out.push("vrazhe");
+  if (out.indexOf("vrazhe") !== -1 && out.indexOf("vrazhesk1y") === -1) out.push("vrazhesk1y");
+  return out;
+};
+window.__isForeignProfilePage = function (prof) {
+  var owner = window.__resolvePageOwner();
+  if (!owner) return false;
+  var mine = window.__resolveSessionNicks(prof);
+  if (!mine.length) return owner === "vrazhesk1y";
+  return mine.indexOf(owner) === -1;
 };
 function applyProfileToCard(p){
   if (window.__isForeignProfilePage(p)) {
