@@ -699,6 +699,8 @@ html, body { min-width: 0 !important; overflow-x: hidden !important; }
   }
 </style>
 
+
+<style id="vStableVideoCss">video{width:100%!important;max-width:100%!important;height:200px!important;background:#000!important;display:block!important;object-fit:contain!important;box-sizing:border-box!important;transform:translateZ(0);}</style>
 </head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
 const U="https://"+"hysonxcuylcjbwlmnjyt"+".supabase.co";
 const K="sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
@@ -2359,8 +2361,6 @@ function getOrBuildBox(wrap){
   }
 
   function enhanceMedia() {
-    document.documentElement.style.overflowX = "hidden";
-    document.body.style.overflowX = "hidden";
     collectImages().forEach((img) => {
       if (img.dataset.vImgReady) return;
       img.dataset.vImgReady = "1";
@@ -2374,8 +2374,17 @@ function getOrBuildBox(wrap){
       v.controls = true;
       v.playsInline = true;
       v.setAttribute("playsinline", "");
-      if (!v.getAttribute("preload")) v.preload = "metadata";
-      v.style.cssText = "width:100%;max-width:100%;height:200px;background:#000;display:block;box-sizing:border-box;object-fit:contain;";
+      v.setAttribute("webkit-playsinline", "");
+      v.preload = "auto";
+      v.addEventListener("stalled", () => {
+        if (!v.paused && !v.dataset.vRetried) {
+          v.dataset.vRetried = "1";
+          const t = v.currentTime || 0;
+          v.load();
+          v.currentTime = t;
+          v.play().catch(() => {});
+        }
+      });
       const anchor = v.parentElement && v.parentElement !== document.body ? v.parentElement : v;
       anchor.style.gridColumn = "1 / -1";
       anchor.style.width = "100%";
@@ -2383,27 +2392,27 @@ function getOrBuildBox(wrap){
       anchor.style.boxSizing = "border-box";
       anchor.style.overflow = "visible";
       const btnId = "vDelVidBtn_" + idx;
-      const oldBtn = document.getElementById(btnId);
-      if (oldBtn) oldBtn.remove();
-      const del = document.createElement("button");
-      del.id = btnId;
-      del.type = "button";
-      del.className = "v-del-media";
-      del.textContent = "Удалить видео #" + (idx + 1);
-      del.style.cssText =
-        "display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 4px;padding:12px 10px;" +
-        "font-size:14px;background:#3b1218;color:#ffe6e6;border:1px solid #8a333f;border-radius:6px;cursor:pointer;touch-action:manipulation;";
-      del.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        removeVideo(idx, v.currentSrc || v.getAttribute("src") || "", del);
-      });
-      anchor.insertAdjacentElement("afterend", del);
+      if (!document.getElementById(btnId)) {
+        const del = document.createElement("button");
+        del.id = btnId;
+        del.type = "button";
+        del.className = "v-del-media";
+        del.textContent = "Удалить видео #" + (idx + 1);
+        del.style.cssText =
+          "display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 4px;padding:12px 10px;" +
+          "font-size:14px;background:#3b1218;color:#ffe6e6;border:1px solid #8a333f;border-radius:6px;cursor:pointer;touch-action:manipulation;";
+        del.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          removeVideo(idx, v.currentSrc || v.getAttribute("src") || "", del);
+        });
+        anchor.insertAdjacentElement("afterend", del);
+      }
     });
   }
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest && e.target.closest("#vMediaModal, .v-del-media, button, input, textarea, select")) return;
+    if (e.target.closest && e.target.closest("#vMediaModal, .v-del-media, button, input, textarea, select, video")) return;
     let img = e.target.closest && e.target.closest("img");
     if (!img && e.target.querySelectorAll) {
       const inner = e.target.querySelectorAll("img");
@@ -2418,7 +2427,16 @@ function getOrBuildBox(wrap){
     }
   }, true);
 
-  const mo = new MutationObserver(() => enhanceMedia());
+  const mo = new MutationObserver((muts) => {
+    for (const mut of muts) {
+      for (const n of mut.addedNodes) {
+        if (n.nodeType === 1 && (n.tagName === "VIDEO" || n.tagName === "IMG" || (n.querySelector && n.querySelector("video,img")))) {
+          enhanceMedia();
+          return;
+        }
+      }
+    }
+  });
   mo.observe(document.body, { childList: true, subtree: true });
   enhanceMedia();
 })();
