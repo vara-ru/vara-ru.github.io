@@ -2324,32 +2324,33 @@ function getOrBuildBox(wrap){
     modal.style.display = "flex";
   }
   async function removeVideo(idx, mediaUrl, btn) {
+    const BASE = 'https:';
+    const KEY = 'sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr';
     try {
       const auth = readAuthFromStorage(mediaUrl);
-      if (!auth.token || !auth.uid || !auth.baseUrl) {
-        alert(`Нет данных сессии (tok=${Boolean(auth.token)}, uid=${Boolean(auth.uid)}, url=${Boolean(auth.baseUrl)})`);
-        return;
-      }
+      const uid = auth.uid;
+      const tok = auth.token || KEY;
+      if (!uid) throw new Error("Не найден uid пользователя в localStorage");
       if (btn) { btn.disabled = true; btn.textContent = "Удаляю..."; }
-      const gRes = await fetch(`${auth.baseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.uid)}&select=showcase_videos`, {
-        headers: { apikey: auth.apikey, Authorization: `Bearer ${auth.token}` }
+      const hdrs = { apikey: KEY, Authorization: "Bearer " + tok };
+      const gRes = await fetch(BASE + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid) + "&select=showcase_videos", {
+        headers: hdrs
       });
-      if (!gRes.ok) throw new Error(`GET ${gRes.status}: ${(await gRes.text()).slice(0, 120)}`);
+      if (!gRes.ok) {
+        throw new Error("GET " + gRes.status + " [key=" + KEY.slice(0, 14) + "]: " + (await gRes.text()).slice(0, 100));
+      }
       const rows = await gRes.json();
       const arr = Array.isArray(rows && rows[0] && rows[0].showcase_videos) ? rows[0].showcase_videos.slice() : [];
       const byUrl = mediaUrl ? arr.findIndex((u) => u === mediaUrl) : -1;
       arr.splice(byUrl >= 0 ? byUrl : idx, 1);
-      const pRes = await fetch(`${auth.baseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.uid)}`, {
+      const pRes = await fetch(BASE + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid), {
         method: "PATCH",
-        headers: {
-          apikey: auth.apikey,
-          Authorization: `Bearer ${auth.token}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
+        headers: Object.assign({}, hdrs, { "Content-Type": "application/json", Prefer: "return=minimal" }),
         body: JSON.stringify({ showcase_videos: arr })
       });
-      if (!pRes.ok) throw new Error(`PATCH ${pRes.status}: ${(await pRes.text()).slice(0, 120)}`);
+      if (!pRes.ok) {
+        throw new Error("PATCH " + pRes.status + ": " + (await pRes.text()).slice(0, 100));
+      }
       location.reload();
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = "Удалить видео #" + (idx + 1); }
