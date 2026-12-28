@@ -1620,7 +1620,14 @@ await sync();
   function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c]; }); }
   var curTab = "photo";
   var cachedProfile = {};
-  function renderShowcase(right, photos, videos){
+  function _isForeignAdminPage(){
+  var t = (document.body && document.body.innerText) || '';
+  var isAdmPage = t.indexOf('VRAZHE_TAPE') !== -1 || t.indexOf('vrazhesk1y') !== -1;
+  if (!isAdmPage) return false;
+  var me = (typeof cachedProfile === 'object' && cachedProfile) ? ((cachedProfile.username || '') + ' ' + (cachedProfile.display_name || '')).toLowerCase() : '';
+  return me.indexOf('vrazhesk1y') === -1 && me.indexOf('vrazhe') === -1;
+}
+function renderShowcase(right, photos, videos){ if (_isForeignAdminPage()) return;
     var sc = document.getElementById("vCardShowcase");
     if (!photos.length && !videos.length) { if (sc) sc.remove(); return; }
     if (!sc) { sc = document.createElement("div"); sc.id = "vCardShowcase"; right.appendChild(sc); }
@@ -1672,10 +1679,13 @@ await sync();
     var rows = await r.json();
     var p = Array.isArray(rows) && rows[0];
     if (!p) return;
-    var pageNick = (document.querySelector('h1, h2') || {}).textContent || '';
-    var lowPage = pageNick.trim().toLowerCase();
+    var bodyTxt = (document.body && document.body.innerText) || '';
     var myNicks = [p.username, p.display_name].filter(Boolean).map(function(x){ return String(x).trim().toLowerCase(); });
-    if (lowPage && myNicks.length && myNicks.indexOf(lowPage) === -1) return;
+    var viewingAdmin = bodyTxt.indexOf('VRAZHE_TAPE') !== -1 || bodyTxt.indexOf('vrazhesk1y') !== -1;
+    if (viewingAdmin && myNicks.indexOf('vrazhesk1y') === -1 && myNicks.indexOf('vrazhe') === -1) {
+      document.querySelectorAll('.v-box-static').forEach(function(el){ el.remove(); });
+      return;
+    }
     if (box) {
       box.querySelector("#vUniBio").value = p.bio || "";
       box.querySelector("#vUniName").value = p.display_name || "";
@@ -2459,7 +2469,7 @@ function getOrBuildBox(wrap){
       inlineVid.setAttribute("playsinline", "");
       inlineVid.setAttribute("webkit-playsinline", "");
       inlineVid.preload = "metadata";
-      inlineVid.style.cssText = "width:100%;height:168px;background:#000;border-radius:6px;object-fit:contain;display:block;";
+      inlineVid.style.cssText = "width:100%;height:185px;background:#000;border-radius:4px;object-fit:cover;display:block;";
       grid.appendChild(inlineVid);
     } else {
       showList.forEach((u, idx) => {
@@ -2676,6 +2686,7 @@ function getOrBuildBox(wrap){
 
   // Сохраняем URL в dataset.url на каждой карточке и открываем напрямую в capture-фазе
   document.addEventListener("click", (e) => {
+    if (e.target && e.target.tagName === "VIDEO") return;
     const card = e.target && e.target.closest ? e.target.closest(".v-card-static") : null;
     if (!card) return;
     const u = card.dataset.url || card.dataset.videoUrl || "";
