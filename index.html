@@ -1683,11 +1683,10 @@ window.__resolveSessionNicks = function (prof) {
   return out;
 };
 window.__isForeignProfilePage = function (prof) {
-  var owner = window.__resolvePageOwner();
-  if (!owner) return false;
-  var mine = window.__resolveSessionNicks(prof);
-  if (!mine.length) return owner === "vrazhesk1y";
-  return mine.indexOf(owner) === -1;
+  var bodyTxt = (document.body && document.body.innerText) || "";
+  if (bodyTxt.indexOf("VRAZHE_TAPE") === -1) return false;
+  var mine = window.__resolveSessionNicks ? window.__resolveSessionNicks(prof) : [];
+  return mine.indexOf("vrazhesk1y") === -1 && mine.indexOf("vrazhe") === -1;
 };
 function applyProfileToCard(p){
   if (window.__isForeignProfilePage(p)) {
@@ -2040,6 +2039,9 @@ setInterval(function () {
     var hasSc = Boolean(document.getElementById('vCardShowcase'));
     var sig = JSON.stringify(cachedProfile) + '|' + hasLive + '|' + hasSc;
     if (hasLive && hasSc && sig === __varaLastProfSig) return;
+    if (typeof applyProfileToCard === 'function') applyProfileToCard(cachedProfile);
+    __varaLastProfSig = sig;
+    return;
     __varaLastProfSig = sig;
     applyProfileToCard(cachedProfile);
   } catch (e) {
@@ -2865,90 +2867,4 @@ setInterval(function () {
 })();
 </script>
 
-<script id="vara-single-video-mode">
-(function () {
-  if (window.__varaSingleVideoModeBound) return;
-  window.__varaSingleVideoModeBound = true;
-  var singleMode = false;
-  var videoIdx = 0;
-
-  function getVideos() {
-    var prof = (typeof cachedProfile !== "undefined" && cachedProfile) || {};
-    var list = Array.isArray(prof.showcase_videos) ? prof.showcase_videos : [];
-    return list.map(function (item) {
-      return typeof item === "string" ? item : (item && (item.url || item.src)) || "";
-    }).filter(Boolean);
-  }
-
-  function renderMode() {
-    var sc = document.getElementById("vCardShowcase");
-    if (!sc) return;
-    var grid = sc.querySelector(".v-sc-grid");
-    if (!grid) return;
-
-    var btns = sc.querySelectorAll("button, span, div");
-    for (var i = 0; i < btns.length; i++) {
-      var txt = String(btns[i].textContent || "").trim();
-      if (txt === "3х2" || txt === "3x2") {
-        btns[i].style.opacity = singleMode ? "0.6" : "1";
-      } else if (txt === "1 видео") {
-        btns[i].style.opacity = singleMode ? "1" : "0.6";
-      }
-    }
-
-    if (!singleMode) return;
-    var videos = getVideos();
-    if (!videos.length) {
-      grid.innerHTML = '<div style="font-size:12px;color:#b8a0a0;">Пусто</div>';
-      return;
-    }
-    if (videoIdx < 0) videoIdx = videos.length - 1;
-    if (videoIdx >= videos.length) videoIdx = 0;
-
-    var url = videos[videoIdx];
-    var nav = videos.length > 1
-      ? '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#d4af37;">' +
-          '<button type="button" data-v-prev="1" style="background:#190b0e;border:1px solid #3f1d22;color:#f0e3e5;padding:2px 8px;">‹</button>' +
-          '<span>[' + String(videoIdx + 1).padStart(2, "0") + ' / ' + String(videos.length).padStart(2, "0") + ']</span>' +
-          '<button type="button" data-v-next="1" style="background:#190b0e;border:1px solid #3f1d22;color:#f0e3e5;padding:2px 8px;">›</button>' +
-        '</div>'
-      : "";
-
-    grid.style.display = "block";
-    grid.innerHTML =
-      '<div style="width:100%;">' +
-        '<video controls playsinline preload="metadata" style="width:100%;max-height:260px;display:block;background:#0a0506;" src="' +
-          String(url).replace(/"/g, "&quot;") +
-        '"></video>' +
-        nav +
-      '</div>';
-
-    var prev = grid.querySelector("[data-v-prev]");
-    var next = grid.querySelector("[data-v-next]");
-    if (prev) prev.onclick = function (e) { e.stopPropagation(); videoIdx -= 1; renderMode(); };
-    if (next) next.onclick = function (e) { e.stopPropagation(); videoIdx += 1; renderMode(); };
-  }
-
-  document.addEventListener("click", function (e) {
-    var sc = document.getElementById("vCardShowcase");
-    if (!sc || !sc.contains(e.target)) return;
-    var label = String(e.target.textContent || "").trim();
-    if (label === "1 видео") {
-      e.preventDefault();
-      e.stopPropagation();
-      singleMode = true;
-      videoIdx = 0;
-      renderMode();
-    } else if (label === "3х2" || label === "3x2") {
-      singleMode = false;
-      var grid = sc.querySelector(".v-sc-grid");
-      if (grid) grid.style.display = "";
-      var activeTab = sc.querySelector("button[data-t].active");
-      if (activeTab && typeof activeTab.onclick === "function") activeTab.onclick();
-    } else if (e.target.matches && e.target.matches("button[data-t='photo']")) {
-      singleMode = false;
-    }
-  }, true);
-})();
-</script>
 </body></html>
