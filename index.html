@@ -2375,22 +2375,7 @@ function getOrBuildBox(wrap){
       v.playsInline = true;
       v.setAttribute("playsinline", "");
       v.setAttribute("webkit-playsinline", "");
-      v.preload = "metadata";
-      v.addEventListener("play", async () => {
-        if (v.dataset.vBlobDone || v.dataset.vBlobBusy) return;
-        const rawUrl = v.currentSrc || v.getAttribute("src") || "";
-        if (!/^https?:\/\//.test(rawUrl)) return;
-        v.dataset.vBlobBusy = "1";
-        try {
-          const r = await fetch(rawUrl);
-          if (!r.ok) return;
-          const b = await r.blob();
-          const objUrl = URL.createObjectURL(b);
-          const pos = v.currentTime || 0;
-          v.dataset.vBlobDone = "1";
-          v.src = objUrl;
-          v.currentTime = pos;
-          v.play().catch(() => {});
+      v.preload = "auto";
         } catch (_) {
         } finally {
           v.dataset.vBlobBusy = "";
@@ -2452,6 +2437,30 @@ function getOrBuildBox(wrap){
   });
   mo.observe(document.body, { childList: true, subtree: true });
   enhanceMedia();
+})();
+</script>
+<script>
+(function lockPlayingVideoDom() {
+  if (window.__vDomLockInstalled) return;
+  window.__vDomLockInstalled = true;
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (!desc || !desc.set) return;
+  Object.defineProperty(Element.prototype, "innerHTML", {
+    configurable: true,
+    get() {
+      return desc.get.call(this);
+    },
+    set(val) {
+      const curVid = this.querySelector && this.querySelector("video");
+      if (curVid && typeof val === "string" && val.includes("<video")) {
+        const curSrc = curVid.getAttribute("src") || curVid.currentSrc || "";
+        if (curSrc && val.includes(curSrc)) {
+          return;
+        }
+      }
+      return desc.set.call(this, val);
+    }
+  });
 })();
 </script>
 </body></html>
