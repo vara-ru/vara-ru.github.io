@@ -701,6 +701,56 @@ html, body { min-width: 0 !important; overflow-x: hidden !important; }
 
 
 <style id="vStableVideoCss">video{width:100%!important;max-width:100%!important;height:200px!important;background:#000!important;display:block!important;object-fit:contain!important;box-sizing:border-box!important;transform:translateZ(0);}</style>
+
+<style id="vPlayerZeroJumpCss">
+  #vStandalonePlayer {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  #vStandalonePlayer #vSpVideo {
+    width: 100% !important;
+    max-width: 720px !important;
+    height: 240px !important;
+    min-height: 240px !important;
+    max-height: 240px !important;
+    flex: 0 0 240px !important;
+    object-fit: contain !important;
+    background: #000 !important;
+    display: block !important;
+    transform: none !important;
+  }
+  #vStandalonePlayer #vSpBar {
+    width: 100% !important;
+    max-width: 720px !important;
+    height: 84px !important;
+    min-height: 84px !important;
+    max-height: 84px !important;
+    flex: 0 0 84px !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #vStandalonePlayer #vSpToggle {
+    min-width: 96px !important;
+    text-align: center !important;
+  }
+  #vStandalonePlayer #vSpMute {
+    min-width: 84px !important;
+    text-align: center !important;
+  }
+  #vStandalonePlayer #vSpTime {
+    font-variant-numeric: tabular-nums !important;
+    min-width: 78px !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+</style>
+
 </head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
 const U="https://"+"hysonxcuylcjbwlmnjyt"+".supabase.co";
 const K="sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
