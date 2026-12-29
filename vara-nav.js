@@ -1,5 +1,6 @@
 (function () {
   let activeTab = "profile";
+  const hiddenByTab = [];
 
   function injectHardHideCss() {
     if (document.getElementById("varaHardCleanCss")) return;
@@ -21,6 +22,16 @@
       "  transform: translateX(0) !important;",
       "  visibility: visible !important;",
       "  opacity: 1 !important;",
+      "}",
+      ".vara-tab-screen {",
+      "  max-width: 1040px;",
+      "  margin: 12px auto;",
+      "  padding: 14px;",
+      "  border: 1px solid #4a1c1c;",
+      "  background: #140608;",
+      "  border-radius: 6px;",
+      "  color: #f7e8e8;",
+      "  box-sizing: border-box;",
       "}"
     ].join("\n");
     document.head.appendChild(st);
@@ -39,20 +50,92 @@
     if (bd) bd.classList.toggle("open", Boolean(open));
   }
 
-  function ensureEditBox() {
-    let box = document.getElementById("varaEditBox");
-    if (!box) {
-      box = document.createElement("section");
-      box.id = "varaEditBox";
-      box.style.cssText = "display:none;max-width:1040px;margin:12px auto;padding:14px;border:1px solid #4a1c1c;background:#140608;border-radius:6px;";
-      const anchor = document.getElementById("varaFeedBox") || document.getElementById("varaRetroCard");
-      if (anchor && anchor.parentNode) {
-        anchor.parentNode.insertBefore(box, anchor.nextSibling);
-      } else {
-        document.body.appendChild(box);
+  function ensureSection(id, titleText) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("section");
+      el.id = id;
+      el.className = "vara-tab-screen";
+      el.style.display = "none";
+      const h = document.createElement("div");
+      h.style.cssText = "font-size:16px;font-weight:700;color:#d96b78;margin-bottom:10px;";
+      h.textContent = titleText;
+      el.appendChild(h);
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function ensureAllTabScreens() {
+    ensureSection("varaFeedBox", ":: Лента новостей ::");
+    ensureSection("varaFriendsBox", ":: Люди и друзья ::");
+    ensureSection("varaMessagesBox", ":: Сообщения (ЛС) ::");
+    ensureSection("varaClansBox", ":: Кланы ::");
+    ensureSection("varaEditBox", ":: Редактировать профиль ::");
+  }
+
+  function isPersistentChrome(el) {
+    if (!el || el.nodeType !== 1) return true;
+    const tag = el.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK") return true;
+    const id = el.id || "";
+    if (
+      id === "varaTopBar" ||
+      id === "varaDrawer" ||
+      id === "varaBackdrop" ||
+      id === "varaDiagBar" ||
+      id === "varaAdminBar" ||
+      /diag|admin/i.test(id)
+    ) {
+      return true;
+    }
+    const pos = getComputedStyle(el).position;
+    if (pos === "fixed") return true;
+    return false;
+  }
+
+  function restoreProfileChildren() {
+    while (hiddenByTab.length > 0) {
+      const entry = hiddenByTab.pop();
+      if (entry.el) {
+        entry.el.style.display = entry.prevDisplay;
       }
     }
-    return box;
+  }
+
+  function getActiveContainer(tab) {
+    if (tab === "feed") return document.getElementById("varaFeedBox");
+    if (tab === "friends") return document.getElementById("varaFriendsBox") || document.getElementById("fb");
+    if (tab === "messages") {
+      return (
+        document.getElementById("varaChatBox") ||
+        document.getElementById("chatBox") ||
+        document.getElementById("varaMessagesBox")
+      );
+    }
+    if (tab === "clans") return document.getElementById("cb") || document.getElementById("varaClansBox");
+    if (tab === "edit") return document.getElementById("varaEditBox");
+    return null;
+  }
+
+  function hideAllTabScreens() {
+    [
+      "varaFeedBox",
+      "varaFriendsBox",
+      "varaMessagesBox",
+      "varaClansBox",
+      "varaEditBox",
+      "varaChatBox",
+      "chatBox",
+      "fb",
+      "cb"
+    ].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("open");
+        el.style.setProperty("display", "none", "important");
+      }
+    });
   }
 
   function syncNavDiagState() {
@@ -62,7 +145,9 @@
       items: [
         { label: "Профиль", hasSection: has("varaRetroCard") || has("pb"), visible: activeTab === "profile" },
         { label: "Лента", hasSection: has("varaFeedBox"), visible: activeTab === "feed" },
-        { label: "Кланы", hasSection: has("cb"), visible: activeTab === "clans" },
+        { label: "Друзья", hasSection: has("varaFriendsBox") || has("fb"), visible: activeTab === "friends" },
+        { label: "Сообщения", hasSection: has("varaMessagesBox") || has("varaChatBox"), visible: activeTab === "messages" },
+        { label: "Кланы", hasSection: has("cb") || has("varaClansBox"), visible: activeTab === "clans" },
         { label: "Редактировать", hasSection: has("varaEditBox"), visible: activeTab === "edit" }
       ]
     };
@@ -71,22 +156,34 @@
   function switchTab(target) {
     activeTab = target || "profile";
     setMenuOpen(false);
+    ensureAllTabScreens();
+    restoreProfileChildren();
+    hideAllTabScreens();
 
-    const card = document.getElementById("varaRetroCard");
-    if (card) card.style.display = activeTab === "profile" ? "" : "none";
-
-    const feed = document.getElementById("varaFeedBox");
-    if (feed) {
-      feed.classList.toggle("open", activeTab === "feed");
-      feed.style.display = activeTab === "feed" ? "block" : "none";
+    if (activeTab === "profile") {
+      syncNavDiagState();
+      window.scrollTo(0, 0);
+      return;
     }
 
-    const edit = ensureEditBox();
-    edit.style.display = activeTab === "edit" ? "block" : "none";
+    const activeBox = getActiveContainer(activeTab);
 
-    const clans = document.getElementById("cb");
-    if (clans) clans.style.display = activeTab === "clans" ? "block" : "none";
+    Array.from(document.body.children).forEach(function (child) {
+      if (isPersistentChrome(child)) return;
+      if (activeBox && (child === activeBox || child.contains(activeBox))) return;
+      hiddenByTab.push({ el: child, prevDisplay: child.style.display });
+      child.style.setProperty("display", "none", "important");
+    });
 
+    if (activeBox) {
+      if (activeBox.parentNode !== document.body) {
+        document.body.appendChild(activeBox);
+      }
+      activeBox.classList.add("open");
+      activeBox.style.setProperty("display", "block", "important");
+    }
+
+    window.scrollTo(0, 0);
     syncNavDiagState();
   }
 
@@ -114,35 +211,25 @@
         return;
       }
 
-      if (target.closest("#vdMyProf")) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        switchTab("profile");
-        return;
-      }
+      const routeMap = {
+        "#vdMyProf": "profile",
+        "#vdFeed": "feed",
+        "#vdFriends": "friends",
+        "#vdMessages": "messages",
+        "#vdClans": "clans",
+        "#vdEdit": "edit"
+      };
 
-      if (target.closest("#vdFeed")) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        switchTab("feed");
-        return;
-      }
-
-      if (target.closest("#vdEdit")) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        switchTab("edit");
-        return;
-      }
-
-      if (target.closest("#vdClans")) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        switchTab("clans");
+      const selectors = Object.keys(routeMap);
+      for (let i = 0; i < selectors.length; i += 1) {
+        const sel = selectors[i];
+        if (target.closest(sel)) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          switchTab(routeMap[sel]);
+          return;
+        }
       }
     },
     true
@@ -151,7 +238,8 @@
   function init() {
     injectHardHideCss();
     removeLegacyBackdrop();
-    ensureEditBox();
+    ensureAllTabScreens();
+    hideAllTabScreens();
     syncNavDiagState();
   }
 
@@ -164,5 +252,6 @@
     init();
   }
 
+  window.addEventListener("load", syncNavDiagState);
   window.switchVaraSection = switchTab;
 })();
