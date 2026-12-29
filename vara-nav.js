@@ -1,9 +1,13 @@
 (function () {
+  let activeTab = "profile";
+
   function trimHeavyStorage() {
     try {
       const keep = ["vara_active_build", "vara_avatar_url", "avatar_url"];
       Object.keys(localStorage).forEach((key) => {
-        if (keep.includes(key)) return;
+        if (keep.includes(key) || /^sb-.*auth/i.test(key) || /session|token/i.test(key)) {
+          return;
+        }
         const val = localStorage.getItem(key) || "";
         if (val.length > 200000) {
           localStorage.removeItem(key);
@@ -97,27 +101,42 @@
     if (el) el.style.setProperty("display", show ? "block" : "none", "important");
   }
 
+  function syncNavDiagState() {
+    const hasSection = (id) => Boolean(document.getElementById(id));
+    window.__VARA_NAV_STATE = {
+      activeTab: activeTab,
+      items: [
+        { label: "Профиль", hasSection: hasSection("pb"), visible: activeTab === "profile" },
+        { label: "Лента", hasSection: hasSection("varaFeedBox") || hasSection("fb"), visible: activeTab === "feed" },
+        { label: "Кланы", hasSection: hasSection("cb"), visible: activeTab === "clans" },
+        { label: "Редактировать", hasSection: hasSection("varaEditBox"), visible: activeTab === "edit" }
+      ]
+    };
+  }
+
   function switchTab(target) {
+    activeTab = target || "profile";
     const drawer = document.getElementById("varaDrawer");
     const backdrop = document.getElementById("varaDrawerBackdrop");
     if (drawer) drawer.style.display = "none";
     if (backdrop) backdrop.style.display = "none";
 
     ensureEditBox();
-    setVisible("pb", target === "profile");
-    setVisible("varaFeedBox", target === "feed");
-    setVisible("fb", target === "feed");
-    setVisible("cb", target === "clans");
-    setVisible("varaEditBox", target === "edit");
+    setVisible("pb", activeTab === "profile");
+    setVisible("varaFeedBox", activeTab === "feed");
+    setVisible("fb", activeTab === "feed");
+    setVisible("cb", activeTab === "clans");
+    setVisible("varaEditBox", activeTab === "edit");
 
     const chatBox =
       document.getElementById("varaChatBox") ||
       document.getElementById("chatBox");
     if (chatBox) {
-      chatBox.style.setProperty("display", target === "messages" ? "block" : "none", "important");
+      chatBox.style.setProperty("display", activeTab === "messages" ? "block" : "none", "important");
     }
 
     hideButtonsInsideProfile();
+    syncNavDiagState();
   }
 
   document.addEventListener(
@@ -176,6 +195,7 @@
     injectCleanProfileCss();
     ensureEditBox();
     hideButtonsInsideProfile();
+    syncNavDiagState();
 
     const observer = new MutationObserver(hideButtonsInsideProfile);
     observer.observe(document.body, { childList: true, subtree: true });
