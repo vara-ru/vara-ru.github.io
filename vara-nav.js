@@ -141,6 +141,8 @@
     activeTab = target || "profile";
     setMenuOpen(false);
     applyVisibility();
+    hideExtraLogoutButtons();
+    new MutationObserver(hideExtraLogoutButtons).observe(document.body, { childList: true, subtree: true });
     window.scrollTo(0, 0);
   }
 
@@ -187,6 +189,16 @@
     },
     true
   );
+
+  function hideExtraLogoutButtons() {
+    document.querySelectorAll("button, a").forEach(function (el) {
+      if (el.id === "vdLogout" || el.closest("#varaDrawer")) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt === "выйти") {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
 
   function boot() {
     injectCleanCss();
