@@ -178,6 +178,15 @@
         "#vdMessages": "messages"
       };
 
+      const btnEl = t.closest("button, a");
+      if (btnEl && !btnEl.closest("#varaDrawer")) {
+        const label = (btnEl.textContent || "").trim().toLowerCase();
+        if (label === "открыть профиль" || label === "смотреть профиль") {
+          setTimeout(function () { switchTab("profile"); }, 40);
+          setTimeout(function () { switchTab("profile"); }, 220);
+        }
+      }
+
       const keys = Object.keys(routeMap);
       for (let i = 0; i < keys.length; i += 1) {
         if (t.closest(keys[i])) {
