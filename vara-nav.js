@@ -2,7 +2,7 @@
   let activeTab = "profile";
 
   function injectCleanCss() {
-    if (document.getElementById("varaHardCleanCss")) return;
+    if (!document.head || document.getElementById("varaHardCleanCss")) return;
     const st = document.createElement("style");
     st.id = "varaHardCleanCss";
     st.textContent = [
@@ -33,6 +33,7 @@
   }
 
   function hideExtraLogout() {
+    if (!document.body) return;
     document.querySelectorAll("button, a").forEach(function (el) {
       if (el.id === "vdLogout" || (el.closest && el.closest("#varaDrawer"))) return;
       const txt = (el.textContent || "").trim().toLowerCase();
@@ -51,6 +52,7 @@
   }
 
   function getStage() {
+    if (!document.body) return null;
     let stage = document.getElementById("varaTabStage");
     if (!stage) {
       stage = document.createElement("main");
@@ -67,6 +69,7 @@
 
   function mountTabContainers() {
     const stage = getStage();
+    if (!stage) return;
     ["varaFeedBox", "fb", "cb", "pb"].forEach(function (id) {
       const el = document.getElementById(id);
       if (el && el.parentNode !== stage) {
@@ -92,6 +95,7 @@
   }
 
   function setProfileBodyHidden(hide) {
+    if (!document.body) return;
     Array.from(document.body.children).forEach(function (child) {
       if (isChrome(child)) return;
       if (hide) {
@@ -119,9 +123,21 @@
     };
   }
 
+  function triggerFriendsRefresh() {
+    const fb = document.getElementById("fb");
+    if (!fb) return;
+    const refreshBtn = Array.from(fb.querySelectorAll("button")).find(function (b) {
+      return (b.textContent || "").trim().toLowerCase() === "обновить";
+    });
+    if (refreshBtn) refreshBtn.click();
+  }
+
   function applyVisibility() {
+    if (!document.body) return;
     mountTabContainers();
     const stage = getStage();
+    if (!stage) return;
+
     const map = {
       feed: "varaFeedBox",
       friends: "fb",
@@ -153,6 +169,9 @@
     activeTab = target || "profile";
     setMenuOpen(false);
     applyVisibility();
+    if (activeTab === "friends") {
+      setTimeout(triggerFriendsRefresh, 60);
+    }
     window.scrollTo(0, 0);
   }
 
@@ -194,13 +213,6 @@
           const nextTab = routeMap[keys[i]];
           setTimeout(function () {
             switchTab(nextTab);
-            if (nextTab === "friends") {
-              const fb = document.getElementById("fb");
-              const refreshBtn = fb && Array.from(fb.querySelectorAll("button")).find(function (b) {
-                return (b.textContent || "").trim().toLowerCase() === "обновить";
-              });
-              if (refreshBtn) refreshBtn.click();
-            }
           }, 0);
           return;
         }
@@ -220,7 +232,7 @@
   );
 
   function keepActiveTabLocked() {
-    if (activeTab !== "friends") return;
+    if (activeTab !== "friends" || !document.body) return;
     const fb = document.getElementById("fb");
     const stage = document.getElementById("varaTabStage");
     if (fb && fb.style.display !== "block") {
@@ -231,11 +243,21 @@
     }
   }
 
+  function start() {
+    injectCleanCss();
+    hideExtraLogout();
+    applyVisibility();
+    setInterval(hideExtraLogout, 700);
+    setInterval(keepActiveTabLocked, 300);
+  }
+
   injectCleanCss();
-  hideExtraLogout();
-  applyVisibility();
-  setInterval(hideExtraLogout, 700);
-  setInterval(keepActiveTabLocked, 300);
+  syncNavDiagState();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
   window.addEventListener("load", applyVisibility);
   window.varaKillExtraLogout = hideExtraLogout;
   window.switchVaraSection = switchTab;
