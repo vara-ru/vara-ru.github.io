@@ -2,9 +2,13 @@
   if (window.__varaShowcaseTimer) {
     clearInterval(window.__varaShowcaseTimer);
   }
+  if (window.__varaShowcaseObserver) {
+    window.__varaShowcaseObserver.disconnect();
+  }
 
   const cache = {};
   const inFlight = {};
+  let busy = false;
 
   function injectCss() {
     if (!document.head || document.getElementById("varaShowcaseCleanCss")) return;
@@ -113,6 +117,7 @@
         photos: normalizeList(row && row.showcase_photos),
         videos: normalizeList(row && row.showcase_videos)
       };
+      syncShowcase();
     } catch (err) {
       // повторим при следующем тике
     } finally {
@@ -127,75 +132,93 @@
   }
 
   function syncShowcase() {
-    injectCss();
-    const box = document.getElementById("vCardShowcase");
-    const nick = getOpenedNick();
+    if (busy) return;
+    busy = true;
+    try {
+      injectCss();
+      const box = document.getElementById("vCardShowcase");
+      const nick = getOpenedNick();
 
-    if (isOwnerNick(nick)) {
-      if (box) box.style.setProperty("display", "none", "important");
-      return;
-    }
-
-    if (box) box.style.removeProperty("display");
-    if (!box || !nick) return;
-
-    const key = nick.toLowerCase();
-    if (!(key in cache)) {
-      loadUserShowcase(nick);
-      return;
-    }
-
-    const photos = cache[key].photos;
-    const videos = cache[key].videos;
-    const tabsEl = box.querySelector(".v-sc-tabs");
-    if (tabsEl) {
-      tabsEl.querySelectorAll("button").forEach(function (btn) {
-        const t = (btn.textContent || "").trim();
-        if (/^Фото\s*\(\d+\)$/.test(t)) btn.textContent = "Фото (" + photos.length + ")";
-        if (/^Видео\s*\(\d+\)$/.test(t)) btn.textContent = "Видео (" + videos.length + ")";
-      });
-    }
-
-    const kind = tabsEl ? detectActiveTab(tabsEl) : "photo";
-    const items = kind === "video" ? videos : photos;
-    if (items.length === 0) return;
-
-    let grid = box.querySelector(".v-sc-grid");
-    if (!grid) {
-      grid = document.createElement("div");
-      grid.className = "v-sc-grid";
-      box.appendChild(grid);
-    }
-
-    const sig = key + ":" + kind + ":" + items.join("|");
-    if (grid.dataset.varaSig === sig && grid.querySelector("img, video")) {
-      return;
-    }
-
-    grid.dataset.varaSig = sig;
-    grid.innerHTML = "";
-
-    items.forEach(function (url) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      if (kind === "video") {
-        const v = document.createElement("video");
-        v.src = url;
-        v.controls = true;
-        v.playsInline = true;
-        a.appendChild(v);
-      } else {
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = "photo";
-        a.appendChild(img);
+      if (isOwnerNick(nick)) {
+        if (box) box.style.setProperty("display", "none", "important");
+        return;
       }
-      grid.appendChild(a);
-    });
+
+      if (box) box.style.removeProperty("display");
+      if (!box || !nick) return;
+
+      const key = nick.toLowerCase();
+      if (!(key in cache)) {
+        loadUserShowcase(nick);
+        return;
+      }
+
+      const photos = cache[key].photos;
+      const videos = cache[key].videos;
+      const tabsEl = box.querySelector(".v-sc-tabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("button").forEach(function (btn) {
+          const t = (btn.textContent || "").trim();
+          const wantPhoto = "Фото (" + photos.length + ")";
+          const wantVideo = "Видео (" + videos.length + ")";
+          if (/^Фото\s*\(\d+\)$/.test(t) && t !== wantPhoto) btn.textContent = wantPhoto;
+          if (/^Видео\s*\(\d+\)$/.test(t) && t !== wantVideo) btn.textContent = wantVideo;
+        });
+      }
+
+      const kind = tabsEl ? detectActiveTab(tabsEl) : "photo";
+      const items = kind === "video" ? videos : photos;
+      if (items.length === 0) return;
+
+      box.querySelectorAll("div, p, span").forEach(function (el) {
+        if (el.children.length === 0 && (el.textContent || "").trim() === "Пусто") {
+          el.remove();
+        }
+      });
+
+      let grid = box.querySelector(".v-sc-grid");
+      if (!grid) {
+        grid = document.createElement("div");
+        grid.className = "v-sc-grid";
+        box.appendChild(grid);
+      }
+
+      const sig = key + ":" + kind + ":" + items.join("|");
+      if (grid.dataset.varaSig === sig && grid.querySelector("img, video")) {
+        return;
+      }
+
+      grid.dataset.varaSig = sig;
+      grid.innerHTML = "";
+
+      items.forEach(function (url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        if (kind === "video") {
+          const v = document.createElement("video");
+          v.src = url;
+          v.controls = true;
+          v.playsInline = true;
+          a.appendChild(v);
+        } else {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "photo";
+          a.appendChild(img);
+        }
+        grid.appendChild(a);
+      });
+    } finally {
+      busy = false;
+    }
   }
 
   injectCss();
   window.__varaShowcaseTimer = setInterval(syncShowcase, 400);
+  if (document.body) {
+    window.__varaShowcaseObserver = new MutationObserver(syncShowcase);
+    window.__varaShowcaseObserver.observe(document.body, { childList: true, subtree: true });
+  }
 })();
