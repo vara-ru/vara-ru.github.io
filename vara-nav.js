@@ -1,5 +1,6 @@
 (function () {
   let activeTab = "profile";
+  let menuOpen = false;
 
   function trimHeavyStorage() {
     try {
@@ -18,25 +19,9 @@
     }
   }
 
-  function injectCleanProfileCss() {
-    if (document.getElementById("varaNavHardFixCss")) return;
-    const style = document.createElement("style");
-    style.id = "varaNavHardFixCss";
-    style.textContent = [
-      "#vBottomEditBtn,",
-      "#varaEditToggle,",
-      "#pb #bs,",
-      "#pb [data-action=\"edit-profile\"] {",
-      "  display: none !important;",
-      "}"
-    ].join("\n");
-    document.head.appendChild(style);
-  }
-
-  function hideButtonsInsideProfile() {
-    const pb = document.getElementById("pb");
-    if (!pb) return;
-    pb.querySelectorAll("button, a").forEach((el) => {
+  function hideEditButtonsEverywhere() {
+    document.querySelectorAll("button, a").forEach((el) => {
+      if (el.closest("#varaDrawer") || el.closest("#varaEditBox")) return;
       const label = (el.textContent || "").trim().toLowerCase();
       if (
         el.id === "vBottomEditBtn" ||
@@ -45,9 +30,51 @@
         label === "изменить" ||
         label === "редактировать профиль"
       ) {
-        el.remove();
+        el.style.setProperty("display", "none", "important");
       }
     });
+  }
+
+  function ensureBackdrop() {
+    let bd = document.getElementById("varaDrawerBackdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "varaDrawerBackdrop";
+      document.body.appendChild(bd);
+    }
+    bd.style.setProperty("position", "fixed", "important");
+    bd.style.setProperty("inset", "0", "important");
+    bd.style.setProperty("background", "rgba(0,0,0,0.68)", "important");
+    bd.style.setProperty("z-index", "9999", "important");
+    bd.onclick = function () {
+      setMenuOpen(false);
+    };
+    return bd;
+  }
+
+  function setMenuOpen(open) {
+    menuOpen = Boolean(open);
+    const dr = document.getElementById("varaDrawer");
+    const bd = ensureBackdrop();
+
+    if (dr) {
+      dr.hidden = false;
+      dr.style.setProperty("position", "fixed", "important");
+      dr.style.setProperty("top", "0", "important");
+      dr.style.setProperty("left", "0", "important");
+      dr.style.setProperty("bottom", "0", "important");
+      dr.style.setProperty("width", "min(300px, 84vw)", "important");
+      dr.style.setProperty("max-width", "84vw", "important");
+      dr.style.setProperty("z-index", "10000", "important");
+      dr.style.setProperty("background", "#16090b", "important");
+      dr.style.setProperty("visibility", menuOpen ? "visible" : "hidden", "important");
+      dr.style.setProperty("opacity", menuOpen ? "1" : "0", "important");
+      dr.style.setProperty("transform", menuOpen ? "translateX(0)" : "translateX(-110%)", "important");
+      dr.style.setProperty("display", menuOpen ? "flex" : "none", "important");
+      dr.style.setProperty("flex-direction", "column", "important");
+    }
+
+    bd.style.setProperty("display", menuOpen ? "block" : "none", "important");
   }
 
   function ensureEditBox() {
@@ -116,13 +143,9 @@
 
   function switchTab(target) {
     activeTab = target || "profile";
-    const drawer = document.getElementById("varaDrawer");
-    const backdrop = document.getElementById("varaDrawerBackdrop");
-    if (drawer) drawer.style.display = "none";
-    if (backdrop) backdrop.style.display = "none";
-
-    ensureDrawerBackdrop();
+    setMenuOpen(false);
     ensureEditBox();
+
     setVisible("pb", activeTab === "profile");
     setVisible("varaFeedBox", activeTab === "feed");
     setVisible("fb", activeTab === "feed");
@@ -136,8 +159,7 @@
       chatBox.style.setProperty("display", activeTab === "messages" ? "block" : "none", "important");
     }
 
-    hideButtonsInsideProfile();
-    syncDrawerLayer();
+    hideEditButtonsEverywhere();
     syncNavDiagState();
   }
 
@@ -149,6 +171,22 @@
 
       const id = btn.id || "";
       const text = (btn.textContent || "").trim().toLowerCase();
+
+      if (text.includes("меню") && !btn.closest("#varaDrawer")) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        setMenuOpen(!menuOpen);
+        return;
+      }
+
+      if (btn.closest("#varaDrawer") && (text === "×" || text === "x" || text === "закрыть")) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        setMenuOpen(false);
+        return;
+      }
 
       if (id === "vdEdit" || (btn.closest("#varaDrawer") && text === "редактировать профиль")) {
         e.preventDefault();
@@ -192,48 +230,15 @@
     true
   );
 
-  function ensureDrawerBackdrop() {
-    let bd = document.getElementById("varaDrawerBackdrop");
-    if (!bd) {
-      bd = document.createElement("div");
-      bd.id = "varaDrawerBackdrop";
-      bd.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;display:none;";
-      bd.onclick = function () {
-        const dr = document.getElementById("varaDrawer");
-        if (dr) dr.style.display = "none";
-        bd.style.display = "none";
-      };
-      document.body.appendChild(bd);
-    }
-    return bd;
-  }
-
-  function syncDrawerLayer() {
-    const dr = document.getElementById("varaDrawer");
-    const bd = document.getElementById("varaDrawerBackdrop");
-    if (!dr) return;
-    dr.style.setProperty("z-index", "1000", "important");
-    if (getComputedStyle(dr).position === "static") {
-      dr.style.setProperty("position", "fixed", "important");
-      dr.style.setProperty("top", "0", "important");
-      dr.style.setProperty("left", "0", "important");
-      dr.style.setProperty("bottom", "0", "important");
-    }
-    if (bd) {
-      const isOpen = getComputedStyle(dr).display !== "none";
-      bd.style.display = isOpen ? "block" : "none";
-    }
-  }
-
   function start() {
     trimHeavyStorage();
-    injectCleanProfileCss();
     ensureEditBox();
-    hideButtonsInsideProfile();
+    setMenuOpen(false);
+    hideEditButtonsEverywhere();
     syncNavDiagState();
 
-    const observer = new MutationObserver(function () { hideButtonsInsideProfile(); syncDrawerLayer(); });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    const observer = new MutationObserver(hideEditButtonsEverywhere);
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   syncNavDiagState();
