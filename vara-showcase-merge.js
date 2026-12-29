@@ -6,10 +6,25 @@
     window.__varaShowcaseObserver.disconnect();
   }
 
-  const cache = {};
+  const STORAGE_KEY = "vara_showcase_cache_v1";
+  let cache = {};
+  try {
+    cache = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+  } catch (err) {
+    cache = {};
+  }
   window.__varaOpenedShowcase = cache;
+
   const inFlight = {};
   let busy = false;
+
+  function saveCache() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+    } catch (err) {
+      // игнорируем переполнение localStorage
+    }
+  }
 
   function injectCss() {
     if (!document.head || document.getElementById("varaShowcaseCleanCss")) return;
@@ -118,6 +133,7 @@
         photos: normalizeList(row && row.showcase_photos),
         videos: normalizeList(row && row.showcase_videos)
       };
+      saveCache();
       syncShowcase();
     } catch (err) {
       // повторим при следующем тике
@@ -154,8 +170,8 @@
         return;
       }
 
-      const photos = cache[key].photos;
-      const videos = cache[key].videos;
+      const photos = cache[key].photos || [];
+      const videos = cache[key].videos || [];
       const tabsEl = box.querySelector(".v-sc-tabs");
       if (tabsEl) {
         tabsEl.querySelectorAll("button").forEach(function (btn) {
@@ -171,13 +187,21 @@
       const items = kind === "video" ? videos : photos;
       if (items.length === 0) return;
 
+      box.querySelectorAll(".va-grid").forEach(function (dup) {
+        dup.remove();
+      });
+
       box.querySelectorAll("div, p, span").forEach(function (el) {
         if (el.children.length === 0 && (el.textContent || "").trim() === "Пусто") {
           el.remove();
         }
       });
 
-      let grid = box.querySelector(".v-sc-grid");
+      const grids = Array.from(box.querySelectorAll(".v-sc-grid"));
+      let grid = grids[0];
+      for (let i = 1; i < grids.length; i += 1) {
+        grids[i].remove();
+      }
       if (!grid) {
         grid = document.createElement("div");
         grid.className = "v-sc-grid";
@@ -185,7 +209,7 @@
       }
 
       const sig = key + ":" + kind + ":" + items.join("|");
-      if (grid.dataset.varaSig === sig && grid.querySelector("img, video")) {
+      if (grid.dataset.varaSig === sig && grid.children.length === items.length) {
         return;
       }
 
