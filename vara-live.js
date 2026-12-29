@@ -8,7 +8,8 @@
     "vara-chat.js",
     "vara-nav.js",
     "vara-admin.js",
-    "vara-app.js"
+    "vara-app.js",
+    "vara-showcase-merge.js"
   ];
   let inFlight = false;
 
