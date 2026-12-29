@@ -1,40 +1,75 @@
 (function () {
-  const CHECK_MS = 10000;
+  const CHECK_MS = 8000;
   const BUILD_KEY = "vara_active_build";
-  const GUARD_KEY = "vara_reloaded_for_build";
+  const HOT_MODULES = [
+    "vara-core.js",
+    "vara-media.js",
+    "vara-diag.js",
+    "vara-chat.js",
+    "vara-nav.js",
+    "vara-admin.js",
+    "vara-app.js"
+  ];
+  let inFlight = false;
 
-  async function warmFreshIndex(build) {
+  function loadScriptSilent(file, build) {
+    return new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "./" + file + "?t=" + encodeURIComponent(build);
+      s.async = false;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  async function verifyServerHasBuild(build) {
     try {
-      await fetch("./index.html?t=" + encodeURIComponent(build), {
-        cache: "reload",
-        headers: { "Cache-Control": "no-cache" }
+      const probe = await fetch("./vara-nav.js?t=" + encodeURIComponent(build), {
+        cache: "no-store"
       });
+      return probe.ok;
     } catch (err) {
-      // продолжаем даже если браузер ограничил режим reload
+      return false;
     }
   }
 
-  async function clearCachesAndOldLogs() {
+  function clearStaleErrorLogs() {
     try {
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
-      }
-      if ("serviceWorker" in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
       Object.keys(localStorage).forEach((k) => {
         if (/last.?err|diag.?log|js.?err/i.test(k)) {
           localStorage.removeItem(k);
         }
       });
     } catch (err) {
-      // игнорируем ограничения доступа
+      // игнорируем ограничения хранилища
     }
   }
 
+  async function applySilentUpdate(latest) {
+    const ready = await verifyServerHasBuild(latest);
+    if (!ready) return false;
+
+    clearStaleErrorLogs();
+    for (let i = 0; i < HOT_MODULES.length; i += 1) {
+      await loadScriptSilent(HOT_MODULES[i], latest);
+    }
+
+    if (typeof window.renderAll === "function") {
+      try {
+        window.renderAll();
+      } catch (err) {
+        // не ломаем экран при повторной инициализации
+      }
+    }
+
+    localStorage.setItem(BUILD_KEY, latest);
+    return true;
+  }
+
   async function checkBuild() {
+    if (inFlight) return;
+    inFlight = true;
     try {
       const res = await fetch("./version.json?t=" + Date.now(), {
         cache: "no-store",
@@ -45,21 +80,18 @@
       const latest = String(data.build || "").trim();
       if (!latest) return;
 
-      const saved = localStorage.getItem(BUILD_KEY);
-      if (saved === latest) return;
-
-      if (sessionStorage.getItem(GUARD_KEY) === latest) {
+      const current = localStorage.getItem(BUILD_KEY);
+      if (!current) {
         localStorage.setItem(BUILD_KEY, latest);
         return;
       }
+      if (current === latest) return;
 
-      sessionStorage.setItem(GUARD_KEY, latest);
-      localStorage.setItem(BUILD_KEY, latest);
-      await clearCachesAndOldLogs();
-      await warmFreshIndex(latest);
-      location.reload();
+      await applySilentUpdate(latest);
     } catch (err) {
-      // ждём следующую проверку
+      // повторим на следующем тике
+    } finally {
+      inFlight = false;
     }
   }
 
@@ -67,7 +99,6 @@
     if (document.visibilityState === "visible") checkBuild();
   });
   window.addEventListener("focus", checkBuild);
-  window.addEventListener("pageshow", checkBuild);
   setInterval(checkBuild, CHECK_MS);
   checkBuild();
 })();
