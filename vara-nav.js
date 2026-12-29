@@ -1,8 +1,8 @@
 (function () {
   let activeTab = "profile";
-  const hiddenByTab = [];
+  const movedOrigin = new Map();
 
-  function injectHardHideCss() {
+  function injectCleanCss() {
     if (document.getElementById("varaHardCleanCss")) return;
     const st = document.createElement("style");
     st.id = "varaHardCleanCss";
@@ -23,119 +23,110 @@
       "  visibility: visible !important;",
       "  opacity: 1 !important;",
       "}",
-      ".vara-tab-screen {",
+      "#varaTabStage {",
       "  max-width: 1040px;",
       "  margin: 12px auto;",
-      "  padding: 14px;",
-      "  border: 1px solid #4a1c1c;",
-      "  background: #140608;",
-      "  border-radius: 6px;",
-      "  color: #f7e8e8;",
+      "  padding: 0 12px 72px;",
       "  box-sizing: border-box;",
       "}"
     ].join("\n");
     document.head.appendChild(st);
   }
 
-  function removeLegacyBackdrop() {
-    const fake = document.getElementById("varaDrawerBackdrop");
-    if (fake && fake.parentNode) fake.parentNode.removeChild(fake);
-  }
-
   function setMenuOpen(open) {
-    removeLegacyBackdrop();
     const dr = document.getElementById("varaDrawer");
     const bd = document.getElementById("varaBackdrop");
     if (dr) dr.classList.toggle("open", Boolean(open));
     if (bd) bd.classList.toggle("open", Boolean(open));
   }
 
-  function ensureSection(id, titleText) {
-    let el = document.getElementById(id);
-    if (!el) {
-      el = document.createElement("section");
-      el.id = id;
-      el.className = "vara-tab-screen";
-      el.style.display = "none";
-      const h = document.createElement("div");
-      h.style.cssText = "font-size:16px;font-weight:700;color:#d96b78;margin-bottom:10px;";
-      h.textContent = titleText;
-      el.appendChild(h);
-      document.body.appendChild(el);
+  function getStage() {
+    let stage = document.getElementById("varaTabStage");
+    if (!stage) {
+      stage = document.createElement("main");
+      stage.id = "varaTabStage";
+      stage.style.display = "none";
+      const top = document.getElementById("varaTopBar");
+      if (top && top.parentNode) {
+        top.parentNode.insertBefore(stage, top.nextSibling);
+      } else {
+        document.body.appendChild(stage);
+      }
     }
-    return el;
+    return stage;
   }
 
-  function ensureAllTabScreens() {
-    ensureSection("varaFeedBox", ":: Лента новостей ::");
-    ensureSection("varaFriendsBox", ":: Люди и друзья ::");
-    ensureSection("varaMessagesBox", ":: Сообщения (ЛС) ::");
-    ensureSection("varaClansBox", ":: Кланы ::");
-    ensureSection("varaEditBox", ":: Редактировать профиль ::");
+  function restoreMovedNodes() {
+    movedOrigin.forEach(function (info, el) {
+      if (info.parent) {
+        if (info.next && info.next.parentNode === info.parent) {
+          info.parent.insertBefore(el, info.next);
+        } else {
+          info.parent.appendChild(el);
+        }
+      }
+      el.style.display = info.prevDisplay;
+    });
+    movedOrigin.clear();
   }
 
-  function isPersistentChrome(el) {
+  function moveIntoStage(el) {
+    if (!el) return;
+    if (!movedOrigin.has(el)) {
+      movedOrigin.set(el, {
+        parent: el.parentNode,
+        next: el.nextSibling,
+        prevDisplay: el.style.display
+      });
+    }
+    el.style.setProperty("display", "block", "important");
+    el.classList.add("open");
+    getStage().appendChild(el);
+  }
+
+  function isChrome(el) {
     if (!el || el.nodeType !== 1) return true;
-    const tag = el.tagName;
-    if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK") return true;
+    if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "LINK") return true;
     const id = el.id || "";
     if (
       id === "varaTopBar" ||
       id === "varaDrawer" ||
       id === "varaBackdrop" ||
-      id === "varaDiagBar" ||
-      id === "varaAdminBar" ||
-      /diag|admin/i.test(id)
+      id === "varaTabStage" ||
+      /diag|admin|chat/i.test(id)
     ) {
       return true;
     }
-    const pos = getComputedStyle(el).position;
-    if (pos === "fixed") return true;
-    return false;
+    return getComputedStyle(el).position === "fixed";
   }
 
-  function restoreProfileChildren() {
-    while (hiddenByTab.length > 0) {
-      const entry = hiddenByTab.pop();
-      if (entry.el) {
-        entry.el.style.display = entry.prevDisplay;
-      }
-    }
-  }
-
-  function getActiveContainer(tab) {
-    if (tab === "feed") return document.getElementById("varaFeedBox");
-    if (tab === "friends") return document.getElementById("varaFriendsBox") || document.getElementById("fb");
-    if (tab === "messages") {
-      return (
-        document.getElementById("varaChatBox") ||
-        document.getElementById("chatBox") ||
-        document.getElementById("varaMessagesBox")
-      );
-    }
-    if (tab === "clans") return document.getElementById("cb") || document.getElementById("varaClansBox");
-    if (tab === "edit") return document.getElementById("varaEditBox");
-    return null;
-  }
-
-  function hideAllTabScreens() {
-    [
-      "varaFeedBox",
-      "varaFriendsBox",
-      "varaMessagesBox",
-      "varaClansBox",
-      "varaEditBox",
-      "varaChatBox",
-      "chatBox",
-      "fb",
-      "cb"
-    ].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove("open");
-        el.style.setProperty("display", "none", "important");
+  function setProfileBodyHidden(hide) {
+    Array.from(document.body.children).forEach(function (child) {
+      if (isChrome(child)) return;
+      if (hide) {
+        if (child.dataset.varaPrevDisplay === undefined) {
+          child.dataset.varaPrevDisplay = child.style.display || "";
+        }
+        child.style.setProperty("display", "none", "important");
+      } else if (child.dataset.varaPrevDisplay !== undefined) {
+        child.style.display = child.dataset.varaPrevDisplay;
+        delete child.dataset.varaPrevDisplay;
       }
     });
+  }
+
+  function findTargetNode(tab) {
+    if (tab === "feed") return document.getElementById("varaFeedBox");
+    if (tab === "friends") return document.getElementById("fb");
+    if (tab === "clans") return document.getElementById("cb");
+    if (tab === "edit") {
+      return (
+        document.getElementById("varaEditBox") ||
+        document.getElementById("editForm") ||
+        document.getElementById("profileEditForm")
+      );
+    }
+    return null;
   }
 
   function syncNavDiagState() {
@@ -145,10 +136,8 @@
       items: [
         { label: "Профиль", hasSection: has("varaRetroCard") || has("pb"), visible: activeTab === "profile" },
         { label: "Лента", hasSection: has("varaFeedBox"), visible: activeTab === "feed" },
-        { label: "Друзья", hasSection: has("varaFriendsBox") || has("fb"), visible: activeTab === "friends" },
-        { label: "Сообщения", hasSection: has("varaMessagesBox") || has("varaChatBox"), visible: activeTab === "messages" },
-        { label: "Кланы", hasSection: has("cb") || has("varaClansBox"), visible: activeTab === "clans" },
-        { label: "Редактировать", hasSection: has("varaEditBox"), visible: activeTab === "edit" }
+        { label: "Друзья", hasSection: has("fb"), visible: activeTab === "friends" },
+        { label: "Кланы", hasSection: has("cb"), visible: activeTab === "clans" }
       ]
     };
   }
@@ -156,33 +145,32 @@
   function switchTab(target) {
     activeTab = target || "profile";
     setMenuOpen(false);
-    ensureAllTabScreens();
-    restoreProfileChildren();
-    hideAllTabScreens();
+    restoreMovedNodes();
 
-    if (activeTab === "profile") {
+    const stage = getStage();
+    stage.innerHTML = "";
+
+    if (activeTab === "messages") {
+      stage.style.display = "none";
+      setProfileBodyHidden(false);
       syncNavDiagState();
-      window.scrollTo(0, 0);
       return;
     }
 
-    const activeBox = getActiveContainer(activeTab);
-
-    Array.from(document.body.children).forEach(function (child) {
-      if (isPersistentChrome(child)) return;
-      if (activeBox && (child === activeBox || child.contains(activeBox))) return;
-      hiddenByTab.push({ el: child, prevDisplay: child.style.display });
-      child.style.setProperty("display", "none", "important");
-    });
-
-    if (activeBox) {
-      if (activeBox.parentNode !== document.body) {
-        document.body.appendChild(activeBox);
-      }
-      activeBox.classList.add("open");
-      activeBox.style.setProperty("display", "block", "important");
+    if (activeTab === "profile") {
+      stage.style.display = "none";
+      setProfileBodyHidden(false);
+      window.scrollTo(0, 0);
+      syncNavDiagState();
+      return;
     }
 
+    setProfileBodyHidden(true);
+    stage.style.display = "block";
+    const node = findTargetNode(activeTab);
+    if (node) {
+      moveIntoStage(node);
+    }
     window.scrollTo(0, 0);
     syncNavDiagState();
   }
@@ -190,20 +178,19 @@
   document.addEventListener(
     "click",
     function (e) {
-      const target = e.target;
-      if (!target || !target.closest) return;
+      const t = e.target;
+      if (!t || !t.closest) return;
 
-      if (target.closest("#varaMenuBtn")) {
+      if (t.closest("#varaMenuBtn")) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
         const dr = document.getElementById("varaDrawer");
-        const isOpen = Boolean(dr && dr.classList.contains("open"));
-        setMenuOpen(!isOpen);
+        setMenuOpen(!(dr && dr.classList.contains("open")));
         return;
       }
 
-      if (target.closest("#varaDrawerClose") || target.id === "varaBackdrop") {
+      if (t.closest("#varaDrawerClose") || t.id === "varaBackdrop") {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
@@ -211,47 +198,25 @@
         return;
       }
 
-      const routeMap = {
-        "#vdMyProf": "profile",
-        "#vdFeed": "feed",
-        "#vdFriends": "friends",
-        "#vdMessages": "messages",
-        "#vdClans": "clans",
-        "#vdEdit": "edit"
-      };
-
-      const selectors = Object.keys(routeMap);
-      for (let i = 0; i < selectors.length; i += 1) {
-        const sel = selectors[i];
-        if (target.closest(sel)) {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-          switchTab(routeMap[sel]);
-          return;
-        }
+      if (t.closest("#vdMyProf")) {
+        setTimeout(function () { switchTab("profile"); }, 0);
+      } else if (t.closest("#vdFeed")) {
+        setTimeout(function () { switchTab("feed"); }, 0);
+      } else if (t.closest("#vdFriends")) {
+        setTimeout(function () { switchTab("friends"); }, 0);
+      } else if (t.closest("#vdClans")) {
+        setTimeout(function () { switchTab("clans"); }, 0);
+      } else if (t.closest("#vdEdit")) {
+        setTimeout(function () { switchTab("edit"); }, 0);
+      } else if (t.closest("#vdMessages")) {
+        setTimeout(function () { switchTab("messages"); }, 0);
       }
     },
     true
   );
 
-  function init() {
-    injectHardHideCss();
-    removeLegacyBackdrop();
-    ensureAllTabScreens();
-    hideAllTabScreens();
-    syncNavDiagState();
-  }
-
-  injectHardHideCss();
+  injectCleanCss();
   syncNavDiagState();
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-
   window.addEventListener("load", syncNavDiagState);
   window.switchVaraSection = switchTab;
 })();
