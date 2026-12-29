@@ -123,7 +123,14 @@
         body: JSON.stringify({ new_url: finalUrl, new_hash: null })
       });
     }
-    paint(kind, finalUrl);
+    if (kind === "avatar" && finalUrl) {
+  try {
+    localStorage.setItem("vara_avatar_url", String(finalUrl));
+    localStorage.setItem("avatar_url", String(finalUrl));
+    localStorage.setItem("vara_has_avatar", "1");
+  } catch (_) {}
+}
+paint(kind, finalUrl);
     showMsg(inp, kind === "banner" ? "Баннер обновлён" : "Аватарка обновлена");
     return true;
   }
