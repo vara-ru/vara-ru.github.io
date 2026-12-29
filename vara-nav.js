@@ -138,6 +138,8 @@
   }
 
   function switchTab(target) {
+    window.__varaSwitchingTab = true;
+    setTimeout(function () { window.__varaSwitchingTab = false; }, 350);
     activeTab = target || "profile";
     setMenuOpen(false);
     applyVisibility();
@@ -251,14 +253,14 @@ setInterval(varaKillExtraLogout, 700);
     if (!fb || fb.dataset.varaWatched) return;
     fb.dataset.varaWatched = "1";
     const obs = new MutationObserver(function () {
-      if (activeTab !== "friends") return;
+      if (activeTab !== "friends" || window.__varaSwitchingTab) return;
       const hidden = fb.style.display === "none" || getComputedStyle(fb).display === "none";
-      if (hidden) forceShowProfileNow();
+      if (hidden) setTimeout(forceShowProfileNow, 180);
     });
     obs.observe(fb, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
   }
 
-  document.addEventListener("pointerdown", function (e) {
+  document.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
     if (!btn || btn.closest("#varaDrawer")) return;
     const label = (btn.textContent || "").trim().toLowerCase();

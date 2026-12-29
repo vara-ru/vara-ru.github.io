@@ -15,7 +15,21 @@
     return "photo";
   }
 
+  function isOwnerShowcaseVisible() {
+    const txt = (document.body && document.body.innerText) || "";
+    return txt.includes("Vrazhesk1y") && txt.includes("[01]") && txt.includes("[02]") && txt.includes("[03]");
+  }
   function mergeDuplicateShowcase() {
+    const allDivs = Array.from(document.querySelectorAll("div, section"));
+    const lowerShowcase = allDivs.find(function (el) {
+      const t = el.textContent || "";
+      return t.includes(":: Витрина ::") && t.includes("Фото (") && t.includes("Видео (") && el.querySelectorAll("div, section").length < 25;
+    });
+    if (isOwnerShowcaseVisible()) {
+      if (lowerShowcase) lowerShowcase.style.setProperty("display", "none", "important");
+      return;
+    }
+    if (lowerShowcase) lowerShowcase.style.removeProperty("display");
     const oldBox = document.getElementById("vUserShowcaseBox");
     if (!oldBox) return;
 
