@@ -1,0 +1,94 @@
+(function () {
+  function mergeDuplicateShowcase() {
+    const oldBox = document.getElementById("vUserShowcaseBox");
+    if (!oldBox) return;
+
+    const oldLinks = Array.from(oldBox.querySelectorAll("a[href], img[src], video[src]"));
+    const mediaItems = [];
+
+    oldLinks.forEach(function (el) {
+      const href = el.getAttribute("href") || el.getAttribute("src") || "";
+      if (!href || mediaItems.some(function (m) { return m.url === href; })) return;
+      const isVideo =
+        el.tagName === "VIDEO" || /\.(mp4|webm|mov)(\?|$)/i.test(href);
+      mediaItems.push({ url: href, isVideo: isVideo });
+    });
+
+    oldBox.style.setProperty("display", "none", "important");
+
+    if (mediaItems.length === 0) return;
+
+    const allBlocks = Array.from(document.querySelectorAll("div, section"));
+    const newBox = allBlocks.find(function (el) {
+      if (el === oldBox || el.contains(oldBox)) return false;
+      const txt = el.textContent || "";
+      return (
+        txt.includes(":: Витрина ::") &&
+        txt.includes("Фото (") &&
+        txt.includes("Видео (")
+      );
+    });
+
+    if (!newBox) return;
+
+    const photos = mediaItems.filter(function (m) { return !m.isVideo; });
+    const videos = mediaItems.filter(function (m) { return m.isVideo; });
+
+    newBox.querySelectorAll("button, span, a").forEach(function (btn) {
+      const t = (btn.textContent || "").trim();
+      if (/^Фото\s*\(\d+\)$/.test(t) && photos.length > 0) {
+        btn.textContent = "Фото (" + photos.length + ")";
+      }
+      if (/^Видео\s*\(\d+\)$/.test(t) && videos.length > 0) {
+        btn.textContent = "Видео (" + videos.length + ")";
+      }
+    });
+
+    if (newBox.dataset.varaMergedCount === String(mediaItems.length)) return;
+    newBox.dataset.varaMergedCount = String(mediaItems.length);
+
+    Array.from(newBox.querySelectorAll("div, p, span")).forEach(function (node) {
+      if ((node.textContent || "").trim() === "Пусто" && node.children.length === 0) {
+        node.style.display = "none";
+      }
+    });
+
+    let grid = newBox.querySelector(".vara-merged-grid");
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.className = "vara-merged-grid";
+      grid.style.cssText =
+        "display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px;";
+      newBox.appendChild(grid);
+    }
+
+    grid.innerHTML = "";
+    mediaItems.forEach(function (item) {
+      const link = document.createElement("a");
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.style.display = "block";
+
+      if (item.isVideo) {
+        const v = document.createElement("video");
+        v.src = item.url;
+        v.controls = true;
+        v.playsInline = true;
+        v.style.cssText =
+          "width:100%;height:110px;object-fit:cover;border:1px solid #4a1a1f;background:#000;";
+        link.appendChild(v);
+      } else {
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.style.cssText =
+          "width:100%;height:110px;object-fit:cover;border:1px solid #4a1a1f;display:block;";
+        link.appendChild(img);
+      }
+      grid.appendChild(link);
+    });
+  }
+
+  mergeDuplicateShowcase();
+  setInterval(mergeDuplicateShowcase, 700);
+})();
