@@ -1,4 +1,20 @@
 (function () {
+  function detectActiveKind(box) {
+    const btns = Array.from(box.querySelectorAll("button, a, span"));
+    for (let i = 0; i < btns.length; i += 1) {
+      const el = btns[i];
+      const txt = (el.textContent || "").trim();
+      const active =
+        el.classList.contains("active") ||
+        el.getAttribute("aria-selected") === "true" ||
+        el.getAttribute("aria-pressed") === "true";
+      if (!active) continue;
+      if (/^Видео\s*\(/i.test(txt)) return "video";
+      if (/^Фото\s*\(/i.test(txt)) return "photo";
+    }
+    return "photo";
+  }
+
   function mergeDuplicateShowcase() {
     const oldBox = document.getElementById("vUserShowcaseBox");
     if (!oldBox) return;
@@ -15,7 +31,6 @@
     });
 
     oldBox.style.setProperty("display", "none", "important");
-
     if (mediaItems.length === 0) return;
 
     const allBlocks = Array.from(document.querySelectorAll("div, section"));
@@ -36,24 +51,31 @@
 
     newBox.querySelectorAll("button, span, a").forEach(function (btn) {
       const t = (btn.textContent || "").trim();
-      if (/^Фото\s*\(\d+\)$/.test(t) && photos.length > 0) {
+      if (/^Фото\s*\(\d+\)$/.test(t)) {
         btn.textContent = "Фото (" + photos.length + ")";
       }
-      if (/^Видео\s*\(\d+\)$/.test(t) && videos.length > 0) {
+      if (/^Видео\s*\(\d+\)$/.test(t)) {
         btn.textContent = "Видео (" + videos.length + ")";
       }
     });
 
-    if (newBox.dataset.varaMergedCount === String(mediaItems.length)) return;
-    newBox.dataset.varaMergedCount = String(mediaItems.length);
+    const kind = detectActiveKind(newBox);
+    const visibleItems = kind === "video" ? videos : photos;
 
     Array.from(newBox.querySelectorAll("div, p, span")).forEach(function (node) {
       if ((node.textContent || "").trim() === "Пусто" && node.children.length === 0) {
-        node.style.display = "none";
+        node.style.display = visibleItems.length > 0 ? "none" : "";
       }
     });
 
     let grid = newBox.querySelector(".vara-merged-grid");
+    const sig = kind + ":" + visibleItems.map(function (m) { return m.url; }).join("|");
+
+    if (grid && grid.dataset.sig === sig) {
+      grid.style.display = visibleItems.length > 0 ? "grid" : "none";
+      return;
+    }
+
     if (!grid) {
       grid = document.createElement("div");
       grid.className = "vara-merged-grid";
@@ -62,8 +84,11 @@
       newBox.appendChild(grid);
     }
 
+    grid.dataset.sig = sig;
+    grid.style.display = visibleItems.length > 0 ? "grid" : "none";
     grid.innerHTML = "";
-    mediaItems.forEach(function (item) {
+
+    visibleItems.forEach(function (item) {
       const link = document.createElement("a");
       link.href = item.url;
       link.target = "_blank";
@@ -90,5 +115,5 @@
   }
 
   mergeDuplicateShowcase();
-  setInterval(mergeDuplicateShowcase, 700);
+  setInterval(mergeDuplicateShowcase, 400);
 })();
