@@ -128,6 +128,7 @@
     localStorage.setItem("vara_avatar_url", String(finalUrl));
     localStorage.setItem("avatar_url", String(finalUrl));
     localStorage.setItem("vara_has_avatar", "1");
+    try { const uName = (s.user && s.user.user_metadata && s.user.user_metadata.username) || ""; if (uName) localStorage.setItem("vara_ava_" + String(uName).trim().toLowerCase(), String(finalUrl)); } catch (_) {}
   } catch (_) {}
 }
 paint(kind, finalUrl);
@@ -165,4 +166,33 @@ paint(kind, finalUrl);
       showMsg(btn, "Ошибка: " + (err && err.message ? err.message : err));
     }
   }, true);
+})();
+
+
+(async function varaSyncOwnAvatarFlag() {
+  try {
+    const cfg = window.__VARA_SB_CFG || (typeof window.getCfg === "function" ? window.getCfg() : null);
+    if (!cfg || !cfg.url || !cfg.key) return;
+    const sesKey = Object.keys(localStorage).find(function (k) { return /^sb-.*-auth-token$/i.test(k); });
+    if (!sesKey) return;
+    const ses = JSON.parse(localStorage.getItem(sesKey) || "null");
+    const uid = ses && ses.user && ses.user.id;
+    const token = (ses && ses.access_token) || cfg.key;
+    if (!uid) return;
+    const res = await fetch(
+      cfg.url.replace(/\/+$/, "") + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid) + "&select=username,avatar_url&limit=1",
+      { headers: { apikey: cfg.key, Authorization: "Bearer " + token } }
+    );
+    if (!res.ok) return;
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const ava = row && row.avatar_url ? String(row.avatar_url).trim() : "";
+    if (!ava) return;
+    localStorage.setItem("vara_avatar_url", ava);
+    localStorage.setItem("avatar_url", ava);
+    localStorage.setItem("vara_has_avatar", "1");
+    if (row.username) {
+      localStorage.setItem("vara_ava_" + String(row.username).trim().toLowerCase(), ava);
+    }
+  } catch (_) {}
 })();
