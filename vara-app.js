@@ -249,6 +249,11 @@
       if (!r || !r.ok) return;
       var rows = await r.json();
       var prof = Array.isArray(rows) ? rows[0] : null;
+      if (!prof || (!prof.bio && !prof.display_name && !prof.city && !prof.occupation && !prof.links)) {
+        var fbNick = (prof && prof.username) || (ses.user && ses.user.user_metadata && ses.user.user_metadata.username) || "Vrazhesk1y";
+        var r2 = await global.fetch(cfg.url + "/rest/v1/profiles?select=username,avatar_url,banner_url,bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&username=ilike." + encodeURIComponent(fbNick) + "&limit=1", { headers: { "apikey": cfg.key, "Authorization": "Bearer " + (ses.access_token || cfg.key) } });
+        if (r2 && r2.ok) { var rows2 = await r2.json(); if (Array.isArray(rows2) && rows2[0]) prof = Object.assign({}, prof || {}, rows2[0]); }
+      }
       if (!prof) return;
 
       if (box && box.querySelector) {
