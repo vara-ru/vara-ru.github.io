@@ -214,4 +214,17 @@
 
   window.addEventListener("load", applyVisibility);
   window.switchVaraSection = switchTab;
+
+function varaKillExtraLogout() {
+  document.querySelectorAll("button, a").forEach(function (el) {
+    if (el.id === "vdLogout" || (el.closest && el.closest("#varaDrawer"))) return;
+    const txt = (el.textContent || "").trim().toLowerCase();
+    if (txt === "выйти") {
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("visibility", "hidden", "important");
+    }
+  });
+}
+varaKillExtraLogout();
+setInterval(varaKillExtraLogout, 700);
 })();
