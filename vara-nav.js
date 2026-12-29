@@ -191,8 +191,17 @@
       const keys = Object.keys(routeMap);
       for (let i = 0; i < keys.length; i += 1) {
         if (t.closest(keys[i])) {
-          e.preventDefault();
-          switchTab(routeMap[keys[i]]);
+          const nextTab = routeMap[keys[i]];
+          setTimeout(function () {
+            switchTab(nextTab);
+            if (nextTab === "friends") {
+              const fb = document.getElementById("fb");
+              const refreshBtn = fb && Array.from(fb.querySelectorAll("button")).find(function (b) {
+                return (b.textContent || "").trim().toLowerCase() === "обновить";
+              });
+              if (refreshBtn) refreshBtn.click();
+            }
+          }, 0);
           return;
         }
       }
