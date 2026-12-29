@@ -201,11 +201,14 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+  syncNavDiagState();
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else {
     start();
   }
 
+  window.addEventListener("load", syncNavDiagState);
   window.switchVaraSection = switchTab;
 })();
