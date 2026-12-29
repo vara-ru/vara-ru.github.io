@@ -32,6 +32,17 @@
     document.head.appendChild(st);
   }
 
+  function hideExtraLogout() {
+    document.querySelectorAll("button, a").forEach(function (el) {
+      if (el.id === "vdLogout" || (el.closest && el.closest("#varaDrawer"))) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt === "выйти") {
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+      }
+    });
+  }
+
   function setMenuOpen(open) {
     const dr = document.getElementById("varaDrawer");
     const bd = document.getElementById("varaBackdrop");
@@ -96,7 +107,7 @@
   }
 
   function syncNavDiagState() {
-    const has = (id) => Boolean(document.getElementById(id));
+    const has = function (id) { return Boolean(document.getElementById(id)); };
     window.__VARA_NAV_STATE = {
       activeTab: activeTab,
       items: [
@@ -134,17 +145,14 @@
       stage.style.setProperty("display", "block", "important");
     }
 
+    hideExtraLogout();
     syncNavDiagState();
   }
 
   function switchTab(target) {
-    window.__varaSwitchingTab = true;
-    setTimeout(function () { window.__varaSwitchingTab = false; }, 350);
     activeTab = target || "profile";
     setMenuOpen(false);
     applyVisibility();
-    hideExtraLogoutButtons();
-    new MutationObserver(hideExtraLogoutButtons).observe(document.body, { childList: true, subtree: true });
     window.scrollTo(0, 0);
   }
 
@@ -180,95 +188,46 @@
         "#vdMessages": "messages"
       };
 
-      const btnEl = t.closest("button, a");
-      if (btnEl && !btnEl.closest("#varaDrawer")) {
-        const label = (btnEl.textContent || "").trim().toLowerCase();
-        if (label === "открыть профиль" || label === "смотреть профиль") {
-          setTimeout(function () { switchTab("profile"); }, 40);
-          setTimeout(function () { switchTab("profile"); }, 220);
-        }
-      }
-
       const keys = Object.keys(routeMap);
       for (let i = 0; i < keys.length; i += 1) {
         if (t.closest(keys[i])) {
-          const next = routeMap[keys[i]];
-          setTimeout(function () { switchTab(next); }, 20);
+          e.preventDefault();
+          switchTab(routeMap[keys[i]]);
           return;
+        }
+      }
+
+      const btn = t.closest("button, a");
+      if (btn && btn.closest("#fb")) {
+        const label = (btn.textContent || "").trim().toLowerCase();
+        if (label === "открыть профиль" || label === "смотреть профиль") {
+          setTimeout(function () {
+            switchTab("profile");
+          }, 120);
         }
       }
     },
     true
   );
 
-  function hideExtraLogoutButtons() {
-    document.querySelectorAll("button, a").forEach(function (el) {
-      if (el.id === "vdLogout" || el.closest("#varaDrawer")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      if (txt === "выйти") {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  function boot() {
-    injectCleanCss();
-    applyVisibility();
+  function keepActiveTabLocked() {
+    if (activeTab !== "friends") return;
+    const fb = document.getElementById("fb");
+    const stage = document.getElementById("varaTabStage");
+    if (fb && fb.style.display !== "block") {
+      fb.style.setProperty("display", "block", "important");
+    }
+    if (stage && stage.style.display !== "block") {
+      stage.style.setProperty("display", "block", "important");
+    }
   }
 
   injectCleanCss();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-
+  hideExtraLogout();
+  applyVisibility();
+  setInterval(hideExtraLogout, 700);
+  setInterval(keepActiveTabLocked, 300);
   window.addEventListener("load", applyVisibility);
+  window.varaKillExtraLogout = hideExtraLogout;
   window.switchVaraSection = switchTab;
-
-function varaKillExtraLogout() {
-  document.querySelectorAll("button, a").forEach(function (el) {
-    if (el.id === "vdLogout" || (el.closest && el.closest("#varaDrawer"))) return;
-    const txt = (el.textContent || "").trim().toLowerCase();
-    if (txt === "выйти") {
-      el.style.setProperty("display", "none", "important");
-      el.style.setProperty("visibility", "hidden", "important");
-    }
-  });
-}
-varaKillExtraLogout();
-setInterval(varaKillExtraLogout, 700);
-
-  function forceShowProfileNow() {
-    activeTab = "profile";
-    setMenuOpen(false);
-    const stage = document.getElementById("varaTabStage");
-    if (stage) stage.style.setProperty("display", "none", "important");
-    setProfileBodyHidden(false);
-    syncNavDiagState();
-  }
-
-  function watchExternalProfileOpen() {
-    const fb = document.getElementById("fb");
-    if (!fb || fb.dataset.varaWatched) return;
-    fb.dataset.varaWatched = "1";
-    const obs = new MutationObserver(function () {
-      if (activeTab !== "friends" || window.__varaSwitchingTab) return;
-      const hidden = fb.style.display === "none" || getComputedStyle(fb).display === "none";
-      if (hidden) setTimeout(forceShowProfileNow, 180);
-    });
-    obs.observe(fb, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
-    if (!btn || btn.closest("#varaDrawer")) return;
-    const label = (btn.textContent || "").trim().toLowerCase();
-    if (label.indexOf("открыть профиль") !== -1 || label.indexOf("смотреть профиль") !== -1) {
-      forceShowProfileNow();
-    }
-  }, true);
-
-  watchExternalProfileOpen();
-  setInterval(watchExternalProfileOpen, 500);
 })();
