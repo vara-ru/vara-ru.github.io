@@ -45,7 +45,7 @@
         label === "изменить" ||
         label === "редактировать профиль"
       ) {
-        el.style.setProperty("display", "none", "important");
+        el.remove();
       }
     });
   }
@@ -121,6 +121,7 @@
     if (drawer) drawer.style.display = "none";
     if (backdrop) backdrop.style.display = "none";
 
+    ensureDrawerBackdrop();
     ensureEditBox();
     setVisible("pb", activeTab === "profile");
     setVisible("varaFeedBox", activeTab === "feed");
@@ -189,6 +190,22 @@
     },
     true
   );
+
+  function ensureDrawerBackdrop() {
+    let bd = document.getElementById("varaDrawerBackdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "varaDrawerBackdrop";
+      bd.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;";
+      bd.onclick = function () {
+        const dr = document.getElementById("varaDrawer");
+        if (dr) dr.style.display = "none";
+        bd.style.display = "none";
+      };
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
 
   function start() {
     trimHeavyStorage();
