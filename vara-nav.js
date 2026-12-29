@@ -1,6 +1,5 @@
 (function () {
   let activeTab = "profile";
-  const movedOrigin = new Map();
 
   function injectCleanCss() {
     if (document.getElementById("varaHardCleanCss")) return;
@@ -45,7 +44,6 @@
     if (!stage) {
       stage = document.createElement("main");
       stage.id = "varaTabStage";
-      stage.style.display = "none";
       const top = document.getElementById("varaTopBar");
       if (top && top.parentNode) {
         top.parentNode.insertBefore(stage, top.nextSibling);
@@ -56,32 +54,14 @@
     return stage;
   }
 
-  function restoreMovedNodes() {
-    movedOrigin.forEach(function (info, el) {
-      if (info.parent) {
-        if (info.next && info.next.parentNode === info.parent) {
-          info.parent.insertBefore(el, info.next);
-        } else {
-          info.parent.appendChild(el);
-        }
+  function mountTabContainers() {
+    const stage = getStage();
+    ["varaFeedBox", "fb", "cb", "pb"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && el.parentNode !== stage) {
+        stage.appendChild(el);
       }
-      el.style.display = info.prevDisplay;
     });
-    movedOrigin.clear();
-  }
-
-  function moveIntoStage(el) {
-    if (!el) return;
-    if (!movedOrigin.has(el)) {
-      movedOrigin.set(el, {
-        parent: el.parentNode,
-        next: el.nextSibling,
-        prevDisplay: el.style.display
-      });
-    }
-    el.style.setProperty("display", "block", "important");
-    el.classList.add("open");
-    getStage().appendChild(el);
   }
 
   function isChrome(el) {
@@ -115,20 +95,6 @@
     });
   }
 
-  function findTargetNode(tab) {
-    if (tab === "feed") return document.getElementById("varaFeedBox");
-    if (tab === "friends") return document.getElementById("fb");
-    if (tab === "clans") return document.getElementById("cb");
-    if (tab === "edit") {
-      return (
-        document.getElementById("varaEditBox") ||
-        document.getElementById("editForm") ||
-        document.getElementById("profileEditForm")
-      );
-    }
-    return null;
-  }
-
   function syncNavDiagState() {
     const has = (id) => Boolean(document.getElementById(id));
     window.__VARA_NAV_STATE = {
@@ -142,37 +108,40 @@
     };
   }
 
+  function applyVisibility() {
+    mountTabContainers();
+    const stage = getStage();
+    const map = {
+      feed: "varaFeedBox",
+      friends: "fb",
+      clans: "cb",
+      edit: "pb"
+    };
+
+    ["varaFeedBox", "fb", "cb", "pb"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const show = map[activeTab] === id;
+      el.classList.toggle("open", show);
+      el.style.setProperty("display", show ? "block" : "none", "important");
+    });
+
+    if (activeTab === "profile" || activeTab === "messages") {
+      stage.style.setProperty("display", "none", "important");
+      setProfileBodyHidden(false);
+    } else {
+      setProfileBodyHidden(true);
+      stage.style.setProperty("display", "block", "important");
+    }
+
+    syncNavDiagState();
+  }
+
   function switchTab(target) {
     activeTab = target || "profile";
     setMenuOpen(false);
-    restoreMovedNodes();
-
-    const stage = getStage();
-    stage.innerHTML = "";
-
-    if (activeTab === "messages") {
-      stage.style.display = "none";
-      setProfileBodyHidden(false);
-      syncNavDiagState();
-      return;
-    }
-
-    if (activeTab === "profile") {
-      stage.style.display = "none";
-      setProfileBodyHidden(false);
-      window.scrollTo(0, 0);
-      syncNavDiagState();
-      return;
-    }
-
-    setProfileBodyHidden(true);
-    stage.style.display = "block";
-    const node = findTargetNode(activeTab);
-    if (node) {
-      moveIntoStage(node);
-    }
+    applyVisibility();
     window.scrollTo(0, 0);
-    syncNavDiagState();
   }
 
   document.addEventListener(
@@ -198,25 +167,39 @@
         return;
       }
 
-      if (t.closest("#vdMyProf")) {
-        setTimeout(function () { switchTab("profile"); }, 0);
-      } else if (t.closest("#vdFeed")) {
-        setTimeout(function () { switchTab("feed"); }, 0);
-      } else if (t.closest("#vdFriends")) {
-        setTimeout(function () { switchTab("friends"); }, 0);
-      } else if (t.closest("#vdClans")) {
-        setTimeout(function () { switchTab("clans"); }, 0);
-      } else if (t.closest("#vdEdit")) {
-        setTimeout(function () { switchTab("edit"); }, 0);
-      } else if (t.closest("#vdMessages")) {
-        setTimeout(function () { switchTab("messages"); }, 0);
+      const routeMap = {
+        "#vdMyProf": "profile",
+        "#vdFeed": "feed",
+        "#vdFriends": "friends",
+        "#vdClans": "clans",
+        "#vdEdit": "edit",
+        "#vdMessages": "messages"
+      };
+
+      const keys = Object.keys(routeMap);
+      for (let i = 0; i < keys.length; i += 1) {
+        if (t.closest(keys[i])) {
+          const next = routeMap[keys[i]];
+          setTimeout(function () { switchTab(next); }, 20);
+          return;
+        }
       }
     },
     true
   );
 
+  function boot() {
+    injectCleanCss();
+    applyVisibility();
+  }
+
   injectCleanCss();
-  syncNavDiagState();
-  window.addEventListener("load", syncNavDiagState);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+  window.addEventListener("load", applyVisibility);
   window.switchVaraSection = switchTab;
 })();
