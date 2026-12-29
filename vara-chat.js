@@ -136,6 +136,7 @@
     const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } };
     const closeAll = () => {
       stopPoll();
+      window.__varaRefreshChatThread = null;
       activePeer = "";
       page.style.display = "none";
       clearOverlays(); if (window.__VARA_KILL_DIM) window.__VARA_KILL_DIM();
@@ -224,8 +225,9 @@
       dialogsBox.style.display = "none";
       threadBox.style.display = "block";
       page.style.display = "block";
+      window.__varaRefreshChatThread = drawThread;
       drawThread();
-      poll = setInterval(drawThread, 2500);
+      poll = setInterval(drawThread, 15000);
     }
 
     form.onsubmit = async (e) => {

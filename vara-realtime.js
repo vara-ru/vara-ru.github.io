@@ -87,6 +87,11 @@
       return;
     }
 
+    if (table === "messages" && typeof window.__varaRefreshChatThread === "function") {
+      window.__varaRefreshChatThread();
+      return;
+    }
+
     if (/friend|request/i.test(table)) {
       const rf = document.getElementById("rf");
       if (rf && document.body && document.body.dataset.varaTab === "friends") {
