@@ -237,7 +237,7 @@
     try {
       var url =
         cfg.url +
-        "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." +
+        "/rest/v1/profiles?select=username,avatar_url,banner_url,bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." +
         encodeURIComponent(uid) +
         "&limit=1";
       var r = await global.fetch(url, {
@@ -278,6 +278,7 @@
     var doc = global.document;
     if (!doc || isForeignVrazheStatic()) return;
     var prof = (global.cachedProfile && Object.keys(global.cachedProfile).length) ? global.cachedProfile : readCache();
+    if (!state.bootLoaded) { state.bootLoaded = true; loadMyProfile(null); }
     if (!prof || !Object.keys(prof).length) return;
     var hasLive = Boolean(doc.getElementById("vProfileLive"));
     var hasSc = Boolean(doc.getElementById("vCardShowcase"));
