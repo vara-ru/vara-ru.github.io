@@ -7,6 +7,7 @@
   }
 
   const cache = {};
+  window.__varaOpenedShowcase = cache;
   const inFlight = {};
   let busy = false;
 

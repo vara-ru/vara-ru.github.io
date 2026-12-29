@@ -87,6 +87,13 @@
   }
 
   function renderShowcase(right, photos, videos) {
+    var __hero = global.document && global.document.querySelector("#varaRetroCard .v-user-hero div, #varaRetroCard .vr-right h3");
+    var __nick = __hero ? (__hero.textContent || "").trim().toLowerCase() : "";
+    var __ext = (__nick && global.__varaOpenedShowcase && global.__varaOpenedShowcase[__nick]) || null;
+    if (__ext) {
+      if ((!Array.isArray(photos) || !photos.length) && Array.isArray(__ext.photos) && __ext.photos.length) photos = __ext.photos;
+      if ((!Array.isArray(videos) || !videos.length) && Array.isArray(__ext.videos) && __ext.videos.length) videos = __ext.videos;
+    }
     var doc = global.document;
     if (!doc) return;
     if (isForeignVrazheStatic()) {
