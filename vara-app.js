@@ -182,6 +182,7 @@
       showcase_videos: Array.isArray(prof.showcase_videos) ? prof.showcase_videos : []
     });
     saveCache(global.cachedProfile);
+    if (typeof global.__varaSaveFastProfile === "function") global.__varaSaveFastProfile(global.cachedProfile);
 
     var card = doc.getElementById("varaRetroCard");
     if (!card || !card.querySelector) return;
