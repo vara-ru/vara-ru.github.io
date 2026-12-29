@@ -9,7 +9,8 @@
     "vara-nav.js",
     "vara-admin.js",
     "vara-app.js",
-    "vara-showcase-merge.js"
+    "vara-showcase-merge.js",
+    "vara-realtime.js"
   ];
   let inFlight = false;
 
