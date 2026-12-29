@@ -137,6 +137,7 @@
     }
 
     hideButtonsInsideProfile();
+    syncDrawerLayer();
     syncNavDiagState();
   }
 
@@ -196,7 +197,7 @@
     if (!bd) {
       bd = document.createElement("div");
       bd.id = "varaDrawerBackdrop";
-      bd.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;";
+      bd.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;display:none;";
       bd.onclick = function () {
         const dr = document.getElementById("varaDrawer");
         if (dr) dr.style.display = "none";
@@ -207,6 +208,23 @@
     return bd;
   }
 
+  function syncDrawerLayer() {
+    const dr = document.getElementById("varaDrawer");
+    const bd = document.getElementById("varaDrawerBackdrop");
+    if (!dr) return;
+    dr.style.setProperty("z-index", "1000", "important");
+    if (getComputedStyle(dr).position === "static") {
+      dr.style.setProperty("position", "fixed", "important");
+      dr.style.setProperty("top", "0", "important");
+      dr.style.setProperty("left", "0", "important");
+      dr.style.setProperty("bottom", "0", "important");
+    }
+    if (bd) {
+      const isOpen = getComputedStyle(dr).display !== "none";
+      bd.style.display = isOpen ? "block" : "none";
+    }
+  }
+
   function start() {
     trimHeavyStorage();
     injectCleanProfileCss();
@@ -214,8 +232,8 @@
     hideButtonsInsideProfile();
     syncNavDiagState();
 
-    const observer = new MutationObserver(hideButtonsInsideProfile);
-    observer.observe(document.body, { childList: true, subtree: true });
+    const observer = new MutationObserver(function () { hideButtonsInsideProfile(); syncDrawerLayer(); });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
   }
 
   syncNavDiagState();
