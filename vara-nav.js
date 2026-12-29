@@ -9,11 +9,15 @@
       "#vAboutEditCorner,",
       "#vBottomEditBtn,",
       "#varaEditToggle,",
-      "#vSaveAllBtn,",
       "#bo {",
       "  display: none !important;",
       "  visibility: hidden !important;",
       "  pointer-events: none !important;",
+      "}",
+      "#vEditBox #vSaveAllBtn {",
+      "  display: inline-block !important;",
+      "  visibility: visible !important;",
+      "  pointer-events: auto !important;",
       "}",
       "body[data-vara-tab=\"feed\"] #top-banner,",
       "body[data-vara-tab=\"feed\"] #varaRetroCard,",
@@ -73,7 +77,7 @@
   function mountTabContainers() {
     const stage = getStage();
     if (!stage) return;
-    ["varaFeedBox", "fb", "cb", "pb"].forEach(function (id) {
+    ["varaFeedBox", "fb", "cb", "vEditBox"].forEach(function (id) {
       const el = document.getElementById(id);
       if (el && el.parentNode !== stage) {
         stage.appendChild(el);
@@ -89,7 +93,8 @@
         { label: "Профиль", hasSection: has("varaRetroCard") || has("pb"), visible: activeTab === "profile" },
         { label: "Лента", hasSection: has("varaFeedBox"), visible: activeTab === "feed" },
         { label: "Друзья", hasSection: has("fb"), visible: activeTab === "friends" },
-        { label: "Кланы", hasSection: has("cb"), visible: activeTab === "clans" }
+        { label: "Кланы", hasSection: has("cb"), visible: activeTab === "clans" },
+        { label: "Редактировать", hasSection: has("vEditBox"), visible: activeTab === "edit" }
       ]
     };
   }
@@ -105,15 +110,15 @@
       feed: "varaFeedBox",
       friends: "fb",
       clans: "cb",
-      edit: "pb"
+      edit: "vEditBox"
     };
 
-    ["varaFeedBox", "fb", "cb", "pb"].forEach(function (id) {
+    ["varaFeedBox", "fb", "cb", "vEditBox"].forEach(function (id) {
       const el = document.getElementById(id);
       if (!el) return;
       const show = map[activeTab] === id;
       el.classList.toggle("open", show);
-      el.style.setProperty("display", show ? "block" : "none", "important");
+      el.style.setProperty("display", show ? (id === "vEditBox" ? "flex" : "block") : "none", "important");
     });
 
     const showStage = Boolean(map[activeTab]);
