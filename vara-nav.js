@@ -1,16 +1,31 @@
 (function () {
+  function trimHeavyStorage() {
+    try {
+      const keep = ["vara_active_build", "vara_avatar_url", "avatar_url"];
+      Object.keys(localStorage).forEach((key) => {
+        if (keep.includes(key)) return;
+        const val = localStorage.getItem(key) || "";
+        if (val.length > 200000) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch (err) {
+      // игнорируем ограничения доступа к хранилищу
+    }
+  }
+
   function injectCleanProfileCss() {
     if (document.getElementById("varaNavHardFixCss")) return;
     const style = document.createElement("style");
     style.id = "varaNavHardFixCss";
-    style.textContent = `
-      #vBottomEditBtn,
-      #varaEditToggle,
-      #pb #bs,
-      #pb [data-action="edit-profile"] {
-        display: none !important;
-      }
-    `;
+    style.textContent = [
+      "#vBottomEditBtn,",
+      "#varaEditToggle,",
+      "#pb #bs,",
+      "#pb [data-action=\"edit-profile\"] {",
+      "  display: none !important;",
+      "}"
+    ].join("\n");
     document.head.appendChild(style);
   }
 
@@ -47,12 +62,20 @@
 
     if (!box.dataset.ready) {
       box.dataset.ready = "1";
-      box.innerHTML = `
-        <div style="background:#16090b;border:1px solid #471a20;border-radius:8px;padding:12px;color:#f1e6e7;">
-          <div style="color:#d96b78;font-weight:700;margin-bottom:10px;">:: Редактировать профиль ::</div>
-          <div id="varaEditSlot" style="display:grid;gap:8px;"></div>
-        </div>
-      `;
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "background:#16090b;border:1px solid #471a20;border-radius:8px;padding:12px;color:#f1e6e7;";
+
+      const title = document.createElement("div");
+      title.style.cssText = "color:#d96b78;font-weight:700;margin-bottom:10px;";
+      title.textContent = ":: Редактировать профиль ::";
+
+      const slot = document.createElement("div");
+      slot.id = "varaEditSlot";
+      slot.style.cssText = "display:grid;gap:8px;";
+
+      wrap.appendChild(title);
+      wrap.appendChild(slot);
+      box.appendChild(wrap);
     }
 
     const slot = document.getElementById("varaEditSlot");
@@ -149,6 +172,7 @@
   );
 
   function start() {
+    trimHeavyStorage();
     injectCleanProfileCss();
     ensureEditBox();
     hideButtonsInsideProfile();
