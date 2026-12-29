@@ -12,10 +12,16 @@
   ];
   let inFlight = false;
 
-  function loadScriptSilent(file, build) {
+  function replaceScriptTag(file, build) {
     return new Promise((resolve) => {
+      const nextSrc = "./" + file + "?t=" + encodeURIComponent(build);
+      const old = Array.from(document.scripts).find((el) =>
+        (el.getAttribute("src") || "").includes(file)
+      );
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+
       const s = document.createElement("script");
-      s.src = "./" + file + "?t=" + encodeURIComponent(build);
+      s.src = nextSrc;
       s.async = false;
       s.onload = () => resolve(true);
       s.onerror = () => resolve(false);
@@ -23,47 +29,21 @@
     });
   }
 
-  async function verifyServerHasBuild(build) {
-    try {
-      const probe = await fetch("./vara-nav.js?t=" + encodeURIComponent(build), {
-        cache: "no-store"
-      });
-      return probe.ok;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function clearStaleErrorLogs() {
-    try {
-      Object.keys(localStorage).forEach((k) => {
-        if (/last.?err|diag.?log|js.?err/i.test(k)) {
-          localStorage.removeItem(k);
-        }
-      });
-    } catch (err) {
-      // игнорируем ограничения хранилища
-    }
-  }
-
   async function applySilentUpdate(latest) {
-    const ready = await verifyServerHasBuild(latest);
-    if (!ready) return false;
+    const probe = await fetch("./vara-nav.js?t=" + encodeURIComponent(latest), {
+      cache: "no-store"
+    });
+    if (!probe.ok) return false;
 
-    clearStaleErrorLogs();
     for (let i = 0; i < HOT_MODULES.length; i += 1) {
-      await loadScriptSilent(HOT_MODULES[i], latest);
+      await replaceScriptTag(HOT_MODULES[i], latest);
     }
 
-    if (typeof window.renderAll === "function") {
-      try {
-        window.renderAll();
-      } catch (err) {
-        // не ломаем экран при повторной инициализации
-      }
-    }
-
+    window.VARA_LIVE_BUILD = latest;
     localStorage.setItem(BUILD_KEY, latest);
+    if (typeof window.switchVaraSection === "function") {
+      window.switchVaraSection("profile");
+    }
     return true;
   }
 
@@ -72,24 +52,25 @@
     inFlight = true;
     try {
       const res = await fetch("./version.json?t=" + Date.now(), {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" }
+        cache: "no-store"
       });
       if (!res.ok) return;
       const data = await res.json();
       const latest = String(data.build || "").trim();
       if (!latest) return;
 
-      const current = localStorage.getItem(BUILD_KEY);
-      if (!current) {
-        localStorage.setItem(BUILD_KEY, latest);
+      const domSrc =
+        (Array.from(document.scripts).find((el) =>
+          (el.getAttribute("src") || "").includes("vara-nav.js")
+        ) || {}).src || "";
+
+      if (domSrc.includes("t=" + latest) && window.VARA_LIVE_BUILD === latest) {
         return;
       }
-      if (current === latest) return;
 
       await applySilentUpdate(latest);
     } catch (err) {
-      // повторим на следующем тике
+      // повторим через 8 секунд
     } finally {
       inFlight = false;
     }
