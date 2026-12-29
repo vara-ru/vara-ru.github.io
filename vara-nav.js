@@ -9,10 +9,25 @@
       "#vAboutEditCorner,",
       "#vBottomEditBtn,",
       "#varaEditToggle,",
-      "#vSaveAllBtn {",
+      "#vSaveAllBtn,",
+      "#bo {",
       "  display: none !important;",
       "  visibility: hidden !important;",
       "  pointer-events: none !important;",
+      "}",
+      "body[data-vara-tab=\"feed\"] #top-banner,",
+      "body[data-vara-tab=\"feed\"] #varaRetroCard,",
+      "body[data-vara-tab=\"feed\"] > .wrap,",
+      "body[data-vara-tab=\"friends\"] #top-banner,",
+      "body[data-vara-tab=\"friends\"] #varaRetroCard,",
+      "body[data-vara-tab=\"friends\"] > .wrap,",
+      "body[data-vara-tab=\"clans\"] #top-banner,",
+      "body[data-vara-tab=\"clans\"] #varaRetroCard,",
+      "body[data-vara-tab=\"clans\"] > .wrap,",
+      "body[data-vara-tab=\"edit\"] #top-banner,",
+      "body[data-vara-tab=\"edit\"] #varaRetroCard,",
+      "body[data-vara-tab=\"edit\"] > .wrap {",
+      "  display: none !important;",
       "}",
       "#varaBackdrop { z-index: 950 !important; }",
       "#varaDrawer { z-index: 960 !important; }",
@@ -30,18 +45,6 @@
       "}"
     ].join("\n");
     document.head.appendChild(st);
-  }
-
-  function hideExtraLogout() {
-    if (!document.body) return;
-    document.querySelectorAll("button, a").forEach(function (el) {
-      if (el.id === "vdLogout" || (el.closest && el.closest("#varaDrawer"))) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      if (txt === "выйти") {
-        el.style.setProperty("display", "none", "important");
-        el.style.setProperty("visibility", "hidden", "important");
-      }
-    });
   }
 
   function setMenuOpen(open) {
@@ -78,38 +81,6 @@
     });
   }
 
-  function isChrome(el) {
-    if (!el || el.nodeType !== 1) return true;
-    if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "LINK") return true;
-    const id = el.id || "";
-    if (
-      id === "varaTopBar" ||
-      id === "varaDrawer" ||
-      id === "varaBackdrop" ||
-      id === "varaTabStage" ||
-      /diag|admin|chat/i.test(id)
-    ) {
-      return true;
-    }
-    return getComputedStyle(el).position === "fixed";
-  }
-
-  function setProfileBodyHidden(hide) {
-    if (!document.body) return;
-    Array.from(document.body.children).forEach(function (child) {
-      if (isChrome(child)) return;
-      if (hide) {
-        if (child.dataset.varaPrevDisplay === undefined) {
-          child.dataset.varaPrevDisplay = child.style.display || "";
-        }
-        child.style.setProperty("display", "none", "important");
-      } else if (child.dataset.varaPrevDisplay !== undefined) {
-        child.style.display = child.dataset.varaPrevDisplay;
-        delete child.dataset.varaPrevDisplay;
-      }
-    });
-  }
-
   function syncNavDiagState() {
     const has = function (id) { return Boolean(document.getElementById(id)); };
     window.__VARA_NAV_STATE = {
@@ -123,17 +94,9 @@
     };
   }
 
-  function triggerFriendsRefresh() {
-    const fb = document.getElementById("fb");
-    if (!fb) return;
-    const refreshBtn = Array.from(fb.querySelectorAll("button")).find(function (b) {
-      return (b.textContent || "").trim().toLowerCase() === "обновить";
-    });
-    if (refreshBtn) refreshBtn.click();
-  }
-
   function applyVisibility() {
     if (!document.body) return;
+    document.body.dataset.varaTab = activeTab;
     mountTabContainers();
     const stage = getStage();
     if (!stage) return;
@@ -153,15 +116,8 @@
       el.style.setProperty("display", show ? "block" : "none", "important");
     });
 
-    if (activeTab === "profile" || activeTab === "messages") {
-      stage.style.setProperty("display", "none", "important");
-      setProfileBodyHidden(false);
-    } else {
-      setProfileBodyHidden(true);
-      stage.style.setProperty("display", "block", "important");
-    }
-
-    hideExtraLogout();
+    const showStage = Boolean(map[activeTab]);
+    stage.style.setProperty("display", showStage ? "block" : "none", "important");
     syncNavDiagState();
   }
 
@@ -170,7 +126,8 @@
     setMenuOpen(false);
     applyVisibility();
     if (activeTab === "friends") {
-      setTimeout(triggerFriendsRefresh, 60);
+      const rf = document.getElementById("rf");
+      if (rf) setTimeout(function () { rf.click(); }, 50);
     }
     window.scrollTo(0, 0);
   }
@@ -231,24 +188,9 @@
     true
   );
 
-  function keepActiveTabLocked() {
-    if (activeTab !== "friends" || !document.body) return;
-    const fb = document.getElementById("fb");
-    const stage = document.getElementById("varaTabStage");
-    if (fb && fb.style.display !== "block") {
-      fb.style.setProperty("display", "block", "important");
-    }
-    if (stage && stage.style.display !== "block") {
-      stage.style.setProperty("display", "block", "important");
-    }
-  }
-
   function start() {
     injectCleanCss();
-    hideExtraLogout();
     applyVisibility();
-    setInterval(hideExtraLogout, 700);
-    setInterval(keepActiveTabLocked, 300);
   }
 
   injectCleanCss();
@@ -259,6 +201,5 @@
     start();
   }
   window.addEventListener("load", applyVisibility);
-  window.varaKillExtraLogout = hideExtraLogout;
   window.switchVaraSection = switchTab;
 })();
