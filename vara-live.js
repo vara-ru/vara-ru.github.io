@@ -42,12 +42,19 @@
     }
 
     window.VARA_LIVE_BUILD = latest;
-localStorage.setItem(BUILD_KEY, latest);
-try { document.dispatchEvent(new Event("DOMContentLoaded")); } catch (_) {}
-if (typeof window.varaKillExtraLogout === "function") window.varaKillExtraLogout();
-    if (typeof window.switchVaraSection === "function") {
-      window.switchVaraSection("profile");
+    localStorage.setItem(BUILD_KEY, latest);
+
+    if (typeof window.varaKillExtraLogout === "function") {
+      window.varaKillExtraLogout();
     }
+
+    const currentTab =
+      (document.body && document.body.dataset && document.body.dataset.varaTab) || "";
+    if (currentTab && typeof window.switchVaraSection === "function") {
+      window.switchVaraSection(currentTab);
+    }
+
+    window.dispatchEvent(new CustomEvent("vara:build-updated", { detail: { build: latest } }));
     return true;
   }
 
