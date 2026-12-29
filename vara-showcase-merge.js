@@ -3,10 +3,10 @@
     clearInterval(window.__varaShowcaseTimer);
   }
 
-  const profileMediaCache = {};
-  const loadingUsers = {};
+  const cache = {};
+  const inFlight = {};
 
-  function injectShowcaseCss() {
+  function injectCss() {
     if (!document.head || document.getElementById("varaShowcaseCleanCss")) return;
     const st = document.createElement("style");
     st.id = "varaShowcaseCleanCss";
@@ -16,22 +16,19 @@
 
   function getOpenedNick() {
     const heroNick = document.querySelector("#varaRetroCard .v-user-hero div");
-    if (heroNick && heroNick.textContent.trim()) {
-      return heroNick.textContent.trim();
-    }
+    if (heroNick && heroNick.textContent.trim()) return heroNick.textContent.trim();
     const h3 = document.querySelector("#varaRetroCard .vr-right h3");
-    if (h3 && h3.textContent.trim()) {
-      return h3.textContent.trim();
-    }
-    return "";
+    if (h3 && h3.textContent.trim()) return h3.textContent.trim();
+    const card = document.getElementById("varaRetroCard");
+    const m = card && (card.textContent || "").match(/Ник:\s*([^\s\n]+)/i);
+    return m ? m[1].trim() : "";
   }
 
-  function isOwnerProfileOpen() {
-    const nick = getOpenedNick();
-    return /^(vrazhesk1y|vrazheskiy)$/i.test(nick);
+  function isOwnerNick(nick) {
+    return /^(vrazhesk1y|vrazheskiy)$/i.test(String(nick || "").trim());
   }
 
-  function safeMediaUrl(raw) {
+  function safeUrl(raw) {
     const val = String(raw || "").trim();
     if (!val) return "";
     if (/^(https?:\/\/|data:image\/|data:video\/|blob:|\/|\.\/)/i.test(val)) {
@@ -40,98 +37,87 @@
     return "";
   }
 
-  function getSupabaseClient() {
-    if (window.sb && typeof window.sb.from === "function") return window.sb;
-    const keys = Object.keys(window);
-    for (let i = 0; i < keys.length; i += 1) {
-      try {
-        const v = window[keys[i]];
-        if (v && typeof v.from === "function" && v.auth && typeof v.auth.getUser === "function") {
-          return v;
+  function normalizeList(val) {
+    if (!val) return [];
+    let arr = [];
+    if (Array.isArray(val)) {
+      arr = val;
+    } else if (typeof val === "string") {
+      const s = val.trim();
+      if (!s) return [];
+      if (s.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed)) arr = parsed;
+        } catch (err) {
+          arr = [s];
         }
-      } catch (err) {
-        // пропускаем защищённые свойства window
+      } else if (s.startsWith("data:")) {
+        arr = [s];
+      } else {
+        arr = s.split(/[\n,;]+/);
       }
     }
-    return null;
-  }
-
-  function extractItemsFromRow(row) {
     const out = [];
-    if (!row) return out;
-    Object.keys(row).forEach(function (k) {
-      if (!/showcase|gallery|media|photo|video|vitrina/i.test(k)) return;
-      const val = row[k];
-      if (!val) return;
-      let list = [];
-      if (Array.isArray(val)) {
-        list = val;
-      } else if (typeof val === "string" && val.trim().startsWith("[")) {
-        try {
-          const parsed = JSON.parse(val);
-          if (Array.isArray(parsed)) list = parsed;
-        } catch (err) {
-          list = [val];
-        }
-      } else if (typeof val === "string" && val.trim().startsWith("data:")) {
-        list = [val.trim()];
-      } else {
-        list = String(val).split(/[\n,;]+/);
-      }
-
-      list.forEach(function (entry) {
-        const raw = typeof entry === "string" ? entry : (entry && entry.url);
-        const url = safeMediaUrl(raw);
-        if (!url || out.some(function (m) { return m.url === url; })) return;
-        const isVideo =
-          /video/i.test(k) ||
-          /^data:video\//i.test(url) ||
-          /\.(mp4|webm|mov)(\?|$)/i.test(url);
-        out.push({ url: url, isVideo: isVideo });
-      });
+    arr.forEach(function (entry) {
+      const raw = typeof entry === "string" ? entry : (entry && (entry.url || entry.src));
+      const url = safeUrl(raw);
+      if (url && out.indexOf(url) === -1) out.push(url);
     });
     return out;
   }
 
-  async function fetchMediaForNick(nick) {
-    const key = nick.toLowerCase();
-    if (loadingUsers[key]) return;
-    const sb = getSupabaseClient();
-    if (!sb) return;
-    loadingUsers[key] = true;
+  function getRestAuth() {
+    const cfg = window.__VARA_SB_CFG || (typeof window.getCfg === "function" ? window.getCfg() : null);
+    if (!cfg || !cfg.url || !cfg.key) return null;
+    let bearer = cfg.key;
     try {
-      const res = await sb.from("profiles").select("*").ilike("username", nick).limit(1);
-      const row = res && res.data && res.data[0];
-      profileMediaCache[key] = extractItemsFromRow(row);
+      const keys = Object.keys(localStorage);
+      for (let i = 0; i < keys.length; i += 1) {
+        if (/^sb-.*-auth-token$/i.test(keys[i])) {
+          const ses = JSON.parse(localStorage.getItem(keys[i]) || "null");
+          if (ses && ses.access_token) {
+            bearer = ses.access_token;
+            break;
+          }
+        }
+      }
     } catch (err) {
-      // повторим при следующем открытии
-    } finally {
-      loadingUsers[key] = false;
+      // используем публичный ключ cfg.key
     }
+    return { url: cfg.url.replace(/\/+$/, ""), key: cfg.key, bearer: bearer };
   }
 
-  function collectMedia(nick) {
-    const items = [];
-    const oldBox = document.getElementById("vUserShowcaseBox");
-    if (oldBox) {
-      oldBox.querySelectorAll("a[href], img[src], video[src]").forEach(function (el) {
-        const url = safeMediaUrl(el.getAttribute("href") || el.getAttribute("src") || "");
-        if (!url || items.some(function (m) { return m.url === url; })) return;
-        const isVideo =
-          el.tagName === "VIDEO" ||
-          /^data:video\//i.test(url) ||
-          /\.(mp4|webm|mov)(\?|$)/i.test(url);
-        items.push({ url: url, isVideo: isVideo });
-      });
-    }
-    if (items.length > 0) return items;
-
+  async function loadUserShowcase(nick) {
     const key = nick.toLowerCase();
-    if (key in profileMediaCache) {
-      return profileMediaCache[key];
+    if (inFlight[key]) return;
+    const auth = getRestAuth();
+    if (!auth) return;
+    inFlight[key] = true;
+    try {
+      const endpoint =
+        auth.url +
+        "/rest/v1/profiles?username=ilike." +
+        encodeURIComponent(nick) +
+        "&select=showcase_photos,showcase_videos&limit=1";
+      const res = await fetch(endpoint, {
+        headers: {
+          apikey: auth.key,
+          Authorization: "Bearer " + auth.bearer
+        }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      cache[key] = {
+        photos: normalizeList(row && row.showcase_photos),
+        videos: normalizeList(row && row.showcase_videos)
+      };
+    } catch (err) {
+      // повторим при следующем тике
+    } finally {
+      inFlight[key] = false;
     }
-    fetchMediaForNick(nick);
-    return [];
   }
 
   function detectActiveTab(tabsEl) {
@@ -141,26 +127,27 @@
   }
 
   function syncShowcase() {
-    injectShowcaseCss();
+    injectCss();
+    const box = document.getElementById("vCardShowcase");
+    const nick = getOpenedNick();
 
-    const newBox = document.getElementById("vCardShowcase");
-    if (isOwnerProfileOpen()) {
-      if (newBox) newBox.style.setProperty("display", "none", "important");
+    if (isOwnerNick(nick)) {
+      if (box) box.style.setProperty("display", "none", "important");
       return;
     }
 
-    if (newBox) {
-      newBox.style.removeProperty("display");
+    if (box) box.style.removeProperty("display");
+    if (!box || !nick) return;
+
+    const key = nick.toLowerCase();
+    if (!(key in cache)) {
+      loadUserShowcase(nick);
+      return;
     }
 
-    const nick = getOpenedNick();
-    if (!nick || !newBox) return;
-
-    const items = collectMedia(nick);
-    const photos = items.filter(function (m) { return !m.isVideo; });
-    const videos = items.filter(function (m) { return m.isVideo; });
-
-    const tabsEl = newBox.querySelector(".v-sc-tabs");
+    const photos = cache[key].photos;
+    const videos = cache[key].videos;
+    const tabsEl = box.querySelector(".v-sc-tabs");
     if (tabsEl) {
       tabsEl.querySelectorAll("button").forEach(function (btn) {
         const t = (btn.textContent || "").trim();
@@ -170,17 +157,17 @@
     }
 
     const kind = tabsEl ? detectActiveTab(tabsEl) : "photo";
-    const visible = kind === "video" ? videos : photos;
-    if (visible.length === 0) return;
+    const items = kind === "video" ? videos : photos;
+    if (items.length === 0) return;
 
-    let grid = newBox.querySelector(".v-sc-grid");
+    let grid = box.querySelector(".v-sc-grid");
     if (!grid) {
       grid = document.createElement("div");
       grid.className = "v-sc-grid";
-      newBox.appendChild(grid);
+      box.appendChild(grid);
     }
 
-    const sig = nick.toLowerCase() + ":" + kind + ":" + visible.map(function (m) { return m.url; }).join("|");
+    const sig = key + ":" + kind + ":" + items.join("|");
     if (grid.dataset.varaSig === sig && grid.querySelector("img, video")) {
       return;
     }
@@ -188,20 +175,20 @@
     grid.dataset.varaSig = sig;
     grid.innerHTML = "";
 
-    visible.forEach(function (item) {
+    items.forEach(function (url) {
       const a = document.createElement("a");
-      a.href = item.url;
+      a.href = url;
       a.target = "_blank";
       a.rel = "noopener";
-      if (item.isVideo) {
+      if (kind === "video") {
         const v = document.createElement("video");
-        v.src = item.url;
+        v.src = url;
         v.controls = true;
         v.playsInline = true;
         a.appendChild(v);
       } else {
         const img = document.createElement("img");
-        img.src = item.url;
+        img.src = url;
         img.alt = "photo";
         a.appendChild(img);
       }
@@ -209,6 +196,6 @@
     });
   }
 
-  injectShowcaseCss();
+  injectCss();
   window.__varaShowcaseTimer = setInterval(syncShowcase, 400);
 })();
