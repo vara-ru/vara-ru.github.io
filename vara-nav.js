@@ -77,6 +77,9 @@
   function mountTabContainers() {
     const stage = getStage();
     if (!stage) return;
+    if (!document.getElementById("vEditBox") && typeof window.getOrBuildBox === "function") {
+      try { window.getOrBuildBox(stage); } catch (_) {}
+    }
     ["varaFeedBox", "fb", "cb", "vEditBox"].forEach(function (id) {
       const el = document.getElementById(id);
       if (el && el.parentNode !== stage) {
