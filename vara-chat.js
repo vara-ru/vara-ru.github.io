@@ -61,9 +61,7 @@
       }
     } catch (_) {}
     const txt = (document.body && document.body.textContent) || "";
-    if (txt.indexOf("vrazhe | vrazhesk1y") !== -1) return "Vrazhesk1y";
-    const m = txt.match(/Ник:\s*@?([A-Za-z0-9_]+)/);
-    return m ? m[1] : "Vrazhesk1y";
+    return "";
   }
 
   function findPeerNear(el, me) {

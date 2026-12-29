@@ -24,9 +24,7 @@
     const txt = document.body.textContent || '';
     const m1 = txt.match(/Логин\s*@?([A-Za-z0-9_]+)/);
     if (m1) return m1[1];
-    const m2 = txt.match(/Ник:\s*@?([A-Za-z0-9_]+)/);
-    if (m2) return m2[1];
-    return 'Vrazhesk1y';
+    return "";
   }
 
   function findPeerNear(el) {
@@ -36,7 +34,7 @@
       if (m) return m[1];
       cur = cur.parentElement;
     }
-    return getMe().toLowerCase() === 'vrazhesk1y' ? 'Do_doma' : 'Vrazhesk1y';
+    const me = getMe(); if (!me) return ""; return me.toLowerCase() === "vrazhesk1y" ? "Do_doma" : "Vrazhesk1y";
   }
 
   const style = document.createElement('style');
