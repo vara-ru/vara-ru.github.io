@@ -236,4 +236,37 @@ function varaKillExtraLogout() {
 }
 varaKillExtraLogout();
 setInterval(varaKillExtraLogout, 700);
+
+  function forceShowProfileNow() {
+    activeTab = "profile";
+    setMenuOpen(false);
+    const stage = document.getElementById("varaTabStage");
+    if (stage) stage.style.setProperty("display", "none", "important");
+    setProfileBodyHidden(false);
+    syncNavDiagState();
+  }
+
+  function watchExternalProfileOpen() {
+    const fb = document.getElementById("fb");
+    if (!fb || fb.dataset.varaWatched) return;
+    fb.dataset.varaWatched = "1";
+    const obs = new MutationObserver(function () {
+      if (activeTab !== "friends") return;
+      const hidden = fb.style.display === "none" || getComputedStyle(fb).display === "none";
+      if (hidden) forceShowProfileNow();
+    });
+    obs.observe(fb, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn || btn.closest("#varaDrawer")) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+    if (label.indexOf("открыть профиль") !== -1 || label.indexOf("смотреть профиль") !== -1) {
+      forceShowProfileNow();
+    }
+  }, true);
+
+  watchExternalProfileOpen();
+  setInterval(watchExternalProfileOpen, 500);
 })();
