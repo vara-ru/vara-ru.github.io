@@ -177,10 +177,12 @@
       return;
     }
 
-    global.cachedProfile = Object.assign({}, prof, {
-      showcase_photos: Array.isArray(prof.showcase_photos) ? prof.showcase_photos : [],
-      showcase_videos: Array.isArray(prof.showcase_videos) ? prof.showcase_videos : []
-    });
+    var prevProf = Object.assign({}, readCache() || {}, global.cachedProfile || {});
+    var cleanProf = {};
+    Object.keys(prof).forEach(function (k) { if (prof[k] !== undefined && prof[k] !== null && prof[k] !== "") cleanProf[k] = prof[k]; });
+    var nextPhotos = (Array.isArray(prof.showcase_photos) && prof.showcase_photos.length) ? prof.showcase_photos : (Array.isArray(prevProf.showcase_photos) ? prevProf.showcase_photos : []);
+    var nextVideos = (Array.isArray(prof.showcase_videos) && prof.showcase_videos.length) ? prof.showcase_videos : (Array.isArray(prevProf.showcase_videos) ? prevProf.showcase_videos : []);
+    global.cachedProfile = Object.assign({}, prevProf, cleanProf, { showcase_photos: nextPhotos, showcase_videos: nextVideos });
     saveCache(global.cachedProfile);
     if (typeof global.__varaSaveFastProfile === "function") global.__varaSaveFastProfile(global.cachedProfile);
 
