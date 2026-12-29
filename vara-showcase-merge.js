@@ -157,8 +157,14 @@
       const nick = getOpenedNick();
 
       if (isOwnerNick(nick)) {
-        if (box) box.style.setProperty("display", "none", "important");
-        return;
+        document.querySelectorAll("#varaRetroCard .vr-id-nick, #varaRetroCard .v-user-hero div, #varaRetroCard .vr-right h3").forEach(function (el) {
+          if (el.querySelector && !el.querySelector(".vara-admin-badge") && /^(vrazhesk1y|vrazheskiy)$/i.test((el.textContent || "").trim())) {
+            const b = document.createElement("span");
+            b.className = "vara-admin-badge";
+            b.textContent = "ADMIN";
+            el.appendChild(b);
+          }
+        });
       }
 
       if (box) box.style.removeProperty("display");
