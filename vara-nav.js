@@ -131,7 +131,7 @@
     if (!c) { list.textContent = "Нет конфига Supabase"; return; }
     const base = c.url.replace(/\/+$/, "");
     let rows = null;
-    const tables = ["wall_posts", "posts", "wall"];
+    const tables = ["posts", "wall_posts", "wall"];
     for (let i = 0; i < tables.length; i++) {
       try {
         const r = await fetch(base + "/rest/v1/" + tables[i] + "?select=*&order=created_at.desc&limit=30", { headers: hdr(c, s), cache: "no-store" });
@@ -220,7 +220,23 @@
       const item = e.target.closest("#varaDrawer button[data-tab]");
       if (item) {
         const tab = item.dataset.tab;
-        if (tab === "logout") { setMenu(false); return; }
+        if (tab === "logout") {
+          setMenu(false);
+          const c = cfg();
+          const s = ses(c);
+          if (c) {
+            try {
+              fetch(c.url.replace(/\/+$/, "") + "/auth/v1/logout", { method: "POST", headers: hdr(c, s), cache: "no-store" });
+            } catch (_) {}
+          }
+          try {
+            const ref = c && (c.ref || (c.url.match(/https:\/\/([a-z0-9-]+)\./i) || [])[1]);
+            if (ref) localStorage.removeItem("sb-" + ref + "-auth-token");
+            ["vara_cached_profile_v1", "vara_avatar_url", "avatar_url"].forEach(function (k) { localStorage.removeItem(k); });
+          } catch (_) {}
+          location.reload();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
