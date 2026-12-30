@@ -694,6 +694,32 @@ html, body { min-width: 0 !important; overflow-x: hidden !important; }
 <script src="vara-chat.js?t=1798531497"></script>
 <script src="vara-nav.js?t=1798531497"></script>
 <script src="vara-admin.js?t=1798531497"></script>
+<style id="varaAdaptive">
+/* VARA_ADAPTIVE_START */
+@media (max-width: 760px){
+  html, body { min-width: 0 !important; max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100% !important; }
+  body { font-size: 16px !important; line-height: 1.5 !important; }
+  #varaRetroCard { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; padding: 10px 10px !important; }
+  #varaRetroCard .vr-cols { display: block !important; }
+  #varaRetroCard .vr-left, #varaRetroCard .vr-right { width: 100% !important; max-width: 100% !important; }
+  #varaRetroCard .vr-right { border-left: none !important; padding-left: 0 !important; margin-top: 14px !important; }
+  #varaRetroCard .vr-hero { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; margin: 16px 0 8px !important; }
+  #varaRetroCard .vr-ava { width: 96px !important; height: 96px !important; }
+  #varaRetroCard .vr-id-nick { font-size: 22px !important; }
+  #varaRetroCard .vr-id-meta { flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; }
+  #varaRetroCard table { display: block !important; width: 100% !important; }
+  #varaRetroCard tr { display: block !important; width: 100% !important; }
+  #varaRetroCard td { display: block !important; width: 100% !important; padding: 4px 0 !important; }
+  #varaRetroCard .vr-list li { min-height: 0 !important; }
+  #varaRetroCard button { min-height: 40px !important; padding: 8px 12px !important; font-size: 15px !important; }
+  #varaRetroCard video, #varaRetroCard iframe, #varaRetroCard img { max-width: 100% !important; }
+}
+@media (min-width: 761px) and (max-width: 1024px){
+  html, body { min-width: 0 !important; }
+  #varaRetroCard { width: 100% !important; max-width: 760px !important; box-sizing: border-box !important; margin-left: auto !important; margin-right: auto !important; }
+}
+/* VARA_ADAPTIVE_END */
+</style>
 </head><body><div id="top-banner" class="banner"><div class="scanlines"></div></div><div class="wrap"><div class="card"><h1>VARA</h1><p id="status">Загрузка...</p><div class="actions"><button id="bp" type="button" style="display:none">Профиль</button><button id="bf" type="button" style="display:none">Люди и друзья</button><button id="ba" type="button" style="display:none">Вход / регистрация</button><button id="bo" type="button" style="display:none">Выйти</button></div><div id="ab" class="sec"><input id="li" placeholder="Логин (латиница, цифры, _)"><input id="pi" type="password" placeholder="Пароль (от 6 символов)"><div class="actions"><button id="lb" type="button">Войти</button><button id="rb" type="button">Зарегистрироваться</button></div><p id="am" class="msg"></p></div><div id="pb" class="sec"><p id="pn" style="margin:0 0 8px"></p><input id="bi" maxlength="200" placeholder="О себе (до 200 символов)"><button id="bs" type="button">Сохранить био</button><input id="bfi" type="file" accept="image/*" style="margin-top:10px"><button id="bfb" type="button">Загрузить баннер</button><p id="bm" class="msg"></p><h2 style="margin-top:14px">Новая запись</h2><input id="wi" maxlength="1000" placeholder="Напиши пост на стену"><button id="wb" type="button">Опубликовать</button><p id="wm" class="msg"></p><h2>Записи</h2><div id="pl"></div></div><div id="fb" class="sec"><h2 style="margin-top:0">Поиск по @логину</h2><input id="si" placeholder="Введи логин"><button id="sb2" type="button">Найти</button><p id="sm" class="msg"></p><div id="fp"></div><h2>Входящие заявки <button id="rf" type="button">Обновить</button></h2><div id="il"></div><h2>Друзья</h2><div id="fl"></div></div></div><script>
 const U="https://"+"hysonxcuylcjbwlmnjyt"+".supabase.co";
 const K="sb_publishable_WGqugrZoLoJPi6KwZO8hAg_VgPyXLZr";
