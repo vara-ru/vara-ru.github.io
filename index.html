@@ -921,198 +921,6 @@ await sync();
   new MutationObserver(dedupe).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* VARA_SHELL */
-(() => {
-  const vp = document.querySelector('meta[name="viewport"]');
-  if (vp) vp.setAttribute("content", "width=980");
-
-  const st = document.createElement("style");
-  st.textContent = [
-    "html,body{margin:0!important;padding:0!important;min-width:980px!important;width:980px!important;max-width:980px!important;overflow-x:hidden!important;font-size:17px!important;line-height:1.55!important;-webkit-text-size-adjust:100%!important}",
-    "body > *,main,.wrap,.card,section{min-width:0!important;width:100%!important;max-width:1040px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}",
-    "#varaTopBar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#140608;border-bottom:1px solid #4a1c1c}",
-    "#varaMenuBtn{min-height:46px!important;padding:10px 16px!important;font-size:16px!important;font-weight:600;border:1px solid #6b2424!important;background:#260b10!important;color:#f7e8e8!important;border-radius:6px!important;cursor:pointer}",
-    "#varaBrandTitle{font-size:18px;font-weight:700;letter-spacing:.06em;color:#f7e8e8}",
-    "#varaBackdrop{display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.62)}",
-    "#varaBackdrop.open{display:block}",
-    "#varaDrawer{position:fixed;top:0;left:0;bottom:0;z-index:960;width:290px;max-width:84vw;padding:16px;background:#140608;border-right:1px solid #591d1d;transform:translateX(-105%);transition:transform .2s ease;display:flex;flex-direction:column;gap:10px;overflow-y:auto}",
-    "#varaDrawer.open{transform:translateX(0)}",
-    "#varaDrawer button{width:100%!important;min-height:48px!important;padding:12px 14px!important;text-align:left!important;font-size:16px!important;border:1px solid #4a1c1c!important;background:#220a0e!important;color:#f5e6e6!important;border-radius:6px!important}",
-    "#varaDrawerHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}",
-    "#varaDrawerClose{width:auto!important;min-width:46px!important;min-height:46px!important;text-align:center!important}",
-    "#varaFeedBox{display:none;max-width:1040px;margin:12px auto;padding:14px;border:1px solid #4a1c1c;background:#140608;border-radius:6px}",
-    "#varaFeedBox.open{display:block}",
-    ".vf-item{padding:12px;margin-bottom:10px;border:1px solid #3a1616;background:#1b080b;border-radius:6px}",
-    ".vf-meta{font-size:14px;color:#c99696;margin-bottom:6px}",
-    ".vf-text{font-size:17px;color:#f7e8e8;white-space:pre-wrap;word-break:break-word}",
-    "#varaRetroCard{font-size:17px!important;line-height:1.55!important;padding:0 12px!important}",
-    "#varaRetroCard div,#varaRetroCard p,#varaRetroCard li,#varaRetroCard span{font-size:17px!important;line-height:1.5!important}",
-    "#varaRetroCard h2,#varaRetroCard h3{font-size:19px!important;margin:16px 0 8px!important}",
-    "#varaRetroCard .vr-cols{grid-template-columns:1fr!important;gap:18px!important}",
-    "@media(min-width:900px){#varaRetroCard .vr-cols{grid-template-columns:1.15fr 1fr!important;gap:24px!important}}",
-    "#varaRetroCard .vr-right{border-left:none!important;padding-left:0!important}",
-    "@media(min-width:900px){#varaRetroCard .vr-right{border-left:1px solid #3a1616!important;padding-left:20px!important}}",
-    "#varaRetroCard .vr-info-orig table,#varaRetroCard table{width:100%!important;table-layout:auto!important;font-size:15.5px!important}",
-    "#varaRetroCard .vr-info-orig th{width:auto!important;padding:7px 9px!important;white-space:nowrap!important}",
-    "#varaRetroCard .vr-info-orig td{padding:7px 9px!important;word-break:break-word!important}",
-    "#varaClanBadge{margin:0 0 10px;padding:10px 12px;border:1px solid #6b2424;background:#240b10;border-radius:6px;font-size:16px;color:#f7e8e8}"
-  ].join("");
-  document.head.appendChild(st);
-  const findBtn = (rx) => [...document.querySelectorAll("button")]
-    .find((b) => !b.closest("#varaDrawer") && !b.closest("#varaTopBar") && rx.test((b.textContent || "").trim()));
-
-  const top = document.createElement("div");
-  top.id = "varaTopBar";
-  top.innerHTML = '<button type="button" id="varaMenuBtn">☰ Меню</button><span id="varaBrandTitle">VARA</span>';
-  document.body.prepend(top);
-
-  const backdrop = document.createElement("div");
-  backdrop.id = "varaBackdrop";
-  const drawer = document.createElement("aside");
-  drawer.id = "varaDrawer";
-  drawer.innerHTML = [
-    '<div id="varaDrawerHead"><strong>Навигация</strong><button type="button" id="varaDrawerClose">✕</button></div>',
-    '<button type="button" id="vdMyProf">Мой профиль</button>',
-    '<button type="button" id="vdFeed">Лента новостей</button>',
-    '<button type="button" id="vdFriends">Люди и друзья</button>',
-    '<button type="button" id="vdClans">Кланы</button>',
-    '<button type="button" id="vdEdit">Редактировать профиль</button>',
-    '<button type="button" id="vdLogout">Выйти</button>'
-  ].join("");
-  document.body.appendChild(backdrop);
-  document.body.appendChild(drawer);
-
-  const feedBox = document.createElement("section");
-  feedBox.id = "varaFeedBox";
-  feedBox.innerHTML = '<h2>:: Лента новостей ::</h2><div id="varaFeedList">Загрузка...</div>';
-  top.insertAdjacentElement("afterend", feedBox);
-
-  const setOpen = (v) => {
-    drawer.classList.toggle("open", v);
-    backdrop.classList.toggle("open", v);
-  };
-  document.getElementById("varaMenuBtn").onclick = () => setOpen(!drawer.classList.contains("open"));
-  document.getElementById("varaDrawerClose").onclick = () => setOpen(false);
-  backdrop.onclick = () => setOpen(false);
-
-  const hideOldNav = () => {
-    ["Профиль", "Люди и друзья", "Кланы", "Выйти"].forEach((txt) => {
-      const b = findBtn(new RegExp("^" + txt));
-      if (b) b.style.display = "none";
-    });
-  };
-
-  const loadFeed = async () => {
-    const list = document.getElementById("varaFeedList");
-    list.textContent = "Загрузка...";
-    const { data: profs } = await sb.from("profiles").select("id,username");
-    const names = new Map((profs || []).map((p) => [p.id, p.username]));
-    let rows = null;
-    for (const tbl of ["wall_posts", "posts", "wall"]) {
-      const { data, error } = await sb.from(tbl).select("*").order("created_at", { ascending: false }).limit(30);
-      if (!error && Array.isArray(data)) { rows = data; break; }
-    }
-    if (!rows || !rows.length) {
-      list.textContent = "Пока записей нет.";
-      return;
-    }
-    list.innerHTML = "";
-    rows.forEach((r) => {
-      const item = document.createElement("div");
-      item.className = "vf-item";
-      const authorId = r.author_id || r.user_id || r.profile_id || r.owner_id;
-      const author = names.get(authorId) || "пользователь";
-      const dt = r.created_at ? new Date(r.created_at).toLocaleString("ru-RU") : "";
-      const meta = document.createElement("div");
-      meta.className = "vf-meta";
-      meta.textContent = "@" + author + (dt ? " · " + dt : "");
-      const body = document.createElement("div");
-      body.className = "vf-text";
-      body.textContent = r.text || r.body || r.content || "";
-      item.appendChild(meta);
-      item.appendChild(body);
-      list.appendChild(item);
-    });
-  };
-
-  const fixClanDisplay = async () => { if (typeof pb !== "undefined" && pb && (typeof me !== "undefined" && me && me.id) && !document.getElementById("varaFeedBox").classList.contains("open") && (!fb || fb.style.display !== "block") && (!cb || cb.style.display !== "block")) pb.style.display = "block";
-    const right = document.querySelector("#varaRetroCard .vr-right");
-    if (!right || typeof me === "undefined" || !me) return;
-    right.querySelectorAll(".vr-info-orig tr").forEach((tr) => {
-      if ((tr.textContent || "").trim().length <= 12 && /Vrazhesk1y/i.test(tr.textContent)) tr.remove();
-    });
-    right.querySelectorAll(".vr-kv").forEach((kv) => {
-      if (/Клан/.test(kv.textContent)) kv.remove();
-    });
-    const { data: prof } = await sb.from("profiles").select("clan_id").eq("id", me.id).maybeSingle();
-    let clanName = "не выбран";
-    if (prof && prof.clan_id) {
-      const { data: cl } = await sb.from("clans").select("name").eq("id", prof.clan_id).maybeSingle();
-      if (cl && cl.name) clanName = cl.name;
-    }
-    let badge = document.getElementById("varaClanBadge");
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "varaClanBadge";
-      right.prepend(badge);
-    }
-    badge.textContent = "Клан: " + clanName;
-  };
-
-  document.getElementById("vdMyProf").onclick = async () => {
-    feedBox.classList.remove("open");
-    setOpen(false);
-    const b = findBtn(/^Профиль/);
-    if (b) b.click();
-    if (typeof loadWall === "function" && typeof me !== "undefined" && me) {
-      await loadWall(me.id, true);
-    }
-    setTimeout(fixClanDisplay, 200);
-  };
-  document.getElementById("vdFeed").onclick = async () => {
-    setOpen(false);
-    if (typeof pb !== "undefined" && pb) pb.style.display = "none";
-    if (typeof fb !== "undefined" && fb) fb.style.display = "none";
-    if (typeof cb !== "undefined" && cb) cb.style.display = "none";
-    feedBox.classList.add("open");
-    await loadFeed();
-  };
-  document.getElementById("vdFriends").onclick = () => {
-    feedBox.classList.remove("open");
-    setOpen(false);
-    const b = findBtn(/^Люди и друзья/);
-    if (b) b.click();
-  };
-  document.getElementById("vdClans").onclick = () => {
-    feedBox.classList.remove("open");
-    setOpen(false);
-    const b = findBtn(/^Кланы/);
-    if (b) b.click();
-  };
-  document.getElementById("vdEdit").onclick = () => {
-    feedBox.classList.remove("open");
-    setOpen(false);
-    const t = document.getElementById("varaEditToggle");
-    if (t) t.click();
-  };
-  document.getElementById("vdLogout").onclick = () => {
-    setOpen(false);
-    const b = findBtn(/^Выйти/);
-    if (b) b.click();
-  };
-
-  setInterval(() => {
-    hideOldNav();
-  document.querySelectorAll("h1,h2,p,div,span").forEach((el) => {
-    if (el.closest("#varaTopBar") || el.closest("#varaDrawer") || el.closest("#varaRetroCard") || el.closest("#varaFeedBox")) return;
-    const t = (el.textContent || "").trim();
-    if (/^Вы вошли как\s+@\S+$/i.test(t) || (el.children.length === 0 && t === "VARA")) el.style.display = "none";
-  });
-
-    fixClanDisplay().catch(() => {});
-  }, 800);
-})();
-/* /VARA_SHELL */
 
 
 
@@ -1194,6 +1002,43 @@ await sync();
   setInterval(cleanGuest, 500);
 })();
 /* /VARA_GUEST_CLEAN */
+/* VARA_FEEDBOX_KEEP */
+(() => {
+  const st = document.createElement("style");
+  st.textContent = [
+    "#varaTopBar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#140608;border-bottom:1px solid #4a1c1c}",
+    "#varaMenuBtn{min-height:46px!important;padding:10px 16px!important;font-size:16px!important;font-weight:600;border:1px solid #6b2424!important;background:#260b10!important;color:#f7e8e8!important;border-radius:6px!important;cursor:pointer}",
+    "#varaBrandTitle{font-size:18px;font-weight:700;letter-spacing:.06em;color:#f7e8e8}",
+    "#varaFeedBox{display:none;max-width:1040px;margin:12px auto;padding:14px;border:1px solid #4a1c1c;background:#140608;border-radius:6px}#varaFeedBox.open{display:block}",
+    "#varaRetroCard{font-size:17px!important;line-height:1.55!important;padding:0 12px!important}",
+    "#varaRetroCard div,#varaRetroCard p,#varaRetroCard li,#varaRetroCard span{font-size:17px!important;line-height:1.5!important}",
+    "#varaRetroCard h2,#varaRetroCard h3{font-size:19px!important;margin:16px 0 8px!important}",
+    "#varaRetroCard .vr-cols{grid-template-columns:1fr!important;gap:18px!important}",
+    "@media(min-width:900px){#varaRetroCard .vr-cols{grid-template-columns:1.15fr 1fr!important;gap:24px!important}}",
+    "#varaRetroCard .vr-right{border-left:none!important;padding-left:0!important}",
+    "@media(min-width:900px){#varaRetroCard .vr-right{border-left:1px solid #3a1616!important;padding-left:20px!important}}",
+    "#varaRetroCard .vr-info-orig table,#varaRetroCard table{width:100%!important;table-layout:auto!important;font-size:15.5px!important}",
+    "#varaRetroCard .vr-info-orig th{width:auto!important;padding:7px 9px!important;white-space:nowrap!important}",
+    "#varaRetroCard .vr-info-orig td{padding:7px 9px!important;word-break:break-word!important}",
+    "#varaClanBadge{margin:0 0 10px;padding:10px 12px;border:1px solid #6b2424;background:#240b10;border-radius:6px;font-size:16px;color:#f7e8e8}"
+  ].join("");
+  document.head.appendChild(st);
+})();
+(() => {
+  const ensure = () => {
+    if (document.getElementById("varaFeedBox")) return;
+    const top = document.getElementById("varaTopBar");
+    const box = document.createElement("section");
+    box.id = "varaFeedBox";
+    box.innerHTML = '<h2>:: Лента новостей ::</h2><div id="varaFeedList">Загрузка...</div>';
+    if (top && top.parentNode) top.insertAdjacentElement("afterend", box);
+    else document.body.appendChild(box);
+  };
+  if (document.body) ensure();
+  document.addEventListener("DOMContentLoaded", ensure);
+  setInterval(ensure, 1200);
+})();
+/* /VARA_FEEDBOX_KEEP */
 </script>
 
 <script id="vfix">
