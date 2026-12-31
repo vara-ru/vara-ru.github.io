@@ -834,7 +834,7 @@ loadWall=async(uid,isMe)=>{backBtn.style.display=isMe?"none":"inline-block";awai
       ? cleanHtml(ORIG_ABOUT)
       : '<h2>:: О себе ::</h2><div class="vr-v">' + esc(rawBio || "Пока не заполнено") + "</div>";
     const hero = isOwner
-      ? '<div class="vr-hero"><img class="vr-ava" src="avatar.jpg" alt="ava"><div class="vr-player"><div class="vr-p-top"><div class="vr-p-title" id="vrNow">'
+      ? '<div class="vr-hero"><img class="vr-ava" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2796%27 height=%2796%27%3E%3Crect width=%2796%27 height=%2796%27 fill=%27%23000%27/%3E%3C/svg%3E" alt=""><div class="vr-player"><div class="vr-p-top"><div class="vr-p-title" id="vrNow">'
         + esc(tracks[trackIdx].t)
         + '</div><div class="vr-p-btns"><button type="button" id="vrPrev">‹</button><button type="button" id="vrPlay">▶</button><button type="button" id="vrNext">›</button></div></div><div class="vr-p-bar"><div class="vr-p-fill" id="vrFill"></div></div><div class="vr-p-time" id="vrTime">00:00</div></div></div><div class="vr-status">статус: онлайн редко, железо по расписанию</div>'
       : "";
