@@ -67,10 +67,24 @@
     box.appendChild(im);
   }
 
+  function dedupeAva() {
+    document.querySelectorAll("img.vr-ava").forEach((st) => {
+      const p = st.parentElement;
+      if (!p) return;
+      p.querySelectorAll(".v-ava-box").forEach((b) => b.remove());
+      Array.from(p.children).forEach((el) => {
+        if (el !== st && el.querySelector && el.querySelector(".v-ava-box")) {
+          el.querySelectorAll(".v-ava-box").forEach((b) => b.remove());
+        }
+      });
+    });
+  }
+
   function ensureDefaultAvas() {
     ensureAvaStyle();
+    dedupeAva();
     document.querySelectorAll(".v-ava-box").forEach(ensureBoxDefault);
-    document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
+    document.querySelectorAll(".avatar-img, img.v-ava, img.vr-ava").forEach((im) => {
       hookIm(im);
       if (!im.getAttribute("src")) im.src = DEFAULT_AVA;
     });
@@ -109,7 +123,7 @@
       hookIm(im);
       im.src = url || DEFAULT_AVA;
     });
-    document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
+    document.querySelectorAll(".avatar-img, img.v-ava, img.vr-ava").forEach((im) => {
       hookIm(im);
       im.src = url || DEFAULT_AVA;
     });
@@ -148,6 +162,7 @@
     } catch (_) {}
     return res;
   };
+
   function note(inp, text, err) {
     let el = document.getElementById("vAvaNote");
     if (!el && inp && inp.parentElement) {
