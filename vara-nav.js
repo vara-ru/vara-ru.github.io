@@ -72,6 +72,20 @@
     }
   }
 
+  function authed() {
+    return !!ses(cfg());
+  }
+
+  function syncMenu() {
+    const btn = document.getElementById("varaMenuBtn");
+    if (!authed()) {
+      if (btn) btn.style.setProperty("display", "none", "important");
+      setMenu(false);
+    } else if (btn) {
+      btn.style.setProperty("display", "block", "important");
+    }
+  }
+
   function ensureDrawer() {
     if (!document.body) return;
     let drawer = document.getElementById("varaDrawer");
@@ -251,6 +265,8 @@
     injectCss();
     ensureTopBar();
     ensureDrawer();
+    syncMenu();
+    setInterval(syncMenu, 500);
     wire();
     tidyButtons();
     new MutationObserver(tidyButtons).observe(document.body, { childList: true, subtree: true });
