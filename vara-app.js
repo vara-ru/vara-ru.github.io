@@ -86,6 +86,37 @@
     doc.head.appendChild(st);
   }
 
+  // Рисуем аву и баннер из профиля. Раньше профиль вообще не запрашивал
+  // avatar_url/banner_url, поэтому после перезагрузки страницы ава «исчезала»,
+  // хотя могла лежать в базе.
+  function paintMediaFromProfile(prof) {
+    var doc = global.document;
+    if (!doc || !prof || typeof prof !== "object") return;
+
+    var ava = String(prof.avatar_url || "").trim();
+    if (ava) {
+      doc.querySelectorAll(".v-ava-box").forEach(function (box) {
+        var im = box.querySelector("img");
+        if (!im) {
+          box.textContent = "";
+          im = doc.createElement("img");
+          im.alt = "avatar";
+          box.appendChild(im);
+        }
+        im.src = ava;
+      });
+      doc.querySelectorAll(".avatar-img, img.v-ava").forEach(function (im) {
+        im.src = ava;
+      });
+    }
+
+    var ban = String(prof.banner_url || "").trim();
+    if (ban) {
+      var b = doc.getElementById("top-banner");
+      if (b) b.style.backgroundImage = 'url("' + ban + '")';
+    }
+  }
+
   function renderShowcase(right, photos, videos) {
     var doc = global.document;
     if (!doc) return;
@@ -212,6 +243,7 @@
       "</table>";
     live.style.display = "block";
 
+    paintMediaFromProfile(global.cachedProfile);
     renderShowcase(right, global.cachedProfile.showcase_photos, global.cachedProfile.showcase_videos);
   }
 
@@ -227,7 +259,7 @@
     try {
       var url =
         cfg.url +
-        "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,showcase_photos,showcase_videos&id=eq." +
+        "/rest/v1/profiles?select=bio,display_name,birth_date,city,occupation,links,banner_name,banner_url,avatar_url,showcase_photos,showcase_videos&id=eq." +
         encodeURIComponent(uid) +
         "&limit=1";
       var r = await global.fetch(url, {
@@ -318,12 +350,14 @@
   global.renderShowcase = renderShowcase;
   global.applyProfileToCard = applyProfileToCard;
   global.loadMyProfile = loadMyProfile;
+  global.paintMediaFromProfile = paintMediaFromProfile;
   global.varaApp = {
     state: state,
     renderShowcase: renderShowcase,
     applyProfileToCard: applyProfileToCard,
     loadMyProfile: loadMyProfile,
-    ensureMounted: ensureMounted
+    ensureMounted: ensureMounted,
+    paintMediaFromProfile: paintMediaFromProfile
   };
 
   if (global.document && global.addEventListener) {
