@@ -1,6 +1,13 @@
 (() => {
   const MEMO = "vara_ava_memo_v1";
 
+  const DEFAULT_AVA = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320">' +
+    '<rect width="320" height="320" fill="#000000"/>' +
+    '<rect x="6" y="6" width="308" height="308" fill="none" stroke="#ffffff" stroke-width="3"/>' +
+    "</svg>"
+  );
+
   function cfg() {
     return window.__VARA_SB_CFG || null;
   }
@@ -34,6 +41,62 @@
     try { localStorage.setItem(MEMO, JSON.stringify(m)); } catch (_) {}
   }
 
+  function ensureAvaStyle() {
+    if (!document.head || document.getElementById("vara-ava-default-style")) return;
+    const st = document.createElement("style");
+    st.id = "vara-ava-default-style";
+    st.textContent =
+      ".v-ava-box{background:#000 !important;box-shadow:inset 0 0 0 1px #fff !important;}" +
+      ".v-ava-box img{width:100%;height:100%;object-fit:cover;display:block;}";
+    document.head.appendChild(st);
+  }
+
+  function hookIm(im) {
+    if (im.dataset.avaHooked) return;
+    im.dataset.avaHooked = "1";
+    im.addEventListener("error", () => { im.src = DEFAULT_AVA; });
+  }
+
+  function ensureBoxDefault(box) {
+    if (box.querySelector("img")) return;
+    box.textContent = "";
+    const im = document.createElement("img");
+    im.alt = "avatar";
+    im.src = DEFAULT_AVA;
+    hookIm(im);
+    box.appendChild(im);
+  }
+
+  function ensureDefaultAvas() {
+    ensureAvaStyle();
+    document.querySelectorAll(".v-ava-box").forEach(ensureBoxDefault);
+    document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
+      hookIm(im);
+      if (!im.getAttribute("src")) im.src = DEFAULT_AVA;
+    });
+  }
+
+  const mo = new MutationObserver(() => {
+    if (mo._raf) return;
+    mo._raf = requestAnimationFrame(() => {
+      mo._raf = null;
+      ensureDefaultAvas();
+    });
+  });
+  if (document.documentElement) {
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+      ensureDefaultAvas();
+    }, { once: true });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureDefaultAvas, { once: true });
+  } else {
+    ensureDefaultAvas();
+  }
+
   function paintAva(url) {
     document.querySelectorAll(".v-ava-box").forEach((box) => {
       let im = box.querySelector("img");
@@ -43,10 +106,12 @@
         im.alt = "avatar";
         box.appendChild(im);
       }
-      im.src = url;
+      hookIm(im);
+      im.src = url || DEFAULT_AVA;
     });
     document.querySelectorAll(".avatar-img, img.v-ava").forEach((im) => {
-      im.src = url;
+      hookIm(im);
+      im.src = url || DEFAULT_AVA;
     });
   }
 
@@ -58,23 +123,25 @@
       const m = ((init && init.method) || "GET").toUpperCase();
       if (m === "GET" && u.includes("/rest/v1/profiles") && res.ok) {
         const memo = memoRead();
-        if (Object.keys(memo).length) {
-          const rows = await res.clone().json();
-          if (Array.isArray(rows)) {
-            let dirty = false;
-            rows.forEach((r) => {
-              if (r && r.id && memo[r.id] && r.avatar_url !== memo[r.id]) {
-                r.avatar_url = memo[r.id];
-                dirty = true;
-              }
-            });
-            if (dirty) {
-              return new Response(JSON.stringify(rows), {
-                status: res.status,
-                statusText: res.statusText,
-                headers: res.headers
-              });
+        const rows = await res.clone().json();
+        if (Array.isArray(rows)) {
+          let dirty = false;
+          rows.forEach((r) => {
+            if (!r || !r.id) return;
+            if (memo[r.id] && r.avatar_url !== memo[r.id]) {
+              r.avatar_url = memo[r.id];
+              dirty = true;
+            } else if (!r.avatar_url) {
+              r.avatar_url = DEFAULT_AVA;
+              dirty = true;
             }
+          });
+          if (dirty) {
+            return new Response(JSON.stringify(rows), {
+              status: res.status,
+              statusText: res.statusText,
+              headers: res.headers
+            });
           }
         }
       }
